@@ -1,5 +1,6 @@
 package com.jarvis.phone
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -9,6 +10,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  // Shared text / the assistant button while Jarvis is already open: keep the new intent for SharePlugin.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Jarvis is always dark: light status and navigation icons, whatever the phone's theme.
     enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))

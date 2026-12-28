@@ -628,6 +628,11 @@ _GUARD_PHONE = (
     "instant command (flashlight, volume, an alarm, a timer, open an app, next song, "
     "battery, call) and the phone runs it within a few seconds. "
 )
+_GUARD_AUTOMATION = (
+    "You can also schedule things Jarvis does by itself: automation (action=add, at=HH:MM, "
+    "days=daily|weekdays|weekends|mon,tue,…, prompt) sets a time and a task; action=list "
+    "shows them; action=remove deletes one by id. "
+)
 _GUARD_AMBIENT = (
     "Ambient presence is on: you watch in the background and speak up by yourself "
     "(battery, disk, memory, a calendar event soon). The ambient tool turns it on, "
@@ -699,6 +704,7 @@ def _guard_prompt() -> str:
         + (_GUARD_DESKTOP if desktop_control_enabled() else "")
         + _GUARD_CODING
         + _GUARD_PHONE
+        + _GUARD_AUTOMATION
         + _GUARD_AMBIENT
         + _GUARD_CORE_TOOLS
         + (_GUARD_BUGBOUNTY if _bugbounty_enabled() else "")
@@ -713,6 +719,7 @@ def _modules() -> tuple[Any, ...]:
     from jarvis.server import (
         ambient,
         assistant_tools,
+        automations,
         autonomy,
         browser_control,
         coding_agent,
@@ -732,6 +739,7 @@ def _modules() -> tuple[Any, ...]:
         autonomy,
         ambient,
         phone_cmds,
+        automations,
     ]
     if desktop_control_enabled():
         from jarvis.server import desktop_control

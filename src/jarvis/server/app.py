@@ -483,7 +483,7 @@ def create_app(
     app.include_router(research_router)
     app.include_router(analytics_router)
     from jarvis import jarvis_voice
-    from jarvis.server import ambient, app_tracker, assistant_tools
+    from jarvis.server import ambient, app_tracker, assistant_tools, automations
     from jarvis.server.jarvis_brain import jarvis_router
 
     app.include_router(jarvis_router)
@@ -491,6 +491,7 @@ def create_app(
     app_tracker.start()  # Windows app-usage sampler (app names only, local DB)
     assistant_tools.start()  # reminders + daily morning brief
     ambient.start()  # ambient presence: watches in the background, speaks up by itself
+    automations.start()  # scheduled automations: at a set time, Jarvis does the task
     include_all_routes(app)
 
     # Restore SendBlue channel bindings from database on startup

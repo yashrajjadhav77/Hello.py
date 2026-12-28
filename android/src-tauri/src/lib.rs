@@ -59,6 +59,17 @@ fn keep<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// Share to Jarvis: text shared from another app's share sheet (SharePlugin.kt).
+fn share<R: Runtime>() -> TauriPlugin<R> {
+    Builder::new("jarvisshare")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin("com.jarvis.phone", "SharePlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
 /// Jarvis's own updates: download a new version from this project's releases, open Android's installer.
 fn update<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("jarvisupdate")
@@ -78,6 +89,7 @@ pub fn run() {
         .plugin(pilot())
         .plugin(command())
         .plugin(keep())
+        .plugin(share())
         .plugin(update())
         .run(tauri::generate_context!())
         .expect("error while running Jarvis");

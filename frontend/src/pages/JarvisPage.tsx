@@ -98,6 +98,7 @@ export type Settings = {
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while Jarvis speaks interrupts it
   look: Look; // phone: what Jarvis opens with; by voice or the button it changes until you close it
+  offlineWake: boolean; // phone: on-device speech recognition, no internet
   orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
 };
 
@@ -119,6 +120,7 @@ const DEFAULTS: Settings = {
   pauseMs: 1600,
   bargeIn: true,
   look: 'orb',
+  offlineWake: false,
   orb: 'neural',
 };
 
@@ -604,6 +606,8 @@ export function JarvisPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recogRef = useRef<any>(null);
   const heardRef = useRef<(said: string) => void>(() => {});
+  const meetingRef = useRef<{ on: boolean; lines: string[] }>({ on: false, lines: [] });
+  const askRef = useRef<(t: string) => void>(() => {});
   const awakeRef = useRef(0); // follow-ups skip the wake word until this time
   const spokenRef = useRef(''); // reply currently being spoken (echo filter)
   const spokeAtRef = useRef(0); // when Jarvis last finished speaking
@@ -903,7 +907,7 @@ export function JarvisPage() {
       // Android: the phone's recognizer, one sentence at a time, while the mic is on.
       if (!phoneEarsRef.current) return go('idle');
       go('listening');
-      void listenOnce(settingsRef.current.lang).then(
+      void listenOnce(settingsRef.current.lang, settingsRef.current.offlineWake).then(
         (said) => {
           if (!phoneEarsRef.current || phaseRef.current !== 'listening') return;
           if (!said) return resumeRef.current();
@@ -1359,6 +1363,15 @@ export function JarvisPage() {
           }
         })
         .catch(() => undefined);
+      // Anything shared into Jarvis from another app (SharePlugin.kt): ask it here.
+      if (onPhone()) {
+        invoke<{ text?: string }>('plugin:jarvisshare|take')
+          .then((d) => {
+            const shared = (d?.text || '').trim();
+            if (shared) askRef.current(shared);
+          })
+          .catch(() => undefined);
+      }
       // Commands the PC queued for this phone (phone_cmd tool): run them here.
       if (onPhone() && isSynced()) {
         fetch(`${hub()}/v1/jarvis/phone/next`, { headers: authHeaders() })
@@ -1405,7 +1418,7 @@ export function JarvisPage() {
       };
       // Whisper hallucinates short filler on near-silence; ignore it.
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
-      if (settingsRef.current.wakeWord) {
+      if (settingsRef.current.wakeWord && !meetingRef.current.on) {
         // ponytail: fuzzy list of how speech-to-text tends to mishear "Jarvis".
         const WAKE = /\b(jarvis|jar ?vis|javis|jervis|jarves|jarviz)\b/i;
         // Only the first question needs the wake word; follow-ups within
@@ -1415,9 +1428,28 @@ export function JarvisPage() {
         if (!awake) orbBeat('wakeAt');
         said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
       }
+      // Meeting notes: “start meeting notes” collects what is said; “stop meeting notes” summarises it.
+      if (onPhone()) {
+        if (/^\W*(start|begin|take)\s+(the\s+)?meeting\s+notes?\W*$/i.test(said)) {
+          meetingRef.current = { on: true, lines: [] };
+          say({ role: 'system', text: 'Meeting notes on. Say “stop meeting notes” when you are done.' });
+          return resume();
+        }
+        if (/^\W*(stop|end|finish)\s+(the\s+)?meeting\s+notes?\W*$/i.test(said)) {
+          const lines = meetingRef.current.lines;
+          meetingRef.current = { on: false, lines: [] };
+          if (!lines.length) { say({ role: 'system', text: 'No meeting notes to summarise.' }); return resume(); }
+          return askRef.current(`Here are my meeting notes:\n${lines.join('\n')}\nSummarise them: decisions, action items and who owns what.`);
+        }
+        if (meetingRef.current.on) {
+          meetingRef.current.lines.push(said);
+          say({ role: 'system', text: `… noted (${meetingRef.current.lines.length})` });
+          return resume();
+        }
+      }
       await respond(said, true);
     },
-    [interrupt, orbBeat, respond, resume],
+    [interrupt, orbBeat, respond, resume, say],
   );
   heardRef.current = (said) => void handleHeard(said);
   bargeRef.current = () => {
@@ -1532,6 +1564,7 @@ export function JarvisPage() {
     void stopRecorder();
     void respond(t);
   };
+  askRef.current = ask;
   const sendTyped = (e: React.FormEvent) => {
     e.preventDefault();
     const t = draft.trim();

@@ -186,6 +186,7 @@ export function PhoneSettings(p: Props) {
             </label>
             <Card>
               <Switch name="Say “Hey Jarvis” to start" now="Follow-ups within 30 seconds don’t need it" on={s.wakeWord} onFlip={(on) => update({ wakeWord: on })} />
+              <Switch name="Offline wake word" now="On-device speech, no internet. Less accurate" on={s.offlineWake} onFlip={(on) => update({ offlineWake: on })} />
             </Card>
           </>
         )}

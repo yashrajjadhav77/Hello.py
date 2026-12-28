@@ -165,8 +165,8 @@ export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
 // uses the phone's own recognizer and text-to-speech.
 
 /** Listen for one sentence. Resolves '' on silence or no match. */
-export async function listenOnce(lang: string): Promise<string> {
-  const r = await invoke<{ text?: string }>('plugin:jarvisvoice|listen', { lang });
+export async function listenOnce(lang: string, offline = false): Promise<string> {
+  const r = await invoke<{ text?: string }>('plugin:jarvisvoice|listen', { lang, offline });
   return r?.text ?? '';
 }
 

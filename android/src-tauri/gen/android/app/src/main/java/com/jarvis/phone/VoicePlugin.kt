@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
 @InvokeArg
 class ListenArgs {
     var lang: String = "en-US"
+    var offline: Boolean = false
 }
 
 @InvokeArg
@@ -73,6 +74,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     private val sentences = ConcurrentHashMap<String, Pair<SpeakArgs, Voice?>>() // what is being said, in which chosen voice
     @Volatile private var using: Voice? = null
     @Volatile private var onlineAgain = 0L // no internet: leave the online voices alone until then
+    @Volatile private var offline = false // the offline wake word setting: on-device recognition
     private val speaking = ConcurrentHashMap<String, Invoke>()
 
     override fun load(webView: WebView) {
@@ -105,6 +107,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
 
     private fun startListening(invoke: Invoke) {
         val args = invoke.parseArgs(ListenArgs::class.java)
+        offline = args.offline
         activity.runOnUiThread {
             if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
                 invoke.reject("This phone has no speech recognizer")
@@ -179,6 +182,8 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            // Offline wake word: recognise on the phone itself, no internet needed.
+            if (offline) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             // Android 13 and newer: words of ours it otherwise hears wrong ("orb mode" became "OB mode")
             putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("Jarvis", "orb mode", "humanoid mode", "Pilot"))
         })
