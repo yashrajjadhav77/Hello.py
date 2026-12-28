@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
@@ -157,6 +158,8 @@ function loadSettings(): Settings {
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
     if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
+    // Phone, once: hands-free with the "Hey Jarvis" wake word on, so it wakes without a tap.
+    if (onPhone() && saved.jarvisWake !== 1) Object.assign(saved, { jarvisWake: 1, autoListen: true, wakeWord: true });
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -181,7 +184,7 @@ function systemPrompt(s: Settings, brief = false): string {
     return (
       'You are Jarvis, a calm, precise personal AI assistant speaking out loud. ' +
       'Asked who you are or who made you, say exactly: I am Jarvis, an Artificial Intelligence created by your creator. Never call yourself Gemma. ' +
-      `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji. ` +
+      `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji, except a fenced code block when the user asks for code. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
@@ -193,7 +196,7 @@ function systemPrompt(s: Settings, brief = false): string {
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
-    `${language} ${length} Never use markdown, lists, code blocks or emoji. ` +
+    `${language} ${length} Never use markdown, lists or emoji — except when the user asks for code: then give the complete, runnable code in a fenced code block, and one line on how to run it. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
     `The current time is ${new Date().toLocaleString()}.`
   );
@@ -297,22 +300,6 @@ export function JarvisPage() {
   );
   const [local, setLocal] = useState(false); // Gemma, on this phone, is answering
   const closeSetup = () => (localStorage.setItem('jarvis.setup', '1'), setSetup(null));
-  // A thank-you note each time Jarvis starts (a new window); one click closes it.
-  const [upiSaid, setUpiSaid] = useState('');
-  const [support, setSupport] = useState(() => !onPhone() && !sessionStorage.getItem('jarvis.support'));
-  const closeSupport = () => (sessionStorage.setItem('jarvis.support', '1'), setSupport(false));
-  const [month, setMonth] = useState({ done: 0, days: 0 });
-  const [cup, setCup] = useState(0);
-  useEffect(() => {
-    if (!support) return;
-    // ponytail: the newest 500 actions (the route's cap); a heavy user's days count only those
-    fetch(hub() + '/v1/jarvis/actions?limit=500', { headers: authHeaders() })
-      .then((r) => (r.ok ? r.json() : { actions: [] }))
-      .then((d) => setMonth(monthStats(d.actions)))
-      .catch(() => undefined);
-    const id = window.setInterval(() => setCup((c) => c + 1), 1600);
-    return () => clearInterval(id);
-  }, [support]);
   const voiceSetupSeen = useRef(-1); // -1: not polled yet
   // Vision mode: the webcam fills the screen and each question carries one frame.
   const [vision, setVision] = useState(false);
@@ -651,7 +638,7 @@ export function JarvisPage() {
   const [orbRun, setOrbRun] = useState(0); // counts new starts after the graphics were lost
   const headKept = useRef(false);
   headKept.current = look === 'humanoid' || (onPhone() && headKept.current);
-  const shown = onPhone() ? shownLook(look === 'holo' ? 'orb' : look, headReady, vision) : look;
+  const shown = onPhone() ? shownLook(look, headReady, vision) : look;
   const lookRef = useRef<Look>('orb');
   lookRef.current = shown;
   const setLook = (v: Look) => {
@@ -1566,7 +1553,7 @@ export function JarvisPage() {
     window.addEventListener('offline', warm);
     return () => window.removeEventListener('offline', warm);
   }, [link, setup]);
-  const quiet = phase === 'idle' && !flying && !(pilotCard || support || vision || sheet || showSettings || scan || setup);
+  const quiet = phase === 'idle' && !flying && !(pilotCard || vision || sheet || showSettings || scan || setup);
   const [news, setNews] = useState<Notes | null>(null); // once after an update
   const updates = useUpdate(quiet && !news);
   useEffect(() => {
@@ -1575,8 +1562,8 @@ export function JarvisPage() {
   const showNews = !!news && quiet && !updates.open;
   const closeNews = () => (notesSeen(updates.mine), setNews(null));
   const goSettings = (page: SettingsPage | null) => (page ? setSettingsPage(page) : setShowSettings(false));
-  useBack(onPhone() && (updates.open || showNews || !!pilotCard || support || vision || !!sheet || showSettings || scan || !!setup), () =>
-    updates.open ? updates.close() : showNews ? closeNews() : support ? closeSupport() : pilotCard ? setPilotCard(null) : scan ? setScan(false) : setup === 'start' ? closeSetup() : setup ? setSetup('start') : showSettings ? goSettings(pageBefore(settingsPage)) : sheet ? setSheet(null) : setVision(false),
+  useBack(onPhone() && (updates.open || showNews || !!pilotCard || vision || !!sheet || showSettings || scan || !!setup), () =>
+    updates.open ? updates.close() : showNews ? closeNews() : pilotCard ? setPilotCard(null) : scan ? setScan(false) : setup === 'start' ? closeSetup() : setup ? setSetup('start') : showSettings ? goSettings(pageBefore(settingsPage)) : sheet ? setSheet(null) : setVision(false),
   );
 
   useEffect(() => {
@@ -1651,6 +1638,13 @@ export function JarvisPage() {
       void startMic();
     }
   }, [settings.autoListen, tour, startMic]);
+
+  // Phone: keep Jarvis alive in the background (a small notification) while Hands-free is on,
+  // so "Hey Jarvis" keeps hearing with the screen off.
+  useEffect(() => {
+    if (!onPhone()) return;
+    void invoke(`plugin:jarviskeep|${settings.autoListen ? 'start' : 'stop'}`).catch(() => undefined);
+  }, [settings.autoListen]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -1859,7 +1853,7 @@ export function JarvisPage() {
           log={log}
           heard={heardLive}
           callMe={settings.callMe}
-          look={look === 'holo' ? 'orb' : look}
+          look={shown}
           vision={vision}
           pilot={flying}
           pilotCard={pilotCard}
@@ -1867,7 +1861,6 @@ export function JarvisPage() {
           onPilotCard={(next) => {
             setPilotCard(null);
             if (next === 'start') setFlying(true);
-            if (next === 'coffee') setSupport(true);
           }}
           draft={draft}
           sheet={sheet}
@@ -2296,83 +2289,6 @@ export function JarvisPage() {
       )}
 
       {tour !== null && <JarvisTour key={tour} start={tour} onClose={closeTour} />}
-      {support && tour === null && (
-        <div className="jv-scrim jv-tour-scrim" onClick={closeSupport}>
-          <section className="jv-panel jv-support" role="dialog" aria-label="Support Jarvis" onClick={(e) => e.stopPropagation()}>
-            <header className="jv-support-top">
-              <small>{month.done ? 'JARVIS // YOUR MONTH, WRAPPED' : 'JARVIS // HELLO, HUMAN'}</small>
-              <button className="jv-icon" onClick={closeSupport} aria-label="Close" autoFocus>
-                <X size={18} />
-              </button>
-            </header>
-            {month.done > 0 && (
-              <div className="jv-wrapped">
-                <div>
-                  <big>{month.done >= 500 ? '500+' : month.done}</big>
-                  <small>things I did for you</small>
-                </div>
-                <div>
-                  <big>{month.days}</big>
-                  <small>{month.days === 1 ? 'day' : 'days'} we worked together</small>
-                </div>
-                <div>
-                  <big>0</big>
-                  <small>ads, trackers or paywalls</small>
-                </div>
-              </div>
-            )}
-            <h2 className="jv-punch">
-              {month.done ? "If I've been useful, is that worth one " : 'Free, private, no ads. If you like me, buy my human a '}
-              <span className="jv-cuppa" key={cup}>
-                {CUPS[cup % CUPS.length]}
-              </span>
-              ? ☕
-            </h2>
-            <div className="jv-support-cards">
-              <article>
-                <small>Free</small>
-                <h3>⭐ Star on GitHub</h3>
-                <p>Costs nothing. Helps others find me.</p>
-                <a className="jv-reset jv-go" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
-                  Give a star
-                </a>
-              </article>
-              <article>
-                <small>From India · UPI</small>
-                <h3>A chai or coffee ☕</h3>
-                <img src="/support/upi.png" alt="UPI QR code" />
-                <p role="status">{upiSaid || (onPhone() ? 'On this phone: save the QR code, then pick it from the gallery in your UPI app. Or pay to the ID.' : 'Scan with any UPI app')}</p>
-                {onPhone() && (
-                  <button className="jv-reset jv-go" onClick={() => void saveQr().then(() => setUpiSaid('Saved to your gallery.')).catch((e) => setUpiSaid(errorText(e)))}>
-                    Download QR
-                  </button>
-                )}
-                <button className="jv-reset" onClick={() => void navigator.clipboard.writeText(UPI).then(() => setUpiSaid(`Copied: ${UPI}`)).catch(() => setUpiSaid(UPI))}>
-                  Copy UPI ID
-                </button>
-              </article>
-              <article>
-                <small>Outside India · crypto</small>
-                <h3>USDT (ERC-20)</h3>
-                <img src="/support/usdt-erc20.png" alt="QR code for the USDT (ERC-20) address" />
-                <button className="jv-reset" onClick={() => void navigator.clipboard.writeText(USDT)}>
-                  Copy address
-                </button>
-              </article>
-            </div>
-            <p className="jv-support-foot">
-              Supporters join the{' '}
-              <a href={`https://${REPO}#hall-of-fame`} target="_blank" rel="noopener noreferrer">
-                Hall of fame ♥
-              </a>
-              . Built by one human, mostly at 3 AM; Jarvis stays free either way.{' '}
-              <button className="jv-later" onClick={closeSupport}>
-                Maybe later
-              </button>
-            </p>
-          </section>
-        </div>
-      )}
       {setup && <PhoneSetup step={setup} onStep={setSetup} link={phoneLink} onSave={savePhoneLink} onScan={() => (setVision(false), setScan(true))} onClose={closeSetup} />}
       {scan && (
         <PhoneScan
@@ -2403,9 +2319,6 @@ export function JarvisPage() {
           onForget={() => (forgetPcKeys(), savePhoneLink({ ...phoneLink, address: '', key: '', standalone: true, paid: '' }))}
           adhd={adhd}
           onAdhd={toggleAdhd}
-          supporter={supporter}
-          onKey={addKey}
-          onSupport={() => (setShowSettings(false), setSupport(true))}
           updates={updates}
         />
       )}
@@ -2651,42 +2564,11 @@ export function JarvisPage() {
                 Unpairing blocks phones from this PC, but AI keys already copied stay on the phone. If a phone is lost, replace your AI keys.
               </p>
             </fieldset>
-            <fieldset>
-              <legend>Supporter</legend>
-              {supporter ? (
-                <p className="jv-hint">
-                  ♥ Thank you, {supporter.who}. New features reach you first
-                  {supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.
-                </p>
-              ) : (
-                <>
-                  <label>
-                    Supporter key
-                    <input
-                      value={supKey}
-                      onChange={(e) => (setSupKey(e.target.value), setSupError(''))}
-                      placeholder="PRO1...."
-                      spellCheck={false}
-                    />
-                  </label>
-                  <button className="jv-reset" disabled={!supKey.trim()} onClick={() => void addKey(supKey)}>
-                    Add key
-                  </button>
-                  <p className="jv-hint">
-                    {supError ||
-                      'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
-                  </p>
-                </>
-              )}
-            </fieldset>
             <button className="jv-reset" onClick={() => (setShowSettings(false), setTour(0))}>
               Replay the setup tour
             </button>
             <button className="jv-reset" onClick={() => update(DEFAULTS)}>
               Reset to defaults
-            </button>
-            <button className="jv-reset" onClick={() => (setShowSettings(false), setSupport(true))}>
-              Support Jarvis ♥
             </button>
           </aside>
         </div>

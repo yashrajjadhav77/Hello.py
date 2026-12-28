@@ -48,6 +48,17 @@ fn command<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// Background listening: a foreground service so "Hey Jarvis" keeps hearing with the app off-screen.
+fn keep<R: Runtime>() -> TauriPlugin<R> {
+    Builder::new("jarviskeep")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin("com.jarvis.phone", "KeepPlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
 /// Jarvis's own updates: download a new version from this project's releases, open Android's installer.
 fn update<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("jarvisupdate")
@@ -66,6 +77,7 @@ pub fn run() {
         .plugin(brain())
         .plugin(pilot())
         .plugin(command())
+        .plugin(keep())
         .plugin(update())
         .run(tauri::generate_context!())
         .expect("error while running Jarvis");

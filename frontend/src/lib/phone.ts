@@ -258,5 +258,5 @@ export function isBlack(px: Uint8ClampedArray): boolean {
 }
 
 /** What the phone draws: the humanoid only once it can be seen, and never over the camera's buttons. */
-export const shownLook = (look: 'orb' | 'humanoid', ready: boolean, camera: boolean): 'orb' | 'humanoid' =>
-  look === 'humanoid' && ready && !camera ? 'humanoid' : 'orb';
+export const shownLook = (look: 'orb' | 'humanoid' | 'holo', ready: boolean, camera: boolean): 'orb' | 'humanoid' | 'holo' =>
+  look === 'holo' ? (camera ? 'orb' : 'holo') : look === 'humanoid' && ready && !camera ? 'humanoid' : 'orb';

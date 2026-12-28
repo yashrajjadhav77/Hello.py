@@ -1617,12 +1617,6 @@ class JarvisApp:
                 checked=lambda _i: bool(self.pilot),
             ),
             pystray.Menu.SEPARATOR,
-            Item(
-                "Support Jarvis",
-                lambda *_: webbrowser.open(
-                    "https://github.com/codeWithNitish01/OpenUltron#support-jarvis-intelligence"
-                ),
-            ),
             Item("Quit Jarvis", self.quit),
         )
 

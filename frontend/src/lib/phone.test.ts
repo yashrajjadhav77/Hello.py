@@ -97,4 +97,6 @@ it('draws the orb until the humanoid can be seen, and in the camera view', () =>
   expect(shownLook('humanoid', true, false)).toBe('humanoid');
   expect(shownLook('humanoid', true, true)).toBe('orb');
   expect(shownLook('orb', true, false)).toBe('orb');
+  expect(shownLook('holo', true, false)).toBe('holo');
+  expect(shownLook('holo', true, true)).toBe('orb');
 });

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
-import type { License } from '../lib/license';
 import type { Settings } from '../pages/JarvisPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
@@ -13,7 +12,7 @@ import { UpdateRow, type UpdateState } from './PhoneUpdate';
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -27,7 +26,6 @@ const TITLES: Record<SettingsPage, string> = {
   voice: 'Voice and language',
   talk: 'Conversation',
   look: 'Look and theme',
-  support: 'Support Jarvis',
   about: 'About and help',
   help: 'What you can say',
   notes: 'What’s new',
@@ -39,13 +37,14 @@ const LANGS: Record<Settings['lang'], string> = {
   'hi-IN': 'Hindi',
   'pt-BR': 'Português (Brasil)',
 };
-type LookId = Settings['orb'] | 'humanoid';
+type LookId = Settings['orb'] | 'humanoid' | 'holo';
 const LOOKS: [LookId, string, string][] = [
   ['neural', 'Neural orb', 'The red orb that reacts to everything. Jarvis’s own'],
   ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
+  ['holo', 'Holo', 'Wireframe globe, grid floor, scan beam'],
 ];
-const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
+const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.look === 'holo' ? 'holo' : s.orb);
 const HELP: [title: string, text: string, say?: string][] = [
   ['Talk to it', 'Tap the orb and speak, or type below.', 'What’s the weather in Pune?'],
   ['Quick commands', 'Alarms, timers, music, volume, calls and opening apps work at once, without an AI key.', 'Set a timer for 10 minutes'],
@@ -74,9 +73,6 @@ type Props = {
   onForget: () => void;
   adhd: boolean | null; // null: kept on the PC, which isn't there
   onAdhd: (on: boolean) => void;
-  supporter: License | null;
-  onKey: (key: string) => Promise<boolean>;
-  onSupport: () => void;
   updates: UpdateState;
 };
 
@@ -116,7 +112,6 @@ export function PhoneSettings(p: Props) {
               <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
             </Card>
             <Card>
-              <Row icon={Heart} name="Support Jarvis" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'Jarvis is free. Help keep it going'} onClick={() => go('support')} />
               <Row icon={CircleHelp} name="About and help" now={found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
             </Card>
           </>
@@ -223,7 +218,7 @@ export function PhoneSettings(p: Props) {
                 {LOOKS.map(([l, name, about]) => (
                   <label key={l} className="ps-row">
                     <span><b>{name}</b><small>{about}</small></span>
-                    <input type="radio" name="look" checked={lookOf(s) === l} onChange={() => p.onLook(l === 'humanoid' ? 'humanoid' : 'orb', l === 'humanoid' ? s.orb : l)} />
+                    <input type="radio" name="look" checked={lookOf(s) === l} onChange={() => p.onLook(l === 'humanoid' ? 'humanoid' : l === 'holo' ? 'holo' : 'orb', l === 'humanoid' || l === 'holo' ? s.orb : l)} />
                   </label>
                 ))}
               </Card>
@@ -240,7 +235,6 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
-        {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} />}
 
         {page === 'about' && (
           <>
@@ -355,31 +349,6 @@ function Reset({ onReset }: { onReset: () => void }) {
       <button className="jv-reset jv-go" onClick={() => (onReset(), setStep('done'))}>Yes, reset</button>
       <button className="jv-reset" autoFocus onClick={() => setStep('')}>Cancel</button>
     </div>
-  );
-}
-
-function Support({ supporter, onKey, onSupport }: { supporter: Props['supporter']; onKey: Props['onKey']; onSupport: () => void }) {
-  const [key, setKey] = useState('');
-  const [bad, setBad] = useState(false);
-  return (
-    <>
-      <p className="jv-hint">Jarvis is free and open source. A small tip pays for the time that goes into it.</p>
-      <button className="jv-reset jv-go" onClick={onSupport}>Support Jarvis</button>
-      {supporter ? (
-        <p className="jv-hint">Thank you, {supporter.who}. New features reach you first{supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.</p>
-      ) : (
-        <form onSubmit={(e) => (e.preventDefault(), void onKey(key).then((ok) => setBad(!ok)))}>
-          <label>
-            Supporter key
-            <input value={key} onChange={(e) => (setKey(e.target.value), setBad(false))} placeholder="PRO1...." spellCheck={false} autoCapitalize="none" />
-          </label>
-          <button className="jv-reset" disabled={!key.trim()}>Add key</button>
-          <p className="jv-hint" role="status">
-            {bad ? 'That key is not valid, or it has run out.' : 'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
-          </p>
-        </form>
-      )}
-    </>
   );
 }
 

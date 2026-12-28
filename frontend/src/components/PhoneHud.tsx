@@ -65,7 +65,7 @@ export function PhoneHud(p: {
   log: Line[];
   heard: string;
   callMe: string;
-  look: 'orb' | 'humanoid';
+  look: 'orb' | 'humanoid' | 'holo';
   waking: boolean; // the humanoid is loading
   update: boolean; // a new version is out: a dot on Settings
   vision: boolean;
