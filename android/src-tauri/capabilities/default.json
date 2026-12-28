@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "The Jarvis HUD: core APIs and the phone own plugins",
+  "windows": ["main"],
+  "permissions": ["core:default", "jarvisvoice:default", "jarvisbrain:default", "jarvispilot:default", "jarviscommand:default", "jarvisupdate:default"]
+}

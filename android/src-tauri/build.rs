@@ -1,0 +1,38 @@
+fn main() {
+    // Newer phones use 16 KB memory pages; the NDK we build with (27) still links for 4 KB.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+        println!("cargo:rustc-link-arg=-Wl,-z,max-page-size=16384");
+    }
+    // The plugins live in this app (Kotlin: VoicePlugin.kt, BrainPlugin.kt, PilotPlugin.kt, CommandPlugin.kt, UpdatePlugin.kt): declare
+    // their commands so the HUD may call them (capabilities/default.json).
+    let plugin = |commands: &'static [&'static str]| {
+        tauri_build::InlinedPlugin::new()
+            .commands(commands)
+            .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands)
+    };
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .plugin("jarvisvoice", plugin(&["listen", "speak", "stop", "qr"]))
+            .plugin(
+                "jarvisbrain",
+                plugin(&[
+                    "cloud",
+                    "aistop",
+                    "gemma",
+                    "gemmawarm",
+                    "gemmaget",
+                    "gemmastatus",
+                    "gemmadelete",
+                    "open",
+                    "paste",
+                    "saveqr",
+                    "vaultget",
+                    "vaultset",
+                ]),
+            )
+            .plugin("jarvispilot", plugin(&["state", "allow", "fly", "halt", "learn", "replay", "lessons", "unlearn"]))
+            .plugin("jarviscommand", plugin(&["run", "lookup"]))
+            .plugin("jarvisupdate", plugin(&["state", "get", "install"])),
+    )
+    .expect("tauri build");
+}
