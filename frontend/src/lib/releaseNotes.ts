@@ -6,6 +6,14 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.1.0',
+    items: [
+      ['Holographic display', 'A floating, tilted holo screen shows a reply in amber scan-lined text. Turn it on in Settings, Look and theme, or say “holo display”.'],
+      ['Show anything on it', 'Say “show the time on the holo display” or “holo display: whatever you want” and it appears on the screen.'],
+      ['Holo look on the desktop too', 'The Holo option is now in the PC Settings as well.'],
+    ],
+  },
+  {
     version: '1.0.9',
     items: [
       ['Stock market analyser', 'Ask about any share or index — “how is Reliance doing?”, “analyse TCS”, “Nifty today”. Price, day change, 52-week band, volume; say “analyse” for returns, 20/50/200-day averages, RSI and trend.'],

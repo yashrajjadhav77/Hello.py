@@ -224,6 +224,9 @@ export function PhoneSettings(p: Props) {
               </Card>
             </fieldset>
             <p className="jv-hint">Jarvis opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>
+            <Card>
+              <Switch name="Holographic display" now="Every reply floats on a holo screen. Say “holo display” to toggle" on={s.holoDisplay} onFlip={(on) => update({ holoDisplay: on })} />
+            </Card>
             <fieldset>
               <legend>Colour <output>{p.accents[s.accent].label}</output></legend>
               <div className="jv-swatches">

@@ -20,6 +20,7 @@ import { JarvisTour, VOICE } from '../components/JarvisTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
+import { HoloDisplay, holoLines } from '../components/HoloDisplay';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
 import { PhoneSetup, type SetupStep } from '../components/PhoneSetup';
@@ -98,6 +99,7 @@ export type Settings = {
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while Jarvis speaks interrupts it
   look: Look; // phone: what Jarvis opens with; by voice or the button it changes until you close it
+  holoDisplay: boolean; // show each reply on the floating holographic screen
   offlineWake: boolean; // phone: on-device speech recognition, no internet
   orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
 };
@@ -120,6 +122,7 @@ const DEFAULTS: Settings = {
   pauseMs: 1600,
   bargeIn: true,
   look: 'orb',
+  holoDisplay: false,
   offlineWake: false,
   orb: 'neural',
 };
@@ -609,6 +612,7 @@ export function JarvisPage() {
   const heardRef = useRef<(said: string) => void>(() => {});
   const meetingRef = useRef<{ on: boolean; lines: string[] }>({ on: false, lines: [] });
   const wakeSeenRef = useRef(0); // last KeepService "Hey Jarvis" timestamp we opened for
+  const [holo, setHolo] = useState<{ lines: string[] } | null>(null); // the floating holographic screen
   const askRef = useRef<(t: string) => void>(() => {});
   const awakeRef = useRef(0); // follow-ups skip the wake word until this time
   const spokenRef = useRef(''); // reply currently being spoken (echo filter)
@@ -1038,6 +1042,29 @@ export function JarvisPage() {
           return go('idle');
         }
       }
+      // "show … on the holo display" / "holo display on|off": the floating holographic screen.
+      const holoCmd = !task
+        ? /^\W*(?:show\s+(.+?)\s+on\s+(?:the\s+)?)?holo(?:gram)?\s+(?:display|screen|panel)(?:\s+(on|off))?\W*$/i.exec(text)
+        : null;
+      const holoWhat = holoCmd?.[1]?.trim() ?? '';
+      if (holoWhat) setHolo({ lines: holoLines(holoWhat) });
+      const holoSaid = holoCmd
+        ? holoWhat
+          ? 'On the display, sir.'
+          : holoCmd[2] === 'on'
+            ? (update({ holoDisplay: true }), 'Holographic display on.')
+            : holoCmd[2] === 'off'
+              ? (update({ holoDisplay: false }), setHolo(null), 'Holographic display off.')
+              : (update({ holoDisplay: !s.holoDisplay }), !s.holoDisplay ? 'Holographic display on.' : 'Holographic display off.')
+        : null;
+      if (holoSaid) {
+        say({ role: 'jarvis', text: holoSaid });
+        go('speaking');
+        await playBrowser(holoSaid, runId);
+        if (runId !== runIdRef.current) return;
+        abortRef.current = null;
+        return resume();
+      }
       const newLook = onPhone() && !task ? lookCommand(text) : null;
       if (newLook) setLook(newLook);
       const routine = onPhone() && !task && !newLook ? await routineCommand(text, () => runId === runIdRef.current) : null;
@@ -1301,6 +1328,7 @@ export function JarvisPage() {
 
       if (runId !== runIdRef.current) return;
       if (full) orbBeat('doneAt');
+      if (full && s.holoDisplay) setHolo({ lines: holoLines(full) });
       orbRef.current.effort = 'easy';
       // History goes back to the cloud, so store it without the creator's name.
       historyRef.current.push({ role: 'assistant', content: cleanForSpeech(full) });
@@ -2338,6 +2366,7 @@ export function JarvisPage() {
         </div>
       )}
 
+      {holo && <HoloDisplay lines={holo.lines} onClose={() => setHolo(null)} />}
       {tour !== null && <JarvisTour key={tour} start={tour} onClose={closeTour} />}
       {setup && <PhoneSetup step={setup} onStep={setSetup} link={phoneLink} onSave={savePhoneLink} onScan={() => (setVision(false), setScan(true))} onClose={closeSetup} />}
       {scan && (
@@ -2414,7 +2443,16 @@ export function JarvisPage() {
                 <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
                   <option value="orb">Orb</option>
                   <option value="humanoid">Humanoid (Sentinel hologram, full screen)</option>
+                  <option value="holo">Holo (amber particle globe)</option>
                 </select>
+              </Tip>
+            </label>
+
+            <label>
+              <span>Holographic display</span>
+              <input type="checkbox" checked={settings.holoDisplay} onChange={(e) => update({ holoDisplay: e.target.checked })} />
+              <Tip text="Every reply floats on a tilted holographic screen. Say “holo display” to toggle it, or “show … on the holo display”.">
+                <span />
               </Tip>
             </label>
 
