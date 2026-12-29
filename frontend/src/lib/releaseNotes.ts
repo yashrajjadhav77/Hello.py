@@ -6,6 +6,12 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.2.1',
+    items: [
+      ['Updates now install over the old version', 'Every build is signed with the same key, so a new version updates ORION instead of asking you to uninstall it.'],
+    ],
+  },
+  {
     version: '1.2.0',
     items: [
       ['ORION', 'Jarvis is now ORION, with a new ringed-star logo. Say “Hey ORION” to wake it — in the app and in the background.'],

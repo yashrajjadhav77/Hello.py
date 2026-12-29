@@ -48,6 +48,21 @@ jobs:
       - name: Build the web UI
         run: cd frontend && npm install && npm run build:tauri
 
+      - name: Sign with the project's key (so updates install over each other)
+        run: |
+          if [ ! -f signing/debug.keystore ]; then
+            mkdir -p signing
+            keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ORION Debug, O=ORION, C=IN"
+            git config user.email "orion@users.noreply.github.com"
+            git config user.name "ORION"
+            git add signing/debug.keystore
+            git commit -m "ci: add the fixed signing key (updates install over each other)" || true
+            git push || true
+          fi
+          mkdir -p "$HOME/.android"
+          cp signing/debug.keystore "$HOME/.android/debug.keystore"
+
       - name: Build the APK
         run: |
           export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
