@@ -6,6 +6,12 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.2.4',
+    items: [
+      ['Updates install now', 'The updater only trusted the old project’s GitHub address and refused this repo’s file, and its size limit was below the 530 MB APK. Both fixed — the update prompt works from now on.'],
+    ],
+  },
+  {
     version: '1.2.3',
     items: [
       ['“Hey ORION” without tapping', 'On the phone, hands-free now starts the phone’s own ears by itself — the wake word works without tapping the orb.'],

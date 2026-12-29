@@ -161,8 +161,8 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
 }
 
 object UpdateRules {
-    const val MAX = 300_000_000L
-    private val FROM = Regex("https://github\\.com/codeWithNitish01/OpenUltron/releases/download/android-v[0-9A-Za-z.-]+/[0-9A-Za-z.-]+\\.apk")
+    const val MAX = 700_000_000L
+    private val FROM = Regex("https://github\\.com/yashrajjadhav77/Hello\\.py/releases/download/android-v[0-9A-Za-z.-]+/[0-9A-Za-z.-]+\\.apk")
 
     fun ours(url: String) = FROM.matches(url)
 
