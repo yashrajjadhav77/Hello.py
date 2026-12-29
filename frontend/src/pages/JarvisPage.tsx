@@ -162,6 +162,7 @@ function loadSettings(): Settings {
     if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
     // Phone, once: hands-free with the "Hey Jarvis" wake word on, so it wakes without a tap.
     if (onPhone() && saved.jarvisWake !== 1) Object.assign(saved, { jarvisWake: 1, autoListen: true, wakeWord: true });
+    if (onPhone()) saved.wakeWord = true; // the wake word is always on: in the app and in the background
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -607,6 +608,7 @@ export function JarvisPage() {
   const recogRef = useRef<any>(null);
   const heardRef = useRef<(said: string) => void>(() => {});
   const meetingRef = useRef<{ on: boolean; lines: string[] }>({ on: false, lines: [] });
+  const wakeSeenRef = useRef(0); // last KeepService "Hey Jarvis" timestamp we opened for
   const askRef = useRef<(t: string) => void>(() => {});
   const awakeRef = useRef(0); // follow-ups skip the wake word until this time
   const spokenRef = useRef(''); // reply currently being spoken (echo filter)
@@ -1363,6 +1365,21 @@ export function JarvisPage() {
           }
         })
         .catch(() => undefined);
+      // "Hey Jarvis" heard in the background by KeepService: it opened the app, so skip the wake
+      // word for this next sentence.
+      if (onPhone()) {
+        invoke<{ at?: number }>('plugin:jarviskeep|woken')
+          .then((d) => {
+            const at = Number(d?.at || 0);
+            if (at > wakeSeenRef.current) {
+              wakeSeenRef.current = at;
+              awakeRef.current = Date.now() + FOLLOW_UP_MS;
+              setAwakeUntil(awakeRef.current);
+              if (!streamRef.current && !phoneEarsRef.current) void startMic();
+            }
+          })
+          .catch(() => undefined);
+      }
       // Anything shared into Jarvis from another app (SharePlugin.kt): ask it here.
       if (onPhone()) {
         invoke<{ text?: string }>('plugin:jarvisshare|take')

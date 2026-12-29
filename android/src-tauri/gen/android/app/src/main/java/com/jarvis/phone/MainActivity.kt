@@ -16,6 +16,17 @@ class MainActivity : TauriActivity() {
     setIntent(intent)
   }
 
+  // While the app is on screen the page's own ears listen; in the background KeepService does.
+  override fun onResume() {
+    super.onResume()
+    KeepService.appVisible = true
+  }
+
+  override fun onPause() {
+    KeepService.appVisible = false
+    super.onPause()
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Jarvis is always dark: light status and navigation icons, whatever the phone's theme.
     enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))

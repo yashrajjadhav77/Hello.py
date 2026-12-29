@@ -1,19 +1,51 @@
 package com.jarvis.phone
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Bundle
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 
-/** The notification that keeps Jarvis listening in the background (started by KeepPlugin). */
+/**
+ * Keeps Jarvis alive in the background AND listens for "Hey Jarvis" there.
+ *
+ * A foreground service with a small notification. While the app is on screen the page's
+ * own recognizer listens (appVisible), so this one stays quiet; once the app is closed or
+ * in the background this service runs the phone's speech recognizer in a loop. On
+ * "Hey Jarvis" it says "Yes Sir", records the wake time (KeepPlugin|woken) and brings the
+ * app to the front so the command can be spoken.
+ */
 class KeepService : Service() {
+    companion object {
+        @Volatile var appVisible = false // the page's own ears listen while the app is on screen
+        private val WAKE = Regex("\\b(jarvis|jar ?vis|javis|jervis|jarves|jarviz)\\b", RegexOption.IGNORE_CASE)
+        const val PREFS = "jarvis_keep"
+        const val KEY_WAKE_AT = "wake_at"
+    }
+
     private val channelId = "jarvis_keep"
     private val id = 4101
+    private val handler = Handler(Looper.getMainLooper())
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var listening = false
+    private var lastWake = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -25,6 +57,7 @@ class KeepService : Service() {
                 )
             }
         }
+        tts = TextToSpeech(this) { status -> ttsReady = status == TextToSpeech.SUCCESS }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -42,10 +75,107 @@ class KeepService : Service() {
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         else startForeground(id, n)
+        startListening()
         return START_STICKY
     }
 
+    /** Listen for the wake word; the page's recognizer has the mic while the app is visible. */
+    private fun startListening() {
+        if (listening) return
+        if (appVisible) {
+            handler.postDelayed({ startListening() }, 500)
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+        if (recognizer == null) recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer?.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(results: Bundle?) {
+                val said = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
+                if (WAKE.containsMatchIn(said)) wake()
+                restart(300)
+            }
+
+            override fun onError(error: Int) {
+                val quick = error == SpeechRecognizer.ERROR_NO_MATCH ||
+                    error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+                    error == SpeechRecognizer.ERROR_CLIENT ||
+                    error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+                restart(if (quick) 300 else 1500)
+            }
+
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+        }
+        try {
+            recognizer?.startListening(i)
+            listening = true
+        } catch (_: Exception) {
+            listening = false
+            restart(1500)
+        }
+    }
+
+    private fun restart(delay: Long) {
+        listening = false
+        handler.postDelayed({ startListening() }, delay)
+    }
+
+    /** "Hey Jarvis" was heard in the background: say Yes Sir, record it, and open the app. */
+    private fun wake() {
+        val now = System.currentTimeMillis()
+        if (now - lastWake < 2500) return
+        lastWake = now
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_WAKE_AT, now).apply()
+        speak("Yes Sir")
+        try {
+            val i = Intent(this, MainActivity::class.java).apply {
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                )
+                putExtra("jarvis_wake", now)
+            }
+            startActivity(i)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun speak(text: String) {
+        val t = tts ?: return
+        if (!ttsReady) return
+        t.setLanguage(Locale.UK)
+        t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-wake")
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // swiped from recents: keep the service and its ears alive
+        super.onTaskRemoved(rootIntent)
+        handler.postDelayed({ startListening() }, 800)
+    }
+
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        try {
+            recognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        recognizer = null
+        try {
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
         super.onDestroy()
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
     }

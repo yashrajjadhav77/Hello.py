@@ -28,4 +28,12 @@ class KeepPlugin(private val activity: Activity) : Plugin(activity) {
         activity.stopService(Intent(activity, KeepService::class.java))
         invoke.resolve(JSObject())
     }
+
+    /** When the background ears last heard "Hey Jarvis" (0 = never). The page opens its mic when it is fresh. */
+    @Command
+    fun woken(invoke: Invoke) {
+        val at = activity.getSharedPreferences(KeepService.PREFS, android.content.Context.MODE_PRIVATE)
+            .getLong(KeepService.KEY_WAKE_AT, 0L)
+        invoke.resolve(JSObject().apply { put("at", at) })
+    }
 }
