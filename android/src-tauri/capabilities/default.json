@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The ORION HUD: core APIs and the phone own plugins",
   "windows": ["main"],
-  "permissions": ["core:default", "orionvoice:default", "orionbrain:default", "orionpilot:default", "orioncommand:default", "orionupdate:default"]
+  "permissions": ["core:default", "orionvoice:default", "orionbrain:default", "orionpilot:default", "orioncommand:default", "orionkeep:default", "orionshare:default", "orionupdate:default"]
 }
