@@ -17,9 +17,10 @@ import numpy as np
 
 from jarvis import languages
 
-VOICE = os.environ.get("JARVIS_VOICE", "en-US-ChristopherNeural")
-PITCH = os.environ.get("JARVIS_PITCH", "-12Hz")
-RATE = os.environ.get("JARVIS_RATE", "-6%")
+# The film's JARVIS: a calm, refined British male voice — clean, not robotic.
+VOICE = os.environ.get("JARVIS_VOICE", "en-GB-ThomasNeural")
+PITCH = os.environ.get("JARVIS_PITCH", "-4Hz")
+RATE = os.environ.get("JARVIS_RATE", "-2%")
 # Hindi (Devanagari) read by an English voice comes out mangled: it gets a Hindi voice.
 HINDI_VOICE = os.environ.get("JARVIS_HINDI_VOICE", languages.get("hi")["tts_voice"])
 # Hindi in Latin letters ("haan sir, koi aur baat") too: the model often writes it that
@@ -41,7 +42,8 @@ def fx(audio: np.ndarray, sr: int, amount: float | None = None) -> np.ndarray:
     """Metallic resonance + a second, slightly late voice + a faint digital buzz."""
     from scipy.signal import butter, lfilter
 
-    k = float(os.environ.get("JARVIS_FX", "1")) if amount is None else amount
+    # 0.3: a faint edge of the machine, the film voice is clean; set JARVIS_FX=0 for none, 1 for heavy.
+    k = float(os.environ.get("JARVIS_FX", "0.3")) if amount is None else amount
     x = audio.mean(axis=1) if audio.ndim > 1 else audio
     x = x.astype(np.float32)
     if k <= 0:

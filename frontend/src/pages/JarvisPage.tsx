@@ -67,7 +67,7 @@ const ACCENTS = {
 type Accent = keyof typeof ACCENTS;
 
 const KOKORO_VOICES = [
-  ['bm_george', 'George — British male'],
+  ['bm_george', 'George — British male (Jarvis)'],
   ['bm_lewis', 'Lewis — British male'],
   ['bf_emma', 'Emma — British female'],
   ['bf_isabella', 'Isabella — British female'],
