@@ -29,6 +29,27 @@ class KeepPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve(JSObject())
     }
 
+    /** Whether Android lets Jarvis draw over other apps (needed to open itself from the background). */
+    @Command
+    fun canOverlay(invoke: Invoke) {
+        val ok = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(activity)
+        invoke.resolve(JSObject().apply { put("ok", ok) })
+    }
+
+    /** Opens Android's "Display over other apps" page for Jarvis. */
+    @Command
+    fun overlay(invoke: Invoke) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            activity.startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:${activity.packageName}")
+                )
+            )
+        }
+        invoke.resolve(JSObject())
+    }
+
     /** When the background ears last heard "Hey Jarvis" (0 = never). The page opens its mic when it is fresh. */
     @Command
     fun woken(invoke: Invoke) {

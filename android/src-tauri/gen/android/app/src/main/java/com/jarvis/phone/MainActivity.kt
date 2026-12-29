@@ -20,10 +20,12 @@ class MainActivity : TauriActivity() {
   override fun onResume() {
     super.onResume()
     KeepService.appVisible = true
+    KeepService.instance?.pause() // the page's own recognizer has the mic while the app is on screen
   }
 
   override fun onPause() {
     KeepService.appVisible = false
+    KeepService.instance?.resume() // off screen: the service listens for "Hey Jarvis"
     super.onPause()
   }
 

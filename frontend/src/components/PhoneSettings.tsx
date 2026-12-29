@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { invoke } from '@tauri-apps/api/core';
+import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, Monitor, Palette, ShieldCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -185,6 +186,7 @@ export function PhoneSettings(p: Props) {
             <Card>
               <Switch name="Offline wake word" now="On-device speech, no internet. Less accurate" on={s.offlineWake} onFlip={(on) => update({ offlineWake: on })} />
             </Card>
+            <WakeAllow />
           </>
         )}
 
@@ -279,6 +281,31 @@ function Row({ icon: Icon, name, now, dot, out, onClick }: { icon?: LucideIcon; 
       <span><b>{name}</b><small className={dot ? 'on' : ''}>{now}</small></span>
       {out ? <ExternalLink size={18} aria-hidden /> : <ChevronRight size={20} aria-hidden />}
     </button>
+  );
+}
+
+/**
+ * "Hey Jarvis" with the app closed: Android only lets Jarvis open itself from the
+ * background when it may display over other apps. This row says whether that is on
+ * and opens the Android page that switches it.
+ */
+function WakeAllow() {
+  const [ok, setOk] = useState<boolean | null>(null);
+  useEffect(() => {
+    void invoke<{ ok?: boolean }>('plugin:jarviskeep|canOverlay')
+      .then((d) => setOk(!!d?.ok))
+      .catch(() => undefined);
+  }, []);
+  if (ok === null) return null;
+  return (
+    <Card>
+      <Row
+        icon={ok ? ShieldCheck : TriangleAlert}
+        name="Wake word in the background"
+        now={ok ? 'Allowed — “Hey Jarvis” works with the app closed' : 'Tap to allow “Display over other apps”'}
+        onClick={() => void invoke('plugin:jarviskeep|overlay').catch(() => undefined)}
+      />
+    </Card>
   );
 }
 

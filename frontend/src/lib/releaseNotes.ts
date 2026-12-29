@@ -6,6 +6,12 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.1.2',
+    items: [
+      ['“Hey Jarvis” with the app closed', 'The background ears now pause while the app is on screen and come back when it goes away. Settings, Voice and language, Wake word in the background says if Android allows it, and opens the switch.'],
+    ],
+  },
+  {
     version: '1.1.1',
     items: [
       ['Settings, tidier', 'The Conversation page and the Source code link are gone.'],

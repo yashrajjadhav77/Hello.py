@@ -33,6 +33,7 @@ import java.util.Locale
 class KeepService : Service() {
     companion object {
         @Volatile var appVisible = false // the page's own ears listen while the app is on screen
+        @Volatile var instance: KeepService? = null // the running service, so the activity can pause/resume it
         private val WAKE = Regex("\\b(jarvis|jar ?vis|javis|jervis|jarves|jarviz)\\b", RegexOption.IGNORE_CASE)
         const val PREFS = "jarvis_keep"
         const val KEY_WAKE_AT = "wake_at"
@@ -49,6 +50,7 @@ class KeepService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(channelId) == null) {
@@ -77,6 +79,21 @@ class KeepService : Service() {
         else startForeground(id, n)
         startListening()
         return START_STICKY
+    }
+
+    /** The app came on screen: the page's own ears take the mic, stop the background ones. */
+    fun pause() {
+        handler.removeCallbacksAndMessages(null)
+        listening = false
+        try {
+            recognizer?.cancel()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** The app went off screen: listen for "Hey Jarvis" again. */
+    fun resume() {
+        if (!listening) startListening()
     }
 
     /** Listen for the wake word; the page's recognizer has the mic while the app is visible. */
@@ -166,6 +183,7 @@ class KeepService : Service() {
     }
 
     override fun onDestroy() {
+        instance = null
         handler.removeCallbacksAndMessages(null)
         try {
             recognizer?.destroy()
