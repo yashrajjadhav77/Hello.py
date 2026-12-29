@@ -50,6 +50,19 @@ class KeepPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve(JSObject())
     }
 
+    /** What the background ears are doing (Settings → Voice shows this). */
+    @Command
+    fun status(invoke: Invoke) {
+        val prefs = activity.getSharedPreferences(KeepService.PREFS, android.content.Context.MODE_PRIVATE)
+        invoke.resolve(JSObject().apply {
+            put("visible", KeepService.appVisible)
+            put("listening", KeepService.instance?.isListening() ?: false)
+            put("state", prefs.getString("state", "") ?: "")
+            put("heard", prefs.getString("heard", "") ?: "")
+            put("error", prefs.getString("error", "") ?: "")
+        })
+    }
+
     /** When the background ears last heard "Hey ORION" (0 = never). The page opens its mic when it is fresh. */
     @Command
     fun woken(invoke: Invoke) {

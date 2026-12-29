@@ -912,6 +912,9 @@ export function OrionPage() {
     if (onPhone()) {
       // Android: the phone's recognizer, one sentence at a time, while the mic is on.
       if (!phoneEarsRef.current) return go('idle');
+      // Off screen the background service (KeepService) listens; the page's ears stop so the two
+      // recognizers never fight over the microphone.
+      if (document.visibilityState === 'hidden') return go('idle');
       go('listening');
       void listenOnce(settingsRef.current.lang, settingsRef.current.offlineWake).then(
         (said) => {
@@ -925,9 +928,11 @@ export function OrionPage() {
           });
         },
         (e) => {
+          const msg = String((e as Error)?.message ?? e);
           phoneEarsRef.current = false;
           go('idle');
-          setLog((l) => [...l, { role: 'system', text: `Microphone: ${(e as Error)?.message ?? e}` }]);
+          // Off screen: expected (the background service has the mic), not an error to show.
+          if (!/background/i.test(msg)) setLog((l) => [...l, { role: 'system', text: `Microphone: ${msg}` }]);
         },
       );
       return;
@@ -1735,6 +1740,27 @@ export function OrionPage() {
       void startMic();
     }
   }, [settings.autoListen, tour, startMic, resume]);
+
+  // Phone: the page's ears stop when the app goes off screen (KeepService listens there) and come
+  // back when the app is on screen again.
+  useEffect(() => {
+    if (!onPhone()) return;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        if (phoneEarsRef.current) {
+          phoneEarsRef.current = false;
+          stopNative();
+          if (phaseRef.current === 'listening') go('idle');
+        }
+      } else if (settingsRef.current.autoListen && !phoneEarsRef.current) {
+        phoneEarsRef.current = true;
+        autoListenAttemptedRef.current = true;
+        resume();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [go, resume]);
 
   // Phone: keep ORION alive in the background (a small notification) while Hands-free is on,
   // so "Hey ORION" keeps hearing with the screen off.

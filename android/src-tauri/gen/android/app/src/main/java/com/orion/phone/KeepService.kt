@@ -48,6 +48,16 @@ class KeepService : Service() {
     private var listening = false
     private var lastWake = 0L
 
+    fun isListening() = listening
+
+    /** What the background ears last did, so Settings can say why "Hey ORION" isn't heard. */
+    private fun note(key: String, value: String) {
+        try {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, value).apply()
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -85,6 +95,7 @@ class KeepService : Service() {
     fun pause() {
         handler.removeCallbacksAndMessages(null)
         listening = false
+        note("state", "paused (app on screen)")
         try {
             recognizer?.cancel()
         } catch (_: Exception) {
@@ -103,17 +114,26 @@ class KeepService : Service() {
             handler.postDelayed({ startListening() }, 500)
             return
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            note("error", "no microphone permission")
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            note("error", "no speech recognizer on this phone")
+            return
+        }
         if (recognizer == null) recognizer = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
                 val said = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
+                note("heard", said.take(120))
+                note("error", "")
                 if (WAKE.containsMatchIn(said)) wake()
                 restart(300)
             }
 
             override fun onError(error: Int) {
+                note("error", "recognizer error $error")
                 val quick = error == SpeechRecognizer.ERROR_NO_MATCH ||
                     error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
                     error == SpeechRecognizer.ERROR_CLIENT ||
@@ -133,12 +153,16 @@ class KeepService : Service() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            // bias the recognizer towards the wake word (and the look words)
+            putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("ORION", "Hey ORION", "orb mode", "humanoid mode"))
         }
         try {
             recognizer?.startListening(i)
             listening = true
-        } catch (_: Exception) {
+            note("state", "listening")
+        } catch (e: Exception) {
             listening = false
+            note("error", "start failed: ${e.message}")
             restart(1500)
         }
     }
@@ -154,6 +178,7 @@ class KeepService : Service() {
         if (now - lastWake < 2500) return
         lastWake = now
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_WAKE_AT, now).apply()
+        note("state", "woke")
         speak("Yes Sir")
         try {
             val i = Intent(this, MainActivity::class.java).apply {

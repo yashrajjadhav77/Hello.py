@@ -32,7 +32,7 @@ fn main() {
             )
             .plugin("orionpilot", plugin(&["state", "allow", "fly", "halt", "learn", "replay", "lessons", "unlearn"]))
             .plugin("orioncommand", plugin(&["run", "lookup"]))
-            .plugin("orionkeep", plugin(&["start", "stop", "woken", "canOverlay", "overlay"]))
+            .plugin("orionkeep", plugin(&["start", "stop", "woken", "canOverlay", "overlay", "status"]))
             .plugin("orionshare", plugin(&["take"]))
             .plugin("orionupdate", plugin(&["state", "get", "install"])),
     )

@@ -92,6 +92,9 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun listen(invoke: Invoke) {
+        // Off screen the background service (KeepService) listens; the page's ears stop, so the two
+        // recognizers never fight over the microphone.
+        if (!KeepService.appVisible) return invoke.reject("The app is in the background")
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
             requestPermissionForAlias("microphone", invoke, "micAnswered")
             return

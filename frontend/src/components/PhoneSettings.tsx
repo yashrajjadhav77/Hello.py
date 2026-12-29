@@ -296,16 +296,28 @@ function WakeAllow() {
       .then((d) => setOk(!!d?.ok))
       .catch(() => undefined);
   }, []);
+  const [st, setSt] = useState<{ state?: string; heard?: string; error?: string; listening?: boolean } | null>(null);
+  useEffect(() => {
+    void invoke<{ state?: string; heard?: string; error?: string; listening?: boolean }>('plugin:orionkeep|status')
+      .then(setSt)
+      .catch(() => undefined);
+  }, []);
   if (ok === null) return null;
+  const line = st
+    ? `Background ears: ${st.listening ? 'listening' : st.state || 'idle'}${st.heard ? ` · last heard “${st.heard}”` : ''}${st.error ? ` · ${st.error}` : ''}`
+    : '';
   return (
-    <Card>
-      <Row
-        icon={ok ? ShieldCheck : TriangleAlert}
-        name="Wake word in the background"
-        now={ok ? 'Allowed — “Hey ORION” works with the app closed' : 'Tap to allow “Display over other apps”'}
-        onClick={() => void invoke('plugin:orionkeep|overlay').catch(() => undefined)}
-      />
-    </Card>
+    <>
+      <Card>
+        <Row
+          icon={ok ? ShieldCheck : TriangleAlert}
+          name="Wake word in the background"
+          now={ok ? 'Allowed — “Hey ORION” works with the app closed' : 'Tap to allow “Display over other apps”'}
+          onClick={() => void invoke('plugin:orionkeep|overlay').catch(() => undefined)}
+        />
+      </Card>
+      {line && <p className="jv-hint">{line}</p>}
+    </>
   );
 }
 

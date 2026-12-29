@@ -6,6 +6,13 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.2.5',
+    items: [
+      ['Background “Hey ORION” fixed', 'The page kept the microphone while the app was off screen, so the background listener could not hear. The page now stops its ears when you leave the app, and the background listener takes the mic.'],
+      ['Settings tells you what it hears', 'Voice and language now shows what the background listener is doing: listening, the last words it heard, and any recognizer error.'],
+    ],
+  },
+  {
     version: '1.2.4',
     items: [
       ['Updates install now', 'The updater only trusted the old project’s GitHub address and refused this repo’s file, and its size limit was below the 530 MB APK. Both fixed — the update prompt works from now on.'],
