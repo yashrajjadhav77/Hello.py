@@ -6,6 +6,18 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.8',
+    items: [
+      ['New holo look', 'An amber particle globe — wavy strands, a bright core and two orbit rings — and it moves.'],
+      ['“Hey Jarvis” in the background', 'Say it with the app closed: Jarvis says “Yes Sir” and opens for your command.'],
+      ['Share to Jarvis', 'Share text from any app and pick Jarvis.'],
+      ['Default assistant', 'Pick Jarvis in Android’s Settings, Default apps, Digital assistant app.'],
+      ['Meeting notes', '“start meeting notes” collects what is said; “stop meeting notes” summarises it.'],
+      ['Scheduled automations', 'On the PC: “every weekday at 8, read me the headlines”.'],
+      ['British voice', 'Jarvis speaks with a calm British voice.'],
+    ],
+  },
+  {
     version: '1.0.7',
     items: [
       ['Routines', 'One phrase does several things. Say “When I say movie time, volume 40 and open Netflix”. Then just say “Movie time”.'],

@@ -17,6 +17,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -57,3 +59,23 @@ jobs:
           name: Jarvis-debug-apk
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish the release (so the app updates itself)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+          TAG="android-v$V"
+          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" "Jarvis-$V-arm64.apk"
+          cp "$APK" "Jarvis-$V-x86_64.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Jarvis-$V-arm64.apk" "Jarvis-$V-x86_64.apk" --clobber
+          else
+            gh release create "$TAG" "Jarvis-$V-arm64.apk" "Jarvis-$V-x86_64.apk" --title "Jarvis $V" --notes "## New
+          - New animated particle-globe holo look
+          - Hey Jarvis in the background, with the app closed
+          - Share to Jarvis, default assistant, meeting notes, offline wake word
+          - British Jarvis voice"
+          fi
