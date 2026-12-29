@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -12,7 +12,7 @@ import { UpdateRow, type UpdateState } from './PhoneUpdate';
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'look' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -24,7 +24,6 @@ const TITLES: Record<SettingsPage, string> = {
   other: 'Another AI',
   pc: 'Your PC',
   voice: 'Voice and language',
-  talk: 'Conversation',
   look: 'Look and theme',
   about: 'About and help',
   help: 'What you can say',
@@ -108,7 +107,6 @@ export function PhoneSettings(p: Props) {
             </Card>
             <Card>
               <Row icon={AudioLines} name="Voice and language" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
-              <Row icon={MessageSquareText} name="Conversation" now={`${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
               <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
             </Card>
             <Card>
@@ -190,26 +188,6 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
-        {page === 'talk' && (
-          <>
-            <Pick name="Replies" now={s.replyStyle} from={[['short', 'Short'], ['detailed', 'Detailed']]} onPick={(v) => update({ replyStyle: v })} />
-            <label>
-              Jarvis calls you
-              <input value={s.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
-            </label>
-            <label>
-              Who made it, when someone asks
-              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Your name" />
-              <small>Stays on this phone.</small>
-            </label>
-            {p.adhd !== null && (
-              <Card>
-                <Switch name="ADHD mode" now="Short answers, the next step first, one step at a time. Kept on your PC" on={p.adhd} onFlip={p.onAdhd} />
-              </Card>
-            )}
-          </>
-        )}
-
         {page === 'look' && (
           <>
             <fieldset>
@@ -246,7 +224,7 @@ export function PhoneSettings(p: Props) {
               <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />
               <Row name="What you can say" now="Examples for everything Jarvis does" onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Yashraj Vijaykumar Jadhav'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
+            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
             <Reset onReset={p.onReset} />
           </>
         )}

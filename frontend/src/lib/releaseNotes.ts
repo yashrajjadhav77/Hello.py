@@ -6,6 +6,12 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.1.1',
+    items: [
+      ['Settings, tidier', 'The Conversation page and the Source code link are gone.'],
+    ],
+  },
+  {
     version: '1.1.0',
     items: [
       ['Holographic display', 'A floating, tilted holo screen shows a reply in amber scan-lined text. Turn it on in Settings, Look and theme, or say “holo display”.'],

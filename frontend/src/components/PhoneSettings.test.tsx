@@ -50,14 +50,11 @@ it('keeps every setting reachable', () => {
     ['pc', ['Your PC answers with'], linked],
     ['voice', ['Language you speak', 'Male', 'Female', 'Speaking speed', 'Say “Jarvis” to start']],
     ['voice', ['Voice engine', 'Emma'], linked],
-    ['talk', ['Replies', 'Jarvis calls you', 'Who made it']],
-    ['talk', ['ADHD mode'], linked],
     ['look', ['Neural orb', 'Web orb', 'Humanoid', 'aria-label="Violet"']],
     ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', 'Reset settings']],
     ['notes', NOTES.map((n) => `Version ${n.version}`)],
   ];
   for (const [page, texts, more] of on) for (const t of texts) expect(html(page, more), page).toContain(t);
-  expect(html('talk')).not.toContain('ADHD');
 });
 
 it('goes back one page at a time', () => {
