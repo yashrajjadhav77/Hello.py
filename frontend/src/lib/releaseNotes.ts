@@ -6,6 +6,13 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.9',
+    items: [
+      ['Stock market analyser', 'Ask about any share or index — “how is Reliance doing?”, “analyse TCS”, “Nifty today”. Price, day change, 52-week band, volume; say “analyse” for returns, 20/50/200-day averages, RSI and trend.'],
+      ['Updates', 'Jarvis now updates itself from this repo’s releases — tap the prompt when a new version is out.'],
+    ],
+  },
+  {
     version: '1.0.8',
     items: [
       ['New holo look', 'An amber particle globe — wavy strands, a bright core and two orbit rings — and it moves.'],

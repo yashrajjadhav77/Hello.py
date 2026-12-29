@@ -628,6 +628,11 @@ _GUARD_PHONE = (
     "instant command (flashlight, volume, an alarm, a timer, open an app, next song, "
     "battery, call) and the phone runs it within a few seconds. "
 )
+_GUARD_STOCKS = (
+    "For any share price, a company's stock, Nifty, Sensex or the market, call stock "
+    "(query=a name, ticker or index; detail='analysis' for returns, moving averages, RSI and trend). "
+    "Read out the numbers it returns; never give investment advice. "
+)
 _GUARD_AUTOMATION = (
     "You can also schedule things Jarvis does by itself: automation (action=add, at=HH:MM, "
     "days=daily|weekdays|weekends|mon,tue,…, prompt) sets a time and a task; action=list "
@@ -704,6 +709,7 @@ def _guard_prompt() -> str:
         + (_GUARD_DESKTOP if desktop_control_enabled() else "")
         + _GUARD_CODING
         + _GUARD_PHONE
+        + _GUARD_STOCKS
         + _GUARD_AUTOMATION
         + _GUARD_AMBIENT
         + _GUARD_CORE_TOOLS
@@ -727,6 +733,7 @@ def _modules() -> tuple[Any, ...]:
         phone_cmds,
         self_dev,
         sentinel_mode,
+        stocks,
     )
 
     modules: list[Any] = [
@@ -740,6 +747,7 @@ def _modules() -> tuple[Any, ...]:
         ambient,
         phone_cmds,
         automations,
+        stocks,
     ]
     if desktop_control_enabled():
         from jarvis.server import desktop_control
