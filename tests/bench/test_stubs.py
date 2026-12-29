@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from jarvis.bench._stubs import BaseBenchmark, BenchmarkResult, BenchmarkSuite
+from orion.bench._stubs import BaseBenchmark, BenchmarkResult, BenchmarkSuite
 
 
 class TestBenchmarkResult:

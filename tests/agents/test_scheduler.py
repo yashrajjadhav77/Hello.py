@@ -16,7 +16,7 @@ from tests.clock_fakes import own_clock
 
 @pytest.fixture
 def manager():
-    from jarvis.agents.manager import AgentManager
+    from orion.agents.manager import AgentManager
 
     with tempfile.TemporaryDirectory() as tmpdir:
         mgr = AgentManager(db_path=str(Path(tmpdir) / "agents.db"))
@@ -26,14 +26,14 @@ def manager():
 
 class TestSchedulerBasic:
     def test_create_scheduler(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
         assert scheduler is not None
 
     def test_register_agent_with_interval(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
@@ -47,7 +47,7 @@ class TestSchedulerBasic:
         assert agent["id"] in scheduler.registered_agents
 
     def test_register_agent_with_cron(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
@@ -61,8 +61,8 @@ class TestSchedulerBasic:
         assert agent["id"] in scheduler.registered_agents
 
     def test_cron_uses_agent_timezone(self, manager, monkeypatch):
-        from jarvis.agents import scheduler as scheduler_module
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents import scheduler as scheduler_module
+        from orion.agents.scheduler import AgentScheduler
 
         fixed_now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc).timestamp()
         own_clock(monkeypatch, scheduler_module, time=lambda: fixed_now)
@@ -85,7 +85,7 @@ class TestSchedulerBasic:
     def test_missing_croniter_fails_loudly(self, monkeypatch):
         import builtins
 
-        from jarvis.agents.scheduler import _next_cron_fire
+        from orion.agents.scheduler import _next_cron_fire
 
         real_import = builtins.__import__
 
@@ -99,7 +99,7 @@ class TestSchedulerBasic:
             _next_cron_fire("0 5 * * *", now=0)
 
     def test_deregister_agent(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
@@ -114,7 +114,7 @@ class TestSchedulerBasic:
         assert agent["id"] not in scheduler.registered_agents
 
     def test_manual_schedule_not_auto_registered(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
@@ -129,7 +129,7 @@ class TestSchedulerBasic:
         assert agent["id"] in scheduler.registered_agents
 
     def test_start_stop(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(manager=manager, executor=executor)
@@ -139,7 +139,7 @@ class TestSchedulerBasic:
         assert not scheduler.is_running
 
     def test_tick_fires_executor(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(
@@ -162,7 +162,7 @@ class TestSchedulerBasic:
     def test_two_phase_stop_retains_and_drains_active_worker(self, manager):
         """Shutdown quiesces later ticks and can wait again after cancellation."""
 
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         started = threading.Event()
         release = threading.Event()
@@ -202,7 +202,7 @@ class TestSchedulerBasic:
         assert calls == [agents[0]["id"]]
 
     def test_skips_paused_agents(self, manager):
-        from jarvis.agents.scheduler import AgentScheduler
+        from orion.agents.scheduler import AgentScheduler
 
         executor = MagicMock()
         scheduler = AgentScheduler(

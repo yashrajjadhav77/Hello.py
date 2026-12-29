@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.mcp.client import MCPClient
-from jarvis.mcp.server import MCPServer
-from jarvis.mcp.transport import InProcessTransport
-from jarvis.tools._stubs import ToolSpec
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.mcp_adapter import MCPToolAdapter, MCPToolProvider
-from jarvis.tools.think import ThinkTool
+from orion.mcp.client import MCPClient
+from orion.mcp.server import MCPServer
+from orion.mcp.transport import InProcessTransport
+from orion.tools._stubs import ToolSpec
+from orion.tools.calculator import CalculatorTool
+from orion.tools.mcp_adapter import MCPToolAdapter, MCPToolProvider
+from orion.tools.think import ThinkTool
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ class TestMCPToolProvider:
         assert "think" in names
 
     def test_discovered_tools_are_base_tool(self, client):
-        from jarvis.tools._stubs import BaseTool
+        from orion.tools._stubs import BaseTool
 
         provider = MCPToolProvider(client)
         tools = provider.discover()

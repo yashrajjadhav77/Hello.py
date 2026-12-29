@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.connectors.obsidian import ObsidianConnector
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.connectors.sync_engine import SyncEngine
-from jarvis.tools.knowledge_search import KnowledgeSearchTool
+from orion.connectors.obsidian import ObsidianConnector
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.store import KnowledgeStore
+from orion.connectors.sync_engine import SyncEngine
+from orion.tools.knowledge_search import KnowledgeSearchTool
 
 # ---------------------------------------------------------------------------
 # Fixtures

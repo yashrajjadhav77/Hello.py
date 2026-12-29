@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from jarvis.learning.intelligence.orchestrator.grpo_trainer import (
+from orion.learning.intelligence.orchestrator.grpo_trainer import (
     OrchestratorGRPOConfig,
 )
-from jarvis.learning.intelligence.orchestrator.types import Episode
+from orion.learning.intelligence.orchestrator.types import Episode
 
 
 class TestOrchestratorGRPOConfig:
@@ -74,7 +74,7 @@ class TestGroupAdvantageNormalization:
 
 class TestRewardIntegration:
     def test_episode_reward(self):
-        from jarvis.learning.intelligence.orchestrator.reward import (
+        from orion.learning.intelligence.orchestrator.reward import (
             MultiObjectiveReward,
             Normalizers,
             RewardWeights,
@@ -97,7 +97,7 @@ class TestRewardIntegration:
 
 class TestGRPORegistration:
     def test_registered_in_learning_registry(self):
-        import jarvis.learning.intelligence.orchestrator.grpo_trainer  # noqa: F401
-        from jarvis.core.registry import LearningRegistry
+        import orion.learning.intelligence.orchestrator.grpo_trainer  # noqa: F401
+        from orion.core.registry import LearningRegistry
 
         assert LearningRegistry.contains("orchestrator_grpo")

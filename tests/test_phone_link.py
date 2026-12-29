@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis import phone_link
+from orion import phone_link
 
 LOCAL = {"origin": "http://localhost:5173", "host": "localhost"}
 PHONE = {"origin": "http://tauri.localhost", "host": "pc.tail1234.ts.net"}
@@ -14,15 +14,15 @@ PHONE = {"origin": "http://tauri.localhost", "host": "pc.tail1234.ts.net"}
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
     monkeypatch.setattr(phone_link, "KEY", tmp_path / "phone.key")
-    monkeypatch.setenv("JARVIS_HOME", str(tmp_path))
-    monkeypatch.setattr(jarvis_brain, "_tailnet_address", lambda: None)
+    monkeypatch.setenv("ORION_HOME", str(tmp_path))
+    monkeypatch.setattr(orion_brain, "_tailnet_address", lambda: None)
     app = FastAPI()
-    app.include_router(jarvis_brain.jarvis_router)
+    app.include_router(orion_brain.orion_router)
 
-    @app.get("/v1/models")  # stands in for every non-Jarvis route
+    @app.get("/v1/models")  # stands in for every non-ORION route
     def models():
         return {"ok": True}
 
@@ -31,25 +31,25 @@ def client(tmp_path, monkeypatch):
 
 
 def test_phone_needs_key_everywhere(client):
-    # Not paired: the phone host is refused, on Jarvis and non-Jarvis routes.
-    assert client.get("/v1/jarvis/history", headers=PHONE).status_code == 403
+    # Not paired: the phone host is refused, on ORION and non-ORION routes.
+    assert client.get("/v1/orion/history", headers=PHONE).status_code == 403
     assert client.get("/v1/models", headers=PHONE).status_code == 403
     # Relayed by tailscale serve with a local Host: still remote.
     relayed = {**LOCAL, "x-forwarded-for": "100.64.0.7"}
     assert client.get("/v1/models", headers=relayed).status_code == 403
     # The phone cannot pair itself; only this PC can.
-    assert client.post("/v1/jarvis/phone", headers=PHONE).status_code == 403
+    assert client.post("/v1/orion/phone", headers=PHONE).status_code == 403
 
-    key = client.post("/v1/jarvis/phone", headers=LOCAL).json()["key"]
-    good = {**PHONE, "x-jarvis-phone": key}
-    assert client.get("/v1/jarvis/history", headers=good).status_code == 200
+    key = client.post("/v1/orion/phone", headers=LOCAL).json()["key"]
+    good = {**PHONE, "x-orion-phone": key}
+    assert client.get("/v1/orion/history", headers=good).status_code == 200
     assert client.get("/v1/models", headers=good).status_code == 200
-    wrong = {**PHONE, "x-jarvis-phone": "x"}
+    wrong = {**PHONE, "x-orion-phone": "x"}
     assert client.get("/v1/models", headers=wrong).status_code == 403
     # Still can't pair or unpair from the phone, even with the key.
-    assert client.delete("/v1/jarvis/phone", headers=good).status_code == 403
+    assert client.delete("/v1/orion/phone", headers=good).status_code == 403
 
-    client.delete("/v1/jarvis/phone", headers=LOCAL)
+    client.delete("/v1/orion/phone", headers=LOCAL)
     # Unpairing locks the phone out.
     assert client.get("/v1/models", headers=good).status_code == 403
 
@@ -57,23 +57,23 @@ def test_phone_needs_key_everywhere(client):
 def test_history_dedups_by_id(client):
     e = [
         {"id": "a1", "role": "user", "text": "hi", "from": "phone", "ts": 1},
-        {"id": "a2", "role": "jarvis", "text": "Hello sir.", "from": "phone", "ts": 2},
+        {"id": "a2", "role": "orion", "text": "Hello sir.", "from": "phone", "ts": 2},
         {"id": "bad", "role": "system", "text": "nope"},
     ]
 
     def add():
-        r = client.post("/v1/jarvis/history", json={"entries": e}, headers=LOCAL)
+        r = client.post("/v1/orion/history", json={"entries": e}, headers=LOCAL)
         return r.json()["added"]
 
     assert add() == 2
     assert add() == 0  # same ids again: nothing stored twice
-    got = client.get("/v1/jarvis/history", headers=LOCAL).json()["entries"]
+    got = client.get("/v1/orion/history", headers=LOCAL).json()["entries"]
     assert [x["text"] for x in got] == ["hi", "Hello sir."]
     assert got[0]["from"] == "phone"
 
 
 def test_ai_keys_go_only_to_the_paired_phone(client, tmp_path, monkeypatch):
-    from jarvis.server import cloud_router
+    from orion.server import cloud_router
 
     env = tmp_path / "cloud-keys.env"
     env.write_text(
@@ -85,15 +85,15 @@ def test_ai_keys_go_only_to_the_paired_phone(client, tmp_path, monkeypatch):
     monkeypatch.setattr(cloud_router, "_CLOUD_ENV_FILE", env)
     for ai in ("NVIDIA", "OPENROUTER", "GEMINI", "ANTHROPIC", "OPENAI"):
         monkeypatch.delenv(f"{ai}_API_KEY", raising=False)
-    for name in ("JARVIS_PROVIDER", "JARVIS_API_BASE"):
+    for name in ("ORION_PROVIDER", "ORION_API_BASE"):
         monkeypatch.delenv(name, raising=False)
-    url = "/v1/jarvis/phone/keys"
+    url = "/v1/orion/phone/keys"
 
     assert client.get(url, headers=PHONE).status_code == 403  # not paired
-    key = client.post("/v1/jarvis/phone", headers=LOCAL).json()["key"]
+    key = client.post("/v1/orion/phone", headers=LOCAL).json()["key"]
     assert client.get(url, headers=LOCAL).status_code == 403  # a page on this PC
-    good = {**PHONE, "x-jarvis-phone": key}
-    assert client.get(url, headers={**good, "x-jarvis-phone": "x"}).status_code == 403
+    good = {**PHONE, "x-orion-phone": key}
+    assert client.get(url, headers={**good, "x-orion-phone": "x"}).status_code == 403
     evil = {**good, "origin": "https://evil.example"}
     assert client.get(url, headers=evil).status_code == 403
 
@@ -114,7 +114,7 @@ def test_ai_keys_go_only_to_the_paired_phone(client, tmp_path, monkeypatch):
     }
 
     # Custom providers need paid=1 too; local-only servers never leave.
-    monkeypatch.setenv("JARVIS_PROVIDER", "deepseek")
+    monkeypatch.setenv("ORION_PROVIDER", "deepseek")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-1")
     default_other = client.get(url, headers=good).json()
     assert "other" not in default_other
@@ -122,10 +122,10 @@ def test_ai_keys_go_only_to_the_paired_phone(client, tmp_path, monkeypatch):
     other = client.get(f"{url}?paid=1", headers=good).json()["other"]
     assert other["key"] == "ds-1" and other["base"].startswith("https://")
     assert other["model"]
-    monkeypatch.setenv("JARVIS_API_BASE", "http://localhost:1234/v1")
+    monkeypatch.setenv("ORION_API_BASE", "http://localhost:1234/v1")
     local_res = client.get(f"{url}?paid=1", headers=good).json()
     assert "other" not in local_res
     assert "other" not in local_res["paid_available"]
 
-    client.delete("/v1/jarvis/phone", headers=LOCAL)
+    client.delete("/v1/orion/phone", headers=LOCAL)
     assert client.get(url, headers=good).status_code == 403  # unpaired

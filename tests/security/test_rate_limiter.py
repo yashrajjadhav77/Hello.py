@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis.security.rate_limiter import (
+from orion.security.rate_limiter import (
     RateLimitConfig,
     RateLimiter,
     TokenBucket,
@@ -15,7 +15,7 @@ from jarvis.security.rate_limiter import (
 
 @pytest.fixture(params=["native", "python"], autouse=True)
 def security_backend(request, monkeypatch):
-    import jarvis._rust_bridge as bridge
+    import orion._rust_bridge as bridge
 
     if request.param == "native" and not bridge.RUST_AVAILABLE:
         pytest.skip("native extension unavailable")

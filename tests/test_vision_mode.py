@@ -2,7 +2,7 @@ import base64
 
 import pytest
 
-from jarvis.server import jarvis_brain, vision_mode
+from orion.server import orion_brain, vision_mode
 
 JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0fake").decode()
 
@@ -29,11 +29,11 @@ def test_reply_stream_looks_first_then_brain_sees_the_view(monkeypatch):
         seen["last"] = messages[-1]["content"]
         yield "It is an apple."
 
-    monkeypatch.setattr(jarvis_brain, "reply_events", fake_events)
+    monkeypatch.setattr(orion_brain, "reply_events", fake_events)
     app = FastAPI()
-    app.include_router(jarvis_brain.jarvis_router)
+    app.include_router(orion_brain.orion_router)
     r = TestClient(app, base_url="http://127.0.0.1").post(
-        "/v1/jarvis/reply/stream",
+        "/v1/orion/reply/stream",
         json={
             "messages": [{"role": "user", "content": "what is this?"}],
             "image": JPEG,
@@ -48,27 +48,27 @@ def test_a_question_while_pilot_is_on_is_answered_from_the_camera(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from jarvis.server import assistant_tools, pilot_mode
+    from orion.server import assistant_tools, pilot_mode
 
     ran, seen = [], {}
     monkeypatch.setattr(vision_mode, "look", lambda img, q: "a phone in a hand")
     monkeypatch.setattr(pilot_mode, "active", lambda: True)
-    monkeypatch.setattr(jarvis_brain, "desktop_control_enabled", lambda: True)
+    monkeypatch.setattr(orion_brain, "desktop_control_enabled", lambda: True)
     monkeypatch.setattr(pilot_mode, "run", lambda c, s: ran.append(s))
-    monkeypatch.setattr(jarvis_brain, "_prefetch", lambda *a, **k: None)
+    monkeypatch.setattr(orion_brain, "_prefetch", lambda *a, **k: None)
     monkeypatch.setattr(assistant_tools, "memory_facts", lambda: [])
-    monkeypatch.setattr(jarvis_brain, "_instant", lambda *a, **k: None)
+    monkeypatch.setattr(orion_brain, "_instant", lambda *a, **k: None)
 
     def chat_stream(convo, *_a, **_k):
         seen["convo"] = list(convo)
         yield "You're holding a phone."
         return {"content": "You're holding a phone."}
 
-    monkeypatch.setattr(jarvis_brain, "_chat_stream", chat_stream)
+    monkeypatch.setattr(orion_brain, "_chat_stream", chat_stream)
     app = FastAPI()
-    app.include_router(jarvis_brain.jarvis_router)
+    app.include_router(orion_brain.orion_router)
     r = TestClient(app, base_url="http://127.0.0.1").post(
-        "/v1/jarvis/reply/stream",
+        "/v1/orion/reply/stream",
         json={
             "messages": [{"role": "user", "content": "what am I holding?"}],
             "image": JPEG,
@@ -82,18 +82,18 @@ def test_a_question_while_pilot_is_on_is_answered_from_the_camera(monkeypatch):
 
 def test_voice_commands_switch_vision_mode():
     assert (
-        jarvis_brain._instant("v", "vision mode")
+        orion_brain._instant("v", "vision mode")
         == "Vision mode on. Show me anything and ask."
     )
-    assert jarvis_brain._VISION["on"] is True
-    assert jarvis_brain._instant("v", "exit vision mode") == "Vision mode off."
-    assert jarvis_brain._VISION["on"] is False
-    assert jarvis_brain._instant("v", "what is vision mode good for") is None
+    assert orion_brain._VISION["on"] is True
+    assert orion_brain._instant("v", "exit vision mode") == "Vision mode off."
+    assert orion_brain._VISION["on"] is False
+    assert orion_brain._instant("v", "what is vision mode good for") is None
 
 
 def test_pc_commands_skip_the_camera():
     for said in (
-        "Click on Jarvis",
+        "Click on ORION",
         "can you open GitHub com",
         "search flights to Goa",
     ):
@@ -111,13 +111,13 @@ def test_hud_reports_the_floating_window():
     from fastapi.testclient import TestClient
 
     app = FastAPI()
-    app.include_router(jarvis_brain.jarvis_router)
+    app.include_router(orion_brain.orion_router)
     c = TestClient(app, base_url="http://127.0.0.1")
-    assert c.post("/v1/jarvis/vision?on=true&mini=true").json() == {
+    assert c.post("/v1/orion/vision?on=true&mini=true").json() == {
         "on": True,
         "mini": True,
     }
-    assert c.post("/v1/jarvis/vision?on=false&mini=true").json() == {
+    assert c.post("/v1/orion/vision?on=false&mini=true").json() == {
         "on": False,
         "mini": False,
     }
@@ -126,7 +126,7 @@ def test_hud_reports_the_floating_window():
 def test_a_failed_vision_model_is_skipped_for_a_while(monkeypatch):
     import httpx
 
-    from jarvis.server import cloud_router
+    from orion.server import cloud_router
 
     tried = []
 

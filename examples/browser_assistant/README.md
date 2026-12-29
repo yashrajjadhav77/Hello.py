@@ -1,11 +1,11 @@
 # Browser Assistant
 
-A web browsing agent that uses Jarvis's orchestrator loop with browser,
+A web browsing agent that uses ORION's orchestrator loop with browser,
 web_search, and think tools to find and synthesize information from the web.
 
 ## Requirements
 
-- Jarvis installed (`git clone https://github.com/codeWithNitish01/OpenUltron.git && cd Jarvis && uv sync` or `uv sync --extra dev`)
+- ORION installed (`git clone https://github.com/codeWithNitish01/OpenUltron.git && cd ORION && uv sync` or `uv sync --extra dev`)
 - An inference engine running (Ollama, cloud API, vLLM, etc.)
 
 ## Usage
@@ -19,7 +19,7 @@ python examples/browser_assistant/browser_assistant.py --query "Compare AWS vs G
 
 ## How It Works
 
-The script creates a `Jarvis` instance configured with the `orchestrator` agent
+The script creates a `ORION` instance configured with the `orchestrator` agent
 and three tools:
 
 - **browser** -- navigates to web pages and extracts content

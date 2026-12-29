@@ -1,43 +1,43 @@
 # systemd Service (Linux)
 
-Jarvis includes a systemd unit file for running the API server as a managed background service on Linux. This provides automatic startup on boot, crash recovery, and integration with standard Linux service management tools.
+ORION includes a systemd unit file for running the API server as a managed background service on Linux. This provides automatic startup on boot, crash recovery, and integration with standard Linux service management tools.
 
 ## Prerequisites
 
 Before installing the service, ensure that:
 
-1. Jarvis is installed in a virtual environment at `/opt/jarvis/.venv` (or adjust paths accordingly).
-2. A dedicated `jarvis` system user exists (recommended for security).
+1. ORION is installed in a virtual environment at `/opt/orion/.venv` (or adjust paths accordingly).
+2. A dedicated `orion` system user exists (recommended for security).
 3. An inference engine (such as Ollama) is running and accessible.
 
 Create the user and installation directory:
 
 ```bash
-sudo useradd --system --create-home --home-dir /opt/jarvis jarvis
-sudo -u jarvis python3 -m venv /opt/jarvis/.venv
-sudo -u jarvis git clone https://github.com/codeWithNitish01/OpenUltron.git /opt/jarvis/Jarvis
-cd /opt/jarvis/Jarvis && sudo -u jarvis uv sync --extra server
+sudo useradd --system --create-home --home-dir /opt/orion orion
+sudo -u orion python3 -m venv /opt/orion/.venv
+sudo -u orion git clone https://github.com/codeWithNitish01/OpenUltron.git /opt/orion/ORION
+cd /opt/orion/ORION && sudo -u orion uv sync --extra server
 ```
 
 ## Installing the Service
 
 The unit binds `0.0.0.0`, so an **API key is required** — and the unit
-declares `EnvironmentFile=/etc/jarvis/env` (no `-` prefix), so it will
+declares `EnvironmentFile=/etc/orion/env` (no `-` prefix), so it will
 **fail to start** until that file exists with a key. Create it first:
 
 ```bash
-sudo mkdir -p /etc/jarvis
-echo "JARVIS_API_KEY=$(jarvis auth generate-key)" | sudo tee /etc/jarvis/env
-sudo chmod 600 /etc/jarvis/env
+sudo mkdir -p /etc/orion
+echo "ORION_API_KEY=$(orion auth generate-key)" | sudo tee /etc/orion/env
+sudo chmod 600 /etc/orion/env
 ```
 
 Then copy the unit file, reload the daemon, and enable the service:
 
 ```bash
-sudo cp deploy/systemd/jarvis.service /etc/systemd/system/
+sudo cp deploy/systemd/orion.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable jarvis
-sudo systemctl start jarvis
+sudo systemctl enable orion
+sudo systemctl start orion
 ```
 
 Clients must send `Authorization: Bearer <key>` on `/v1/*` and `/api/*`
@@ -47,26 +47,26 @@ can drop the `EnvironmentFile` line.)
 Verify it is running:
 
 ```bash
-sudo systemctl status jarvis
+sudo systemctl status orion
 ```
 
 ## Service File Reference
 
-The provided unit file at `deploy/systemd/jarvis.service`:
+The provided unit file at `deploy/systemd/orion.service`:
 
 ```ini
 [Unit]
-Description=Jarvis API Server
+Description=ORION API Server
 After=network.target
 
 [Service]
 Type=simple
-User=jarvis
-WorkingDirectory=/opt/jarvis
-ExecStart=/opt/jarvis/.venv/bin/jarvis serve --host 0.0.0.0 --port 8000
+User=orion
+WorkingDirectory=/opt/orion
+ExecStart=/opt/orion/.venv/bin/orion serve --host 0.0.0.0 --port 8000
 Restart=on-failure
 RestartSec=5
-Environment=HOME=/opt/jarvis
+Environment=HOME=/opt/orion
 
 [Install]
 WantedBy=multi-user.target
@@ -76,7 +76,7 @@ WantedBy=multi-user.target
 
 | Directive     | Value              | Description                                                                 |
 |---------------|--------------------|-----------------------------------------------------------------------------|
-| `Description` | `Jarvis API Server` | Human-readable name shown in `systemctl status` and logs.              |
+| `Description` | `ORION API Server` | Human-readable name shown in `systemctl status` and logs.              |
 | `After`       | `network.target`   | Delays startup until the network stack is available, since the server binds to a network socket and may need to reach a remote engine. |
 
 ### `[Service]` Section
@@ -84,12 +84,12 @@ WantedBy=multi-user.target
 | Directive          | Value                                                              | Description                                                                                     |
 |--------------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
 | `Type`             | `simple`                                                           | The process started by `ExecStart` is the main service process. systemd considers the service started immediately. |
-| `User`             | `jarvis`                                                       | Runs the server as the `jarvis` user rather than root, limiting the blast radius of any security issue. |
-| `WorkingDirectory` | `/opt/jarvis`                                                  | Sets the working directory for the process. This is where Jarvis looks for local files and writes data. |
-| `ExecStart`        | `/opt/jarvis/.venv/bin/jarvis serve --host 0.0.0.0 --port 8000` | The command to start the server. Uses the full path to the `jarvis` binary inside the virtual environment. |
+| `User`             | `orion`                                                       | Runs the server as the `orion` user rather than root, limiting the blast radius of any security issue. |
+| `WorkingDirectory` | `/opt/orion`                                                  | Sets the working directory for the process. This is where ORION looks for local files and writes data. |
+| `ExecStart`        | `/opt/orion/.venv/bin/orion serve --host 0.0.0.0 --port 8000` | The command to start the server. Uses the full path to the `orion` binary inside the virtual environment. |
 | `Restart`          | `on-failure`                                                       | Automatically restarts the service if it exits with a non-zero exit code. Does not restart on clean shutdown (`systemctl stop`). |
 | `RestartSec`       | `5`                                                                | Waits 5 seconds before attempting a restart, preventing rapid restart loops if the service crashes immediately on startup. |
-| `Environment`      | `HOME=/opt/jarvis`                                             | Sets the `HOME` environment variable so Jarvis finds its configuration at `~/.jarvis/config.toml` (resolving to `/opt/jarvis/.jarvis/config.toml`). |
+| `Environment`      | `HOME=/opt/orion`                                             | Sets the `HOME` environment variable so ORION finds its configuration at `~/.orion/config.toml` (resolving to `/opt/orion/.orion/config.toml`). |
 
 ### `[Install]` Section
 
@@ -104,7 +104,7 @@ WantedBy=multi-user.target
 Edit the `ExecStart` line to change the host or port:
 
 ```ini
-ExecStart=/opt/jarvis/.venv/bin/jarvis serve --host 127.0.0.1 --port 9000
+ExecStart=/opt/orion/.venv/bin/orion serve --host 127.0.0.1 --port 9000
 ```
 
 !!! tip
@@ -112,10 +112,10 @@ ExecStart=/opt/jarvis/.venv/bin/jarvis serve --host 127.0.0.1 --port 9000
 
 ### Setting the Engine and Model
 
-Pass additional flags to `jarvis serve`:
+Pass additional flags to `orion serve`:
 
 ```ini
-ExecStart=/opt/jarvis/.venv/bin/jarvis serve --host 0.0.0.0 --port 8000 --engine ollama --model qwen3:8b
+ExecStart=/opt/orion/.venv/bin/orion serve --host 0.0.0.0 --port 8000 --engine ollama --model qwen3:8b
 ```
 
 ### Adding Environment Variables
@@ -124,16 +124,16 @@ Add multiple `Environment` directives or use `EnvironmentFile` for complex confi
 
 ```ini
 [Service]
-Environment=HOME=/opt/jarvis
-Environment=JARVIS_ENGINE_DEFAULT=vllm
-Environment=JARVIS_OLLAMA_HOST=http://localhost:11434
+Environment=HOME=/opt/orion
+Environment=ORION_ENGINE_DEFAULT=vllm
+Environment=ORION_OLLAMA_HOST=http://localhost:11434
 ```
 
 Or load from a file:
 
 ```ini
 [Service]
-EnvironmentFile=/opt/jarvis/.env
+EnvironmentFile=/opt/orion/.env
 ```
 
 ### Changing the User
@@ -143,9 +143,9 @@ If you prefer a different service user, update both the `User` directive and the
 ```ini
 [Service]
 User=myuser
-WorkingDirectory=/home/myuser/jarvis
-ExecStart=/home/myuser/jarvis/.venv/bin/jarvis serve --host 0.0.0.0 --port 8000
-Environment=HOME=/home/myuser/jarvis
+WorkingDirectory=/home/myuser/orion
+ExecStart=/home/myuser/orion/.venv/bin/orion serve --host 0.0.0.0 --port 8000
+Environment=HOME=/home/myuser/orion
 ```
 
 ### Using a Configuration File
@@ -153,31 +153,31 @@ Environment=HOME=/home/myuser/jarvis
 Ensure the configuration file exists at the path where `HOME` points:
 
 ```bash
-sudo -u jarvis mkdir -p /opt/jarvis/.jarvis
-sudo -u jarvis cp config.toml /opt/jarvis/.jarvis/config.toml
+sudo -u orion mkdir -p /opt/orion/.orion
+sudo -u orion cp config.toml /opt/orion/.orion/config.toml
 ```
 
-The server reads `~/.jarvis/config.toml` on startup, where `~` resolves from the `HOME` environment variable.
+The server reads `~/.orion/config.toml` on startup, where `~` resolves from the `HOME` environment variable.
 
 ## Viewing Logs
 
-Jarvis logs are captured by journald. View them with `journalctl`:
+ORION logs are captured by journald. View them with `journalctl`:
 
 ```bash
 # View all logs for the service
-sudo journalctl -u jarvis
+sudo journalctl -u orion
 
 # Follow logs in real time
-sudo journalctl -u jarvis -f
+sudo journalctl -u orion -f
 
 # View logs since the last boot
-sudo journalctl -u jarvis -b
+sudo journalctl -u orion -b
 
 # View logs from the last hour
-sudo journalctl -u jarvis --since "1 hour ago"
+sudo journalctl -u orion --since "1 hour ago"
 
 # View only error-level messages
-sudo journalctl -u jarvis -p err
+sudo journalctl -u orion -p err
 ```
 
 ## Managing the Service
@@ -186,72 +186,72 @@ sudo journalctl -u jarvis -p err
 
 ```bash
 # Start the service
-sudo systemctl start jarvis
+sudo systemctl start orion
 
 # Stop the service
-sudo systemctl stop jarvis
+sudo systemctl stop orion
 
 # Restart the service (stop + start)
-sudo systemctl restart jarvis
+sudo systemctl restart orion
 
 # Reload configuration without full restart (sends SIGHUP)
-sudo systemctl reload-or-restart jarvis
+sudo systemctl reload-or-restart orion
 ```
 
 ### Check Status
 
 ```bash
-sudo systemctl status jarvis
+sudo systemctl status orion
 ```
 
 Example output:
 
 ```
-● jarvis.service - Jarvis API Server
-     Loaded: loaded (/etc/systemd/system/jarvis.service; enabled; preset: enabled)
+● orion.service - ORION API Server
+     Loaded: loaded (/etc/systemd/system/orion.service; enabled; preset: enabled)
      Active: active (running) since Fri 2026-02-21 10:00:00 UTC; 2h ago
-   Main PID: 12345 (jarvis)
+   Main PID: 12345 (orion)
       Tasks: 4 (limit: 4915)
      Memory: 256.0M
         CPU: 1min 23s
-     CGroup: /system.slice/jarvis.service
-             └─12345 /opt/jarvis/.venv/bin/python /opt/jarvis/.venv/bin/jarvis serve --host 0.0.0.0 --port 8000
+     CGroup: /system.slice/orion.service
+             └─12345 /opt/orion/.venv/bin/python /opt/orion/.venv/bin/orion serve --host 0.0.0.0 --port 8000
 ```
 
 ### Enable and Disable on Boot
 
 ```bash
 # Enable automatic start on boot
-sudo systemctl enable jarvis
+sudo systemctl enable orion
 
 # Disable automatic start on boot
-sudo systemctl disable jarvis
+sudo systemctl disable orion
 ```
 
 ### Apply Changes After Editing the Unit File
 
-After modifying `/etc/systemd/system/jarvis.service`, reload the systemd daemon and restart the service:
+After modifying `/etc/systemd/system/orion.service`, reload the systemd daemon and restart the service:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl restart jarvis
+sudo systemctl restart orion
 ```
 
 ## Running Alongside Ollama
 
-If Ollama is also managed via systemd, you can add an ordering dependency so the Jarvis service waits for Ollama to start:
+If Ollama is also managed via systemd, you can add an ordering dependency so the ORION service waits for Ollama to start:
 
 ```ini
 [Unit]
-Description=Jarvis API Server
+Description=ORION API Server
 After=network.target ollama.service
 Requires=ollama.service
 ```
 
 | Directive  | Description                                                              |
 |------------|--------------------------------------------------------------------------|
-| `After`    | Ensures Jarvis starts after Ollama.                                  |
-| `Requires` | If Ollama fails to start, Jarvis will not start either.              |
+| `After`    | Ensures ORION starts after Ollama.                                  |
+| `Requires` | If Ollama fails to start, ORION will not start either.              |
 
 !!! note
-    Use `Wants` instead of `Requires` if you want Jarvis to start even when Ollama is unavailable (for example, if you plan to start Ollama manually later).
+    Use `Wants` instead of `Requires` if you want ORION to start even when Ollama is unavailable (for example, if you plan to start Ollama manually later).

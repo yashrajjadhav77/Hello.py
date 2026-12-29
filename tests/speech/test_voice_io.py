@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from jarvis.speech.voice_io import play_audio_file, record_until_silence
+from orion.speech.voice_io import play_audio_file, record_until_silence
 
 
 class _FakeStream:

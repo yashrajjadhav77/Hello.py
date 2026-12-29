@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildWsProtocols, buildWsUrl } from './useAgentEvents';
 
-const SETTINGS_KEY = 'jarvis-settings';
+const SETTINGS_KEY = 'orion-settings';
 
 class MemoryStorage {
   private store = new Map<string, string>();
@@ -38,7 +38,7 @@ describe('buildWsUrl', () => {
 
     const url = new URL(buildWsUrl('agent/one'));
 
-    expect(url.origin).toBe('wss://jarvis.example.com:8443');
+    expect(url.origin).toBe('wss://orion.example.com:8443');
     expect(url.pathname).toBe('/v1/agents/events');
     expect(url.searchParams.get('agent_id')).toBe('agent/one');
     expect(url.searchParams.has('token')).toBe(false);
@@ -66,8 +66,8 @@ describe('buildWsProtocols', () => {
     const protocols = buildWsProtocols();
 
     expect(protocols).toEqual([
-      'jarvis.auth.v1',
-      `jarvis.key.b64url.${encoded}`,
+      'orion.auth.v1',
+      `orion.key.b64url.${encoded}`,
     ]);
     expect(new Set(protocols).size).toBe(protocols?.length);
     expect(protocols?.every((value) => /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(value)))

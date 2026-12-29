@@ -1,4 +1,4 @@
-"""Tests for ``jarvis doctor`` CLI command."""
+"""Tests for ``orion doctor`` CLI command."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from jarvis.cli import cli
-from jarvis.cli.doctor_cmd import (
+from orion.cli import cli
+from orion.cli.doctor_cmd import (
     CheckResult,
     _check_config_exists,
     _check_default_model,
@@ -20,8 +20,8 @@ from jarvis.cli.doctor_cmd import (
     _check_speech_backend,
     _run_all_checks,
 )
-from jarvis.core.config import JarvisConfig
-from jarvis.core.registry import EngineRegistry
+from orion.core.config import OrionConfig
+from orion.core.registry import EngineRegistry
 
 
 class TestDoctorHelp:
@@ -39,15 +39,15 @@ class TestDoctorRuns:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("jarvis.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("orion.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "jarvis.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "orion.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
-            patch("jarvis.cli.doctor_cmd._check_engines", return_value=[]),
-            patch("jarvis.cli.doctor_cmd._check_models", return_value=[]),
+            patch("orion.cli.doctor_cmd._check_engines", return_value=[]),
+            patch("orion.cli.doctor_cmd._check_models", return_value=[]),
             patch(
-                "jarvis.cli.doctor_cmd._check_speech_backend",
+                "orion.cli.doctor_cmd._check_speech_backend",
                 return_value=CheckResult("Speech backend", "ok", "mock ready"),
             ),
         ):
@@ -63,15 +63,15 @@ class TestDoctorJsonOutput:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("jarvis.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("orion.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "jarvis.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "orion.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
-            patch("jarvis.cli.doctor_cmd._check_engines", return_value=[]),
-            patch("jarvis.cli.doctor_cmd._check_models", return_value=[]),
+            patch("orion.cli.doctor_cmd._check_engines", return_value=[]),
+            patch("orion.cli.doctor_cmd._check_models", return_value=[]),
             patch(
-                "jarvis.cli.doctor_cmd._check_speech_backend",
+                "orion.cli.doctor_cmd._check_speech_backend",
                 return_value=CheckResult("Speech backend", "ok", "mock ready"),
             ),
         ):
@@ -100,7 +100,7 @@ class TestCheckPythonVersion:
     )
     def test_supported_range(self, major, minor, status):
         with patch(
-            "jarvis.cli.doctor_cmd.sys.version_info",
+            "orion.cli.doctor_cmd.sys.version_info",
             SimpleNamespace(major=major, minor=minor, micro=0),
         ):
             assert _check_python_version().status == status
@@ -116,7 +116,7 @@ class TestCheckConfigMissing:
     def test_check_config_missing(self) -> None:
         """Warning when config file does not exist."""
         with patch(
-            "jarvis.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+            "orion.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
             Path("/tmp/nonexistent/config.toml"),
         ):
             result = _check_config_exists()
@@ -127,7 +127,7 @@ class TestCheckConfigMissing:
 class TestCheckEngineProbing:
     def test_check_engine_probing(self) -> None:
         """Engine health check reports reachable/unreachable engines."""
-        from jarvis.cli.doctor_cmd import CheckResult
+        from orion.cli.doctor_cmd import CheckResult
 
         mock_engine_healthy = MagicMock()
         mock_engine_healthy.health.return_value = True
@@ -164,7 +164,7 @@ class TestCheckEngineProbing:
 
     def test_full_doctor_health_checks_each_engine_once(self) -> None:
         """All engine/model checks share one health snapshot (#766)."""
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "model-a"
         config.intelligence.preferred_engine = "alpha"
         config.engine.default = "alpha"
@@ -186,24 +186,24 @@ class TestCheckEngineProbing:
 
         ok = CheckResult("other", "ok", "ok")
         with (
-            patch("jarvis.cli.doctor_cmd._ensure_engines_imported"),
-            patch("jarvis.cli.doctor_cmd._get_config", return_value=config),
-            patch("jarvis.cli.doctor_cmd.load_config", return_value=config),
+            patch("orion.cli.doctor_cmd._ensure_engines_imported"),
+            patch("orion.cli.doctor_cmd._get_config", return_value=config),
+            patch("orion.cli.doctor_cmd.load_config", return_value=config),
             patch(
-                "jarvis.core.registry.EngineRegistry.keys",
+                "orion.core.registry.EngineRegistry.keys",
                 return_value=["beta", "alpha"],
             ),
             patch(
-                "jarvis.engine._discovery._make_engine",
+                "orion.engine._discovery._make_engine",
                 side_effect=make_engine,
             ) as make,
-            patch("jarvis.cli.doctor_cmd._check_python_version", return_value=ok),
-            patch("jarvis.cli.doctor_cmd._check_config_exists", return_value=ok),
-            patch("jarvis.cli.doctor_cmd._check_config_parses", return_value=ok),
-            patch("jarvis.cli.doctor_cmd._check_optional_deps", return_value=[]),
-            patch("jarvis.cli.doctor_cmd._check_speech_backend", return_value=ok),
-            patch("jarvis.cli.doctor_cmd._check_nodejs", return_value=ok),
-            patch("jarvis.cli.doctor_cmd._check_security_profile", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_python_version", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_config_exists", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_config_parses", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_optional_deps", return_value=[]),
+            patch("orion.cli.doctor_cmd._check_speech_backend", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_nodejs", return_value=ok),
+            patch("orion.cli.doctor_cmd._check_security_profile", return_value=ok),
         ):
             results = _run_all_checks()
 
@@ -223,13 +223,13 @@ class TestCheckDefaultModel:
         """Leaving default model empty should be treated as valid auto-routing."""
         mock_config = MagicMock()
         mock_config.intelligence.default_model = ""
-        with patch("jarvis.cli.doctor_cmd.load_config", return_value=mock_config):
+        with patch("orion.cli.doctor_cmd.load_config", return_value=mock_config):
             result = _check_default_model()
         assert result.status == "ok"
         assert "auto" in result.message.lower()
 
     def test_mlx_catalog_model_is_checked_by_repo_id(self) -> None:
-        mock_config = JarvisConfig()
+        mock_config = OrionConfig()
         mock_config.intelligence.default_model = "qwen3.5:4b"
         mock_config.intelligence.preferred_engine = "mlx"
         mock_config.engine.default = "mlx"
@@ -242,11 +242,11 @@ class TestCheckDefaultModel:
         mock_engine.list_models.return_value = ["mlx-community/Qwen3.5-4B-OptiQ-4bit"]
 
         with (
-            patch("jarvis.cli.doctor_cmd.load_config", return_value=mock_config),
-            patch("jarvis.cli.doctor_cmd._ensure_engines_imported"),
+            patch("orion.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("orion.cli.doctor_cmd._ensure_engines_imported"),
             patch.object(EngineRegistry, "keys", return_value=["mlx"]),
             patch(
-                "jarvis.engine._discovery._make_engine",
+                "orion.engine._discovery._make_engine",
                 return_value=mock_engine,
             ),
         ):
@@ -264,7 +264,7 @@ class TestCheckSpeechBackend:
         backend.health.return_value = True
 
         with patch(
-            "jarvis.speech._discovery.get_speech_backend",
+            "orion.speech._discovery.get_speech_backend",
             return_value=backend,
         ):
             result = _check_speech_backend()
@@ -279,7 +279,7 @@ class TestCheckSpeechBackend:
         backend.last_error.return_value = "missing cublas64_12.dll"
 
         with patch(
-            "jarvis.speech._discovery.get_speech_backend",
+            "orion.speech._discovery.get_speech_backend",
             return_value=backend,
         ):
             result = _check_speech_backend()
@@ -290,7 +290,7 @@ class TestCheckSpeechBackend:
 
     def test_check_speech_backend_missing_uses_desktop_hint(self) -> None:
         with patch(
-            "jarvis.speech._discovery.get_speech_backend",
+            "orion.speech._discovery.get_speech_backend",
             return_value=None,
         ):
             result = _check_speech_backend()
@@ -341,7 +341,7 @@ class TestCheckNodejs:
     ],
 )
 def test_doctor_skips_off_device_clients_before_construction(host, cloud, should_probe):
-    from jarvis.cli.doctor_cmd import _check_models, _probe_engines
+    from orion.cli.doctor_cmd import _check_models, _probe_engines
 
     constructed = []
     health = MagicMock(return_value=True)
@@ -363,8 +363,8 @@ def test_doctor_skips_off_device_clients_before_construction(host, cloud, should
             return models()
 
     EngineRegistry.register_value("test-endpoint", Engine)
-    with patch("jarvis.cli.doctor_cmd._ensure_engines_imported"):
-        probes = _probe_engines(JarvisConfig())
+    with patch("orion.cli.doctor_cmd._ensure_engines_imported"):
+        probes = _probe_engines(OrionConfig())
     _check_models(probes)
     assert probes["test-endpoint"].skipped is (not should_probe)
     assert len(constructed) == int(should_probe)
@@ -374,7 +374,7 @@ def test_doctor_skips_off_device_clients_before_construction(host, cloud, should
 
 @pytest.mark.parametrize("probe_remote", [False, True])
 def test_remote_opt_in_and_cli_flag(probe_remote):
-    from jarvis.cli.doctor_cmd import _probe_engines
+    from orion.cli.doctor_cmd import _probe_engines
 
     cls = type("CloudEngine", (), {"engine_id": "cloud", "is_cloud": True})
     EngineRegistry.register_value("cloud", cls)
@@ -384,14 +384,14 @@ def test_remote_opt_in_and_cli_flag(probe_remote):
     engine.is_cloud = True
     engine.health.return_value = True
     with (
-        patch("jarvis.cli.doctor_cmd._ensure_engines_imported"),
-        patch("jarvis.engine._discovery._make_engine", return_value=engine) as make,
+        patch("orion.cli.doctor_cmd._ensure_engines_imported"),
+        patch("orion.engine._discovery._make_engine", return_value=engine) as make,
     ):
-        probes = _probe_engines(JarvisConfig(), probe_remote=probe_remote)
+        probes = _probe_engines(OrionConfig(), probe_remote=probe_remote)
     assert make.call_count == int(probe_remote)
     assert engine.health.call_count == int(probe_remote)
     assert probes["cloud"].skipped is (not probe_remote)
-    with patch("jarvis.cli.doctor_cmd._run_all_checks", return_value=[]) as checks:
+    with patch("orion.cli.doctor_cmd._run_all_checks", return_value=[]) as checks:
         args = ["doctor", "--json"] + (["--probe-remote"] if probe_remote else [])
         result = CliRunner().invoke(cli, args)
         assert result.exit_code == 0
@@ -399,12 +399,12 @@ def test_remote_opt_in_and_cli_flag(probe_remote):
 
 
 def test_default_model_on_skipped_engine_is_unchecked_not_missing():
-    from jarvis.cli.doctor_cmd import _EngineProbe
+    from orion.cli.doctor_cmd import _EngineProbe
 
-    config = JarvisConfig()
+    config = OrionConfig()
     config.engine.default = "nim"
     config.intelligence.default_model = "vendor/model"
-    with patch("jarvis.cli.doctor_cmd.load_config", return_value=config):
+    with patch("orion.cli.doctor_cmd.load_config", return_value=config):
         result = _check_default_model({"nim": _EngineProbe(None, False, skipped=True)})
     assert result.status == "info"
     assert "--probe-remote" in result.message
@@ -415,38 +415,38 @@ def test_default_model_on_skipped_engine_is_unchecked_not_missing():
     "env_host", ["https://api.example.com", "http://localhost:8000"]
 )
 def test_nim_environment_host_controls_preflight(monkeypatch, env_host):
-    from jarvis.cli.doctor_cmd import _probe_engines
-    from jarvis.engine.nim import NIMEngine
+    from orion.cli.doctor_cmd import _probe_engines
+    from orion.engine.nim import NIMEngine
 
     monkeypatch.setenv("NIM_HOST", env_host)
     EngineRegistry.register_value("nim", NIMEngine)
     engine = MagicMock()
     engine._host = env_host
     with (
-        patch("jarvis.cli.doctor_cmd._ensure_engines_imported"),
-        patch("jarvis.engine._discovery._make_engine", return_value=engine) as make,
+        patch("orion.cli.doctor_cmd._ensure_engines_imported"),
+        patch("orion.engine._discovery._make_engine", return_value=engine) as make,
     ):
-        _probe_engines(JarvisConfig())
+        _probe_engines(OrionConfig())
     assert make.call_count == int("localhost" in env_host)
 
 
 def test_actual_endpoint_is_checked_again_and_errors_do_not_expose_secrets():
-    from jarvis.cli.doctor_cmd import _check_engines, _probe_engines
+    from orion.cli.doctor_cmd import _check_engines, _probe_engines
 
     cls = type("Engine", (), {"engine_id": "test", "is_cloud": False})
     EngineRegistry.register_value("test", cls)
     engine = MagicMock()
     engine._host = "https://remote.example.com"
     with (
-        patch("jarvis.cli.doctor_cmd._ensure_engines_imported"),
-        patch("jarvis.engine._discovery._make_engine", return_value=engine),
+        patch("orion.cli.doctor_cmd._ensure_engines_imported"),
+        patch("orion.engine._discovery._make_engine", return_value=engine),
     ):
-        probes = _probe_engines(JarvisConfig())
+        probes = _probe_engines(OrionConfig())
         assert probes["test"].skipped is True
         engine.health.assert_not_called()
         engine._host = "http://localhost:8000"
         engine.health.side_effect = RuntimeError("secret-access-token")
-        probes = _probe_engines(JarvisConfig())
+        probes = _probe_engines(OrionConfig())
     assert probes["test"].engine is engine  # still owned for cleanup
     output = str(_check_engines(probes))
     assert "RuntimeError" in output
@@ -454,7 +454,7 @@ def test_actual_endpoint_is_checked_again_and_errors_do_not_expose_secrets():
 
 
 def test_unreadable_host_is_not_assumed_local():
-    from jarvis.cli.doctor_cmd import _is_local_endpoint
+    from orion.cli.doctor_cmd import _is_local_endpoint
 
     class Engine:
         @property
@@ -468,15 +468,15 @@ class TestDoctorLocalModelFixes:
     def test_check_local_model_problems_reports_bad_ollama_host_and_missing_model(
         self, monkeypatch
     ):
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         monkeypatch.setenv("OLLAMA_HOST", "0.0.0.0")
         monkeypatch.setattr(
-            "jarvis.first_run.read_keys",
+            "orion.first_run.read_keys",
             lambda: {"OMNIROUTE_LOCAL_FALLBACK": "qwen3.5:2b"},
         )
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
+            "orion.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
         )
         monkeypatch.setattr(doctor_cmd, "_model_capabilities", lambda url: {})
         results = doctor_cmd._check_local_model_problems()
@@ -489,18 +489,18 @@ class TestDoctorLocalModelFixes:
         assert "qwen3:4b" in by_name["Local chat model"].details
 
     def test_check_local_model_problems_ok_when_installed(self, monkeypatch):
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:11434")
         monkeypatch.setattr(
-            "jarvis.first_run.read_keys",
+            "orion.first_run.read_keys",
             lambda: {
                 "OMNIROUTE_LOCAL_FALLBACK": "qwen3:4b",
-                "JARVIS_VISION_MODEL": "gemma3:4b",
+                "ORION_VISION_MODEL": "gemma3:4b",
             },
         )
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
+            "orion.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
         )
         monkeypatch.setattr(doctor_cmd, "_model_capabilities", lambda url: {})
         results = doctor_cmd._check_local_model_problems()
@@ -512,7 +512,7 @@ class TestDoctorLocalModelFixes:
     def test_apply_fixes_normalizes_ollama_host_and_swaps_missing_model(
         self, monkeypatch, tmp_path
     ):
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         keys_path = tmp_path / "cloud-keys.env"
         keys = {
@@ -520,13 +520,13 @@ class TestDoctorLocalModelFixes:
             "OMNIROUTE_LOCAL_FALLBACK": "qwen3.5:2b",
         }
         monkeypatch.setenv("OLLAMA_HOST", "0.0.0.0")
-        monkeypatch.setattr("jarvis.first_run.read_keys", lambda: dict(keys))
+        monkeypatch.setattr("orion.first_run.read_keys", lambda: dict(keys))
         monkeypatch.setattr(
-            "jarvis.first_run.write_keys",
+            "orion.first_run.write_keys",
             lambda values, path=None: keys.update(values) or keys_path,
         )
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
+            "orion.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
         )
         monkeypatch.setattr(doctor_cmd, "_model_capabilities", lambda url: {})
         checks = [
@@ -542,30 +542,30 @@ class TestDoctorLocalModelFixes:
         )
 
     def test_try_section_swaps_local_model_when_it_fails(self, monkeypatch):
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         saved = {}
         monkeypatch.setattr(
-            "jarvis.first_run.read_keys",
+            "orion.first_run.read_keys",
             lambda: {"OMNIROUTE_LOCAL_FALLBACK": "broken:1b"},
         )
         monkeypatch.setattr(
-            "jarvis.first_run.write_keys",
+            "orion.first_run.write_keys",
             lambda values, path=None: saved.update(values) or Path("/tmp/keys"),
         )
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
+            "orion.first_run.ollama_models", lambda url: ["qwen3:4b", "gemma3:4b"]
         )
         monkeypatch.setattr(doctor_cmd, "_model_capabilities", lambda url: {})
         monkeypatch.setattr(
-            "jarvis.cli.doctor_cmd._resolved_local_model", lambda _cfg: "broken:1b"
+            "orion.cli.doctor_cmd._resolved_local_model", lambda _cfg: "broken:1b"
         )
 
         def fake_try(model, prompt="Say OK in one word.", url=None):
             return (False, "model not found") if model == "broken:1b" else (True, "OK")
 
-        monkeypatch.setattr("jarvis.cli.doctor_cmd._try_local", fake_try)
-        monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+        monkeypatch.setattr("orion.cli.doctor_cmd._try_local", fake_try)
+        monkeypatch.delenv("ORION_PROVIDER", raising=False)
         results = doctor_cmd._try_section(ask=lambda _prompt: "1")
         assert saved["OMNIROUTE_LOCAL_FALLBACK"] == "qwen3:4b"
         assert any(
@@ -579,16 +579,16 @@ class TestDoctorLocalModelFixes:
 class TestDoctorFixSafety:
     def test_a_missing_local_model_is_replaced_by_a_chat_model(self, monkeypatch):
         """An embedding model can't answer, so it is never the replacement."""
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         keys = {"OMNIROUTE_LOCAL_FALLBACK": "qwen3.5:2b"}
-        monkeypatch.setattr("jarvis.first_run.read_keys", lambda: dict(keys))
+        monkeypatch.setattr("orion.first_run.read_keys", lambda: dict(keys))
         monkeypatch.setattr(
-            "jarvis.first_run.write_keys",
+            "orion.first_run.write_keys",
             lambda values, path=None: keys.update(values) or Path("/tmp/keys"),
         )
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models",
+            "orion.first_run.ollama_models",
             lambda url: ["nomic-embed-text:latest", "qwen3:4b"],
         )
         monkeypatch.setattr(
@@ -606,13 +606,13 @@ class TestDoctorFixSafety:
     def test_only_an_embedding_model_installed_leaves_the_setting_alone(
         self, monkeypatch
     ):
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         keys = {"OMNIROUTE_LOCAL_FALLBACK": "qwen3.5:2b"}
-        monkeypatch.setattr("jarvis.first_run.read_keys", lambda: dict(keys))
-        monkeypatch.setattr("jarvis.first_run.write_keys", lambda v, path=None: None)
+        monkeypatch.setattr("orion.first_run.read_keys", lambda: dict(keys))
+        monkeypatch.setattr("orion.first_run.write_keys", lambda v, path=None: None)
         monkeypatch.setattr(
-            "jarvis.first_run.ollama_models", lambda url: ["nomic-embed-text:latest"]
+            "orion.first_run.ollama_models", lambda url: ["nomic-embed-text:latest"]
         )
         monkeypatch.setattr(
             doctor_cmd,
@@ -626,7 +626,7 @@ class TestDoctorFixSafety:
 
     def test_a_model_without_reported_capabilities_is_still_a_chat_model(self):
         """An Ollama too old to list capabilities must not leave doctor with none."""
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         assert doctor_cmd._chat_models(["qwen3:4b"], {}) == ["qwen3:4b"]
         assert doctor_cmd._chat_models(
@@ -637,7 +637,7 @@ class TestDoctorFixSafety:
 
 def _doctor_with(monkeypatch, checks):
     """Run `doctor` against a fixed set of checks, capturing the fix calls."""
-    from jarvis.cli import doctor_cmd
+    from orion.cli import doctor_cmd
 
     applied = []
 
@@ -670,7 +670,7 @@ class TestDoctorJsonNeverMixesWithTheTable:
 
     def test_json_with_try_prints_only_json(self, monkeypatch):
         """`--json --try` keeps the table and the try-it-out chatter off stdout."""
-        from jarvis.cli import doctor_cmd
+        from orion.cli import doctor_cmd
 
         _doctor_with(monkeypatch, [CheckResult("Cloud provider", "ok", "fine")])
         monkeypatch.setattr(
@@ -692,7 +692,7 @@ def test_a_model_whose_capabilities_are_sent_but_empty_is_a_chat_model(monkeypat
     """
     import httpx
 
-    from jarvis.cli import doctor_cmd
+    from orion.cli import doctor_cmd
 
     def tags(url: str, **_kw):
         return httpx.Response(
@@ -710,22 +710,22 @@ def test_a_model_whose_capabilities_are_sent_but_empty_is_a_chat_model(monkeypat
 def test_a_bind_address_is_saved_and_the_environment_left(monkeypatch):
     """`--fix` saves the client form; nothing writes the Windows/user variable.
 
-    `OLLAMA_HOST=0.0.0.0` is how a machine shares Ollama with its network, and Jarvis
+    `OLLAMA_HOST=0.0.0.0` is how a machine shares Ollama with its network, and ORION
     normalizes the value itself, so rewriting it from a diagnostic command would only
     stop the sharing on the next Ollama restart.
     """
     import sys
     import types
 
-    from jarvis.cli import doctor_cmd
+    from orion.cli import doctor_cmd
 
     keys = {"OLLAMA_HOST": "0.0.0.0", "OMNIROUTE_LOCAL_FALLBACK": "qwen3:4b"}
     monkeypatch.setenv("OLLAMA_HOST", "0.0.0.0")
-    monkeypatch.setattr("jarvis.first_run.read_keys", lambda: dict(keys))
+    monkeypatch.setattr("orion.first_run.read_keys", lambda: dict(keys))
     monkeypatch.setattr(
-        "jarvis.first_run.write_keys", lambda v, path=None: keys.update(v)
+        "orion.first_run.write_keys", lambda v, path=None: keys.update(v)
     )
-    monkeypatch.setattr("jarvis.first_run.ollama_models", lambda url: ["qwen3:4b"])
+    monkeypatch.setattr("orion.first_run.ollama_models", lambda url: ["qwen3:4b"])
     monkeypatch.setattr(doctor_cmd, "_model_capabilities", lambda url: {})
 
     written = {}

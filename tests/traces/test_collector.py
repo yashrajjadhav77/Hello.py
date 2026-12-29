@@ -6,11 +6,11 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from jarvis.agents._stubs import AgentContext, AgentResult, BaseAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import StepType
-from jarvis.traces.collector import TraceCollector
-from jarvis.traces.store import TraceStore
+from orion.agents._stubs import AgentContext, AgentResult, BaseAgent
+from orion.core.events import EventBus, EventType
+from orion.core.types import StepType
+from orion.traces.collector import TraceCollector
+from orion.traces.store import TraceStore
 
 
 class _FakeAgent(BaseAgent):
@@ -271,7 +271,7 @@ class _RichToolAgent(BaseAgent):
         context: Optional[AgentContext] = None,
         **kwargs: Any,
     ) -> AgentResult:
-        from jarvis.core.types import ToolResult
+        from orion.core.types import ToolResult
 
         # Turn 1: inference with tool call request
         self._bus.publish(

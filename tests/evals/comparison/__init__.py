@@ -1,1 +1,1 @@
-"""Tests for jarvis.evals.comparison."""
+"""Tests for orion.evals.comparison."""

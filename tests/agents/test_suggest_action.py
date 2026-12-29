@@ -1,6 +1,6 @@
 """Tests for suggest_action helper."""
 
-from jarvis.agents.errors import FatalError, RetryableError, suggest_action
+from orion.agents.errors import FatalError, RetryableError, suggest_action
 
 
 def test_suggest_action_rate_limit():

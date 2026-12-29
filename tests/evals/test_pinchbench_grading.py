@@ -1,7 +1,7 @@
 """Tests for PinchBench grading functions."""
 
-from jarvis.evals.core.types import EvalRecord
-from jarvis.evals.scorers.pinchbench import (
+from orion.evals.core.types import EvalRecord
+from orion.evals.scorers.pinchbench import (
     _grade_automated,
     _parse_judge_response,
     _summarize_transcript,

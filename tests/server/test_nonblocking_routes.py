@@ -9,11 +9,11 @@ from unittest.mock import patch
 
 import pytest
 
-pytest.importorskip("fastapi", reason="jarvis[server] not installed")
+pytest.importorskip("fastapi", reason="orion[server] not installed")
 
-from jarvis.cli.scan_cmd import PrivacyScanner  # noqa: E402
-from jarvis.server.api_routes import _iterate_sync_stream  # noqa: E402
-from jarvis.server.routes import security_scan  # noqa: E402
+from orion.cli.scan_cmd import PrivacyScanner  # noqa: E402
+from orion.server.api_routes import _iterate_sync_stream  # noqa: E402
+from orion.server.routes import security_scan  # noqa: E402
 
 
 def test_security_scan_runs_on_worker_thread() -> None:

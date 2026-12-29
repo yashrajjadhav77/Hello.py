@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from jarvis.intelligence.model_catalog import register_builtin_models
-from jarvis.learning._stubs import RoutingContext
-from jarvis.learning.routing.router import (
+from orion.intelligence.model_catalog import register_builtin_models
+from orion.learning._stubs import RoutingContext
+from orion.learning.routing.router import (
     HeuristicRouter,
     build_routing_context,
 )

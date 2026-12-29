@@ -1,4 +1,4 @@
-"""Tests that ensure_services launches the HUD via python -m jarvis.cli (#46)."""
+"""Tests that ensure_services launches the HUD via python -m orion.cli (#46)."""
 
 from __future__ import annotations
 
@@ -9,16 +9,16 @@ import pytest
 
 from tests.clock_fakes import own_clock
 
-jarvis_desktop = pytest.importorskip("jarvis.jarvis_desktop")
+orion_desktop = pytest.importorskip("orion.orion_desktop")
 
 
 @pytest.fixture(autouse=True)
 def _no_hud_browser(monkeypatch: pytest.MonkeyPatch) -> None:
     """Each test starts with no HUD browser of ours open (Linux tracks it)."""
-    monkeypatch.setattr(jarvis_desktop, "_HUD_PROC", [])
+    monkeypatch.setattr(orion_desktop, "_HUD_PROC", [])
 
 
-def test_ensure_services_starts_hud_with_python_module_not_jarvis_exe(
+def test_ensure_services_starts_hud_with_python_module_not_orion_exe(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[list[str]] = []
@@ -30,17 +30,17 @@ def test_ensure_services_starts_hud_with_python_module_not_jarvis_exe(
         calls.append(list(cmd))
         return _FakeProc()
 
-    monkeypatch.setattr(jarvis_desktop, "HOME_DIR", tmp_path)
-    monkeypatch.setattr(jarvis_desktop, "ROOT", tmp_path)
-    monkeypatch.setattr(jarvis_desktop, "_CHILDREN", [])
-    monkeypatch.setattr(jarvis_desktop, "_uses_local_omniroute", lambda: False)
-    monkeypatch.setattr(jarvis_desktop, "_api_port", lambda: 8123)
-    monkeypatch.setattr(jarvis_desktop, "_pick_port", lambda *_a, **_k: 5273)
-    monkeypatch.setattr(jarvis_desktop, "_is_hud", lambda _port: False)
-    monkeypatch.setattr(jarvis_desktop, "_port_open", lambda _port: True)
-    monkeypatch.setattr(jarvis_desktop.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(orion_desktop, "HOME_DIR", tmp_path)
+    monkeypatch.setattr(orion_desktop, "ROOT", tmp_path)
+    monkeypatch.setattr(orion_desktop, "_CHILDREN", [])
+    monkeypatch.setattr(orion_desktop, "_uses_local_omniroute", lambda: False)
+    monkeypatch.setattr(orion_desktop, "_api_port", lambda: 8123)
+    monkeypatch.setattr(orion_desktop, "_pick_port", lambda *_a, **_k: 5273)
+    monkeypatch.setattr(orion_desktop, "_is_hud", lambda _port: False)
+    monkeypatch.setattr(orion_desktop, "_port_open", lambda _port: True)
+    monkeypatch.setattr(orion_desktop.subprocess, "Popen", fake_popen)
 
-    jarvis_desktop.ensure_services()
+    orion_desktop.ensure_services()
 
     assert len(calls) == 1
     cmd = calls[0]
@@ -49,7 +49,7 @@ def test_ensure_services_starts_hud_with_python_module_not_jarvis_exe(
         if sys.platform == "win32"
         else sys.executable
     )
-    assert cmd[:4] == [expected_py, "-m", "jarvis.cli", "gui"]
+    assert cmd[:4] == [expected_py, "-m", "orion.cli", "gui"]
     assert cmd[4:] == [
         "--no-browser",
         "--no-server",
@@ -58,14 +58,14 @@ def test_ensure_services_starts_hud_with_python_module_not_jarvis_exe(
         "--frontend-port",
         "5273",
     ]
-    assert not any("jarvis.exe" in part.lower() for part in cmd)
+    assert not any("orion.exe" in part.lower() for part in cmd)
 
 
 def _join_hud_threads() -> None:
     import threading
 
     for t in threading.enumerate():
-        if t.name == "jarvis-open-hud":
+        if t.name == "orion-open-hud":
             t.join(timeout=5)
 
 
@@ -75,16 +75,16 @@ def test_open_hud_deduplicates_rapid_clicks(monkeypatch: pytest.MonkeyPatch) -> 
     gate = threading.Event()
     calls: list[list[str]] = []
 
-    monkeypatch.setattr(jarvis_desktop, "_hud_window", lambda: 0)
-    monkeypatch.setattr(jarvis_desktop, "EDGE", Path("msedge.exe"))
-    monkeypatch.setattr(jarvis_desktop, "_is_hud", lambda p: gate.wait(2) and p == 5173)
-    own_clock(monkeypatch, jarvis_desktop, sleep=lambda _s: None)
+    monkeypatch.setattr(orion_desktop, "_hud_window", lambda: 0)
+    monkeypatch.setattr(orion_desktop, "EDGE", Path("msedge.exe"))
+    monkeypatch.setattr(orion_desktop, "_is_hud", lambda p: gate.wait(2) and p == 5173)
+    own_clock(monkeypatch, orion_desktop, sleep=lambda _s: None)
     monkeypatch.setattr(
-        jarvis_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
+        orion_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
     )
 
     for _ in range(5):
-        jarvis_desktop.open_hud()
+        orion_desktop.open_hud()
     gate.set()
     _join_hud_threads()
 
@@ -103,14 +103,14 @@ def test_open_hud_rechecks_window_before_launching_edge(
         focus_count += 1
         return next(focus_checks, True)
 
-    monkeypatch.setattr(jarvis_desktop, "_focus_hud", fake_focus)
-    monkeypatch.setattr(jarvis_desktop, "EDGE", Path("msedge.exe"))
-    monkeypatch.setattr(jarvis_desktop, "_is_hud", lambda p: p == 5173)
+    monkeypatch.setattr(orion_desktop, "_focus_hud", fake_focus)
+    monkeypatch.setattr(orion_desktop, "EDGE", Path("msedge.exe"))
+    monkeypatch.setattr(orion_desktop, "_is_hud", lambda p: p == 5173)
     monkeypatch.setattr(
-        jarvis_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
+        orion_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
     )
 
-    jarvis_desktop.open_hud()
+    orion_desktop.open_hud()
     _join_hud_threads()
 
     assert focus_count == 2

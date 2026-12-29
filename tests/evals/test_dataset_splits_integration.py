@@ -18,13 +18,13 @@ import pytest
 pytestmark = pytest.mark.hub
 
 PROVIDERS = [
-    ("jarvis.evals.datasets.pinchbench", "PinchBenchDataset"),
-    ("jarvis.evals.datasets.liveresearch", "LiveResearchBenchDataset"),
-    ("jarvis.evals.datasets.gaia", "GAIADataset"),
-    ("jarvis.evals.datasets.liveresearchbench", "LiveResearchBenchDataset"),
-    ("jarvis.evals.datasets.taubench", "TauBenchDataset"),
-    ("jarvis.evals.datasets.toolcall15", "ToolCall15Dataset"),
-    ("jarvis.evals.datasets.livecodebench", "LiveCodeBenchDataset"),
+    ("orion.evals.datasets.pinchbench", "PinchBenchDataset"),
+    ("orion.evals.datasets.liveresearch", "LiveResearchBenchDataset"),
+    ("orion.evals.datasets.gaia", "GAIADataset"),
+    ("orion.evals.datasets.liveresearchbench", "LiveResearchBenchDataset"),
+    ("orion.evals.datasets.taubench", "TauBenchDataset"),
+    ("orion.evals.datasets.toolcall15", "ToolCall15Dataset"),
+    ("orion.evals.datasets.livecodebench", "LiveCodeBenchDataset"),
 ]
 
 
@@ -80,7 +80,7 @@ def test_train_and_test_are_disjoint_per_provider(mod_name, cls_name):
 @pytest.mark.slow
 def test_toolcall15_split_is_nonempty():
     """Regression: toolcall15 must not silently return 0 records for split=train."""
-    from jarvis.evals.datasets.toolcall15 import ToolCall15Dataset
+    from orion.evals.datasets.toolcall15 import ToolCall15Dataset
 
     ds = ToolCall15Dataset()
     ds.load(split="train", seed=42)

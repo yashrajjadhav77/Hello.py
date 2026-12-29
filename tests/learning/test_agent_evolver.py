@@ -13,9 +13,9 @@ try:
 except ModuleNotFoundError:
     import tomli as tomllib  # type: ignore[no-redef]
 
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.learning.agents.agent_evolver import AgentConfigEvolver
-from jarvis.traces.store import TraceStore
+from orion.core.types import StepType, Trace, TraceStep
+from orion.learning.agents.agent_evolver import AgentConfigEvolver
+from orion.traces.store import TraceStore
 
 # ---------------------------------------------------------------------------
 # Helpers

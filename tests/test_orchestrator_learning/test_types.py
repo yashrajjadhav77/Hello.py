@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.learning.intelligence.orchestrator.types import (
+from orion.learning.intelligence.orchestrator.types import (
     Episode,
     EpisodeState,
     OrchestratorAction,

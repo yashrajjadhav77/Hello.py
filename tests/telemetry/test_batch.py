@@ -9,7 +9,7 @@ from typing import Generator
 
 import pytest
 
-from jarvis.telemetry.batch import BatchMetrics, EnergyBatch
+from orion.telemetry.batch import BatchMetrics, EnergyBatch
 
 # ---------------------------------------------------------------------------
 # BatchMetrics defaults

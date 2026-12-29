@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.learning.routing._utils import classify_query
+from orion.learning.routing._utils import classify_query
 
 
 class TestClassifyQuery:

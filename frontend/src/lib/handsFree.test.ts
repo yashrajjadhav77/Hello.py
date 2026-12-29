@@ -49,9 +49,9 @@ describe('transcriptStandbyHint', () => {
     expect(hint).toContain('without pressing Space');
   });
 
-  it('reminds the user to say Jarvis when wake word is also enabled', () => {
+  it('reminds the user to say ORION when wake word is also enabled', () => {
     const hint = transcriptStandbyHint(true, true);
     expect(hint).toContain('Hands-free is on');
-    expect(hint).toContain('Jarvis');
+    expect(hint).toContain('ORION');
   });
 });

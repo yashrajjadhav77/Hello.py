@@ -6,12 +6,12 @@ from collections import Counter
 
 import pytest
 
-from jarvis.agents import tool_resolver
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.core.registry import ToolRegistry
-from jarvis.core.types import ToolResult
-from jarvis.tools import description_loader
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.agents import tool_resolver
+from orion.connectors.store import KnowledgeStore
+from orion.core.registry import ToolRegistry
+from orion.core.types import ToolResult
+from orion.tools import description_loader
+from orion.tools._stubs import BaseTool, ToolSpec
 
 
 class _AlphaTool(BaseTool):
@@ -157,12 +157,12 @@ def test_configured_tools_normalize_lists_and_comma_separated_strings(
 def test_managed_file_tools_use_application_policy(
     tmp_path, monkeypatch, custom_spec, invalid_policy
 ):
-    from jarvis.core.config import JarvisConfig
-    from jarvis.tools.file_read import FileReadTool
+    from orion.core.config import OrionConfig
+    from orion.tools.file_read import FileReadTool
 
-    cfg = JarvisConfig()
+    cfg = OrionConfig()
     cfg.security.allowed_dirs = None if invalid_policy else [str(tmp_path / "allowed")]
-    monkeypatch.setattr("jarvis.core.config.load_config", lambda: JarvisConfig())
+    monkeypatch.setattr("orion.core.config.load_config", lambda: OrionConfig())
     ToolRegistry.register_value("file_read", FileReadTool)
     entry = (
         {"type": "function", "function": {"name": "file_read"}}

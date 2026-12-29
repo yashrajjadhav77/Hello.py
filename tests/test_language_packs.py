@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-from jarvis import languages, jarvis_voice
-from jarvis.server import assistant_tools, jarvis_brain
+from orion import languages, orion_voice
+from orion.server import assistant_tools, orion_brain
 
 
 def test_english_loads_first_and_hindi_after_it():
@@ -18,29 +18,29 @@ def test_the_confirmation_pattern_is_exactly_what_it_was_before_the_packs():
         r"^\s*(yes|yeah|yep|yup|ok(ay)?|sure|send( it| now)?|go ahead|"
         r"confirm(ed)?|do it|"
         r"haan?|ha|ji|bhej( do|o)?|haan bhej( do)?)\b[\s.!,]*"
-        r"((please|sir|jarvis)[\s.!,]*){0,2}$"
+        r"((please|sir|orion)[\s.!,]*){0,2}$"
     )
-    assert jarvis_brain._YES.pattern == old
+    assert orion_brain._YES.pattern == old
     assert (
-        jarvis_brain._NO.pattern
+        orion_brain._NO.pattern
         == r"^\s*(no|nope|nah|cancel|stop|don'?t|mat|nahi|rehne do)\b"
     )
     assert (
-        jarvis_brain._YES_AND.pattern
+        orion_brain._YES_AND.pattern
         == r"^\s*(yes|yeah|yep|ok(ay)?|sure|go ahead|haan?)\b[\s,.!]*(.*)$"
     )
 
 
 @pytest.mark.parametrize(
-    "said", ["yes", "Yes, please, Jarvis", "haan bhej do", "ji", "go ahead sir"]
+    "said", ["yes", "Yes, please, ORION", "haan bhej do", "ji", "go ahead sir"]
 )
 def test_yes_phrases_still_approve(said):
-    assert jarvis_brain._YES.match(said)
+    assert orion_brain._YES.match(said)
 
 
 @pytest.mark.parametrize("said", ["ok what will that do", "open notepad", "nahi"])
 def test_other_phrases_do_not_approve(said):
-    assert not jarvis_brain._YES.match(said)
+    assert not orion_brain._YES.match(said)
 
 
 def test_remember_forget_remind_words_are_unchanged():
@@ -58,10 +58,10 @@ def test_remember_forget_remind_words_are_unchanged():
 
 
 def test_the_hindi_voice_and_detection_come_from_the_pack():
-    assert jarvis_voice.HINDI_VOICE == "hi-IN-MadhurNeural"
-    assert jarvis_voice.is_hindi("नमस्ते सर")
-    assert jarvis_voice.is_hindi("Haan, sir, Vishal sir ne kiya hai. Koi aur baat?")
-    assert not jarvis_voice.is_hindi("Open my email and read the latest message.")
+    assert orion_voice.HINDI_VOICE == "hi-IN-MadhurNeural"
+    assert orion_voice.is_hindi("नमस्ते सर")
+    assert orion_voice.is_hindi("Haan, sir, Vishal sir ne kiya hai. Koi aur baat?")
+    assert not orion_voice.is_hindi("Open my email and read the latest message.")
 
 
 @pytest.mark.parametrize(

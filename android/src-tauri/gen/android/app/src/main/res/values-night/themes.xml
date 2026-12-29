@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Theme.jarvis_phone" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- No white flash before Jarvis draws. -->
+    <style name="Theme.orion_phone" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- No white flash before ORION draws. -->
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>

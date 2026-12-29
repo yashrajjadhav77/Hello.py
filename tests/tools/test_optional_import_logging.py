@@ -13,23 +13,23 @@ import pytest
     "package_name,target,message",
     [
         (
-            "jarvis.tools",
-            "jarvis.tools.calculator",
+            "orion.tools",
+            "orion.tools.calculator",
             "Optional tool calculator not loaded",
         ),
         (
-            "jarvis.tools.storage",
-            "jarvis.tools.storage.faiss_backend",
+            "orion.tools.storage",
+            "orion.tools.storage.faiss_backend",
             "Optional storage backend faiss_backend not loaded",
         ),
         (
-            "jarvis.speech",
-            "jarvis.speech.faster_whisper",
+            "orion.speech",
+            "orion.speech.faster_whisper",
             "Optional STT backend faster_whisper not loaded",
         ),
         (
-            "jarvis.speech",
-            "jarvis.speech.cartesia_tts",
+            "orion.speech",
+            "orion.speech.cartesia_tts",
             "Optional TTS backend cartesia_tts not loaded",
         ),
     ],
@@ -67,12 +67,12 @@ def test_package_initialization_logs_optional_import_failure(
 
 
 def test_optional_loader_does_not_swallow_programming_errors(monkeypatch):
-    import jarvis.tools as package
+    import orion.tools as package
 
     original_import = importlib.import_module
 
     def broken_import(name, package=None):
-        if name == "jarvis.tools.calculator":
+        if name == "orion.tools.calculator":
             raise RuntimeError("programming error")
         return original_import(name, package)
 

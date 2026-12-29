@@ -1,95 +1,95 @@
 ---
 title: Quick Start
-description: Get up and running with Jarvis in minutes
+description: Get up and running with ORION in minutes
 search:
   boost: 3
 ---
 
 # Quick Start
 
-!!! tip "Running `jarvis` commands"
-    Every `jarvis ...` example below assumes you have either activated the project venv
+!!! tip "Running `orion` commands"
+    Every `orion ...` example below assumes you have either activated the project venv
     (`source .venv/bin/activate`) or are prefixing each command with `uv run`. A bare
-    `jarvis init --preset ...` from a fresh clone will fail with `command not found`.
+    `orion init --preset ...` from a fresh clone will fail with `command not found`.
 
 ## What You Can Build
 
-Jarvis is a modular AI assistant framework. Here's what developers build with it:
+ORION is a modular AI assistant framework. Here's what developers build with it:
 
 === "Chat with Any Model"
 
     ```bash
-    jarvis ask "Explain quantum entanglement" -m qwen3.5:4b   # use qwen3.5:9b or larger on GPU
+    orion ask "Explain quantum entanglement" -m qwen3.5:4b   # use qwen3.5:9b or larger on GPU
     ```
 
 === "Agent + Tools"
 
     ```bash
-    jarvis ask --agent orchestrator --tools calculator,web_search "What is the GDP of France in USD?"
+    orion ask --agent orchestrator --tools calculator,web_search "What is the GDP of France in USD?"
     ```
 
 === "Index Docs & Ask"
 
     ```bash
-    jarvis memory index ./docs/
-    jarvis ask "How do I configure the engine?"
+    orion memory index ./docs/
+    orion ask "How do I configure the engine?"
     ```
 
     !!! warning "Requires the Rust extension"
-        `jarvis memory index` and `jarvis memory search` import `jarvis_rust`. If you
-        skipped the `uv run maturin develop -m rust/crates/jarvis-python/Cargo.toml`
+        `orion memory index` and `orion memory search` import `orion_rust`. If you
+        skipped the `uv run maturin develop -m rust/crates/orion-python/Cargo.toml`
         step in [Installation](installation.md), these commands fail with
-        `ModuleNotFoundError: No module named 'jarvis_rust'`. Build the extension
+        `ModuleNotFoundError: No module named 'orion_rust'`. Build the extension
         once and any preset (including `deep-research`) will work.
 
 === "5-Line Python SDK"
 
     ```python
-    from jarvis import Jarvis
-    with Jarvis() as j:
+    from orion import ORION
+    with ORION() as j:
         print(j.ask("Hello!"))
     ```
 
 === "API Server"
 
     ```bash
-    jarvis serve --port 8000
+    orion serve --port 8000
     # Now use any OpenAI-compatible client
     ```
 
 === "Morning Digest"
 
     ```bash
-    cp configs/jarvis/examples/morning-digest-mac.toml ~/.jarvis/config.toml
-    jarvis connect gdrive       # one OAuth flow for Gmail, Calendar, Tasks
-    CARTESIA_API_KEY="..." jarvis digest --fresh
+    cp configs/orion/examples/morning-digest-mac.toml ~/.orion/config.toml
+    orion connect gdrive       # one OAuth flow for Gmail, Calendar, Tasks
+    CARTESIA_API_KEY="..." orion digest --fresh
     # Plays a spoken daily briefing with your email, calendar, health, and news
     ```
 
 === "Deep Research"
 
     ```bash
-    jarvis init --preset deep-research --force
-    jarvis memory index ~/Documents/papers/
-    jarvis ask "Summarize all documents about transformer architectures"
+    orion init --preset deep-research --force
+    orion memory index ~/Documents/papers/
+    orion ask "Summarize all documents about transformer architectures"
     # Multi-hop search across your indexed docs with citations
     ```
 
 === "Code Assistant"
 
     ```bash
-    jarvis init --preset code-assistant --force
-    jarvis ask "Write a Python script that parses CSV files"
+    orion init --preset code-assistant --force
+    orion ask "Write a Python script that parses CSV files"
     # Orchestrator agent with code execution, file I/O, and shell access
     ```
 
 === "Scheduled Monitor"
 
     ```bash
-    jarvis init --preset scheduled-monitor --force
-    jarvis memory index ~/Documents/
-    jarvis scheduler start
-    jarvis scheduler create \
+    orion init --preset scheduled-monitor --force
+    orion memory index ~/Documents/
+    orion scheduler start
+    orion scheduler create \
       --prompt "Check for new emails about Project X" \
       --schedule "0 9 * * 1-5" --agent operative
     # Persistent agent that runs on a cron schedule
@@ -99,7 +99,7 @@ For complete copy-paste patterns, see [Code Snippets](snippets.md).
 
 ## Starter Configs
 
-Copy one of these to `~/.jarvis/config.toml` to get a pre-configured setup:
+Copy one of these to `~/.orion/config.toml` to get a pre-configured setup:
 
 | Config | For | What it does |
 |--------|-----|-------------|
@@ -114,21 +114,21 @@ Copy one of these to `~/.jarvis/config.toml` to get a pre-configured setup:
 Or generate a config with digest included:
 
 ```bash
-jarvis init --digest
+orion init --digest
 ```
 
-This guide walks through the core workflows of Jarvis: the browser app, CLI, Python SDK, agents with tools, memory, benchmarks, and the API server.
+This guide walks through the core workflows of ORION: the browser app, CLI, Python SDK, agents with tools, memory, benchmarks, and the API server.
 
 !!! info "Prerequisites"
-    Make sure you have [installed Jarvis](installation.md) and have at least one inference backend running (e.g., `ollama serve`).
+    Make sure you have [installed ORION](installation.md) and have at least one inference backend running (e.g., `ollama serve`).
 
 ## Browser App
 
-The quickest way to experience Jarvis is the full chat UI running in your browser:
+The quickest way to experience ORION is the full chat UI running in your browser:
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 ./scripts/quickstart.sh
 ```
 
@@ -149,7 +149,7 @@ export FIRECRAWL_API_KEY="..."   # free tier: https://www.firecrawl.dev/app/api-
 ./scripts/quickstart.sh
 ```
 
-Set `JARVIS_WEB_SEARCH_ENGINE` to pick an engine explicitly — `youcom`,
+Set `ORION_WEB_SEARCH_ENGINE` to pick an engine explicitly — `youcom`,
 `tavily`, `serply`, `firecrawl`, or `duckduckgo`. The default, `auto`, uses
 Tavily when `TAVILY_API_KEY` is set, then You.com, then Serply, then Firecrawl,
 and settles on the You.com keyless tier when no key is set at all. DuckDuckGo
@@ -174,23 +174,23 @@ search backend it is configured with. Keys:
 [firecrawl.dev](https://www.firecrawl.dev/app/api-keys?utm_source=jarvis&utm_medium=integration).
 
 The script does not automatically source `.env` files. Run `source .env`
-first if that is where you keep the key. Stop any existing Jarvis server
+first if that is where you keep the key. Stop any existing ORION server
 before restarting so it inherits the updated environment.
 
 To stop all services, press ++ctrl+c++ in the terminal.
 
 !!! tip "Environment variable"
-    Set `JARVIS_MODEL` to change the default model: `JARVIS_MODEL=deepseek-r1:14b ./scripts/quickstart.sh`
+    Set `ORION_MODEL` to change the default model: `ORION_MODEL=deepseek-r1:14b ./scripts/quickstart.sh`
 
 ## Initialize Configuration
 
 Start by detecting your hardware and generating a configuration file:
 
 ```bash
-jarvis init
+orion init
 ```
 
-This runs hardware auto-detection (GPU vendor, VRAM, CPU, RAM) and writes a config file to `~/.jarvis/config.toml` with sensible defaults for your system. It also selects the recommended inference engine.
+This runs hardware auto-detection (GPU vendor, VRAM, CPU, RAM) and writes a config file to `~/.orion/config.toml` with sensible defaults for your system. It also selects the recommended inference engine.
 
 ```
 Detecting hardware...
@@ -205,7 +205,7 @@ Config written successfully.
 To overwrite an existing config:
 
 ```bash
-jarvis init --force
+orion init --force
 ```
 
 See [Configuration](configuration.md) for the full config reference.
@@ -214,37 +214,37 @@ See [Configuration](configuration.md) for the full config reference.
 
 ### Via CLI
 
-The simplest way to interact with Jarvis is the `ask` command:
+The simplest way to interact with ORION is the `ask` command:
 
 ```bash
-jarvis ask "What is the capital of France?"
+orion ask "What is the capital of France?"
 ```
 
-Jarvis will auto-detect a running engine, select a model using the configured router policy, and return the response.
+ORION will auto-detect a running engine, select a model using the configured router policy, and return the response.
 
 #### CLI Options
 
 | Option | Description | Example |
 |--------|-------------|---------|
-| `-m`, `--model` | Override model selection | `jarvis ask -m qwen3:8b "Hello"` |
-| `-e`, `--engine` | Force a specific engine | `jarvis ask -e ollama "Hello"` |
-| `-t`, `--temperature` | Sampling temperature (default: 0.7) | `jarvis ask -t 0.2 "Hello"` |
-| `--max-tokens` | Max tokens to generate (default: 1024) | `jarvis ask --max-tokens 2048 "Hello"` |
-| `--json` | Output raw JSON result | `jarvis ask --json "Hello"` |
-| `--no-stream` | Disable streaming | `jarvis ask --no-stream "Hello"` |
-| `--no-context` | Disable memory context injection | `jarvis ask --no-context "Hello"` |
-| `-a`, `--agent` | Use an agent | `jarvis ask -a orchestrator "Hello"` |
-| `--tools` | Comma-separated tools | `jarvis ask --tools calculator,think "2+2"` |
-| `--router` | Router policy for model selection | `jarvis ask --router heuristic "Hello"` |
+| `-m`, `--model` | Override model selection | `orion ask -m qwen3:8b "Hello"` |
+| `-e`, `--engine` | Force a specific engine | `orion ask -e ollama "Hello"` |
+| `-t`, `--temperature` | Sampling temperature (default: 0.7) | `orion ask -t 0.2 "Hello"` |
+| `--max-tokens` | Max tokens to generate (default: 1024) | `orion ask --max-tokens 2048 "Hello"` |
+| `--json` | Output raw JSON result | `orion ask --json "Hello"` |
+| `--no-stream` | Disable streaming | `orion ask --no-stream "Hello"` |
+| `--no-context` | Disable memory context injection | `orion ask --no-context "Hello"` |
+| `-a`, `--agent` | Use an agent | `orion ask -a orchestrator "Hello"` |
+| `--tools` | Comma-separated tools | `orion ask --tools calculator,think "2+2"` |
+| `--router` | Router policy for model selection | `orion ask --router heuristic "Hello"` |
 
 ### Via Python SDK
 
-The `Jarvis` class provides a high-level Python interface:
+The `ORION` class provides a high-level Python interface:
 
 ```python
-from jarvis import Jarvis
+from orion import ORION
 
-j = Jarvis()
+j = ORION()
 response = j.ask("What is the capital of France?")
 print(response)
 j.close()
@@ -263,21 +263,21 @@ print(result["usage"])    # Token usage statistics
 #### SDK Constructor Options
 
 ```python
-# Use default config (auto-detected hardware, ~/.jarvis/config.toml)
-j = Jarvis()
+# Use default config (auto-detected hardware, ~/.orion/config.toml)
+j = ORION()
 
 # Override the model
-j = Jarvis(model="qwen3:8b")
+j = ORION(model="qwen3:8b")
 
 # Override the engine
-j = Jarvis(engine_key="ollama")
+j = ORION(engine_key="ollama")
 
 # Use a custom config file
-j = Jarvis(config_path="/path/to/config.toml")
+j = ORION(config_path="/path/to/config.toml")
 ```
 
 !!! warning "Always call `close()`"
-    The `Jarvis` instance holds references to telemetry stores and memory backends. Call `j.close()` when you are done to release resources.
+    The `ORION` instance holds references to telemetry stores and memory backends. Call `j.close()` when you are done to release resources.
 
 ## Using Agents with Tools
 
@@ -306,15 +306,15 @@ Agents add multi-turn reasoning and tool-calling capabilities. The `orchestrator
 ### CLI Example
 
 ```bash
-jarvis ask --agent orchestrator --tools calculator,think "What is 137 * 42?"
+orion ask --agent orchestrator --tools calculator,think "What is 137 * 42?"
 ```
 
 ### SDK Example
 
 ```python
-from jarvis import Jarvis
+from orion import ORION
 
-j = Jarvis()
+j = ORION()
 result = j.ask_full(
     "What is the square root of 144?",
     agent="orchestrator",
@@ -332,24 +332,24 @@ The memory system lets you index documents and inject relevant context into quer
 
 ### Index Documents
 
-Index a file or directory. Jarvis chunks the content and stores it in the configured memory backend (SQLite/FTS5 by default).
+Index a file or directory. ORION chunks the content and stores it in the configured memory backend (SQLite/FTS5 by default).
 
 === "CLI"
 
     ```bash
     # Index a directory
-    jarvis memory index ./docs/
+    orion memory index ./docs/
 
     # Index a single file with custom chunk size
-    jarvis memory index ./paper.txt --chunk-size 256 --chunk-overlap 32
+    orion memory index ./paper.txt --chunk-size 256 --chunk-overlap 32
     ```
 
 === "Python SDK"
 
     ```python
-    from jarvis import Jarvis
+    from orion import ORION
 
-    j = Jarvis()
+    j = ORION()
     result = j.memory.index("./docs/", chunk_size=512, chunk_overlap=64)
     print(f"Indexed {result['chunks']} chunks")
     j.close()
@@ -362,8 +362,8 @@ Query the memory store to find relevant chunks:
 === "CLI"
 
     ```bash
-    jarvis memory search "configuration options"
-    jarvis memory search -k 10 "how to deploy"
+    orion memory search "configuration options"
+    orion memory search -k 10 "how to deploy"
     ```
 
 === "Python SDK"
@@ -379,7 +379,7 @@ Query the memory store to find relevant chunks:
 === "CLI"
 
     ```bash
-    jarvis memory stats
+    orion memory stats
     ```
 
 === "Python SDK"
@@ -391,14 +391,14 @@ Query the memory store to find relevant chunks:
 
 ### Automatic Context Injection
 
-When you have indexed documents, Jarvis automatically injects relevant context into your queries. The memory system searches for chunks matching your query and prepends them as system context before sending to the model.
+When you have indexed documents, ORION automatically injects relevant context into your queries. The memory system searches for chunks matching your query and prepends them as system context before sending to the model.
 
 To disable this behavior:
 
 === "CLI"
 
     ```bash
-    jarvis ask --no-context "Hello"
+    orion ask --no-context "Hello"
     ```
 
 === "Python SDK"
@@ -416,7 +416,7 @@ Context injection is controlled by `agent.context_from_memory` in `config.toml`.
 See all models available on running engines:
 
 ```bash
-jarvis model list
+orion model list
 ```
 
 This produces a table showing each model, its engine, parameter count, context length, and VRAM requirements.
@@ -424,21 +424,21 @@ This produces a table showing each model, its engine, parameter count, context l
 ### Get Model Details
 
 ```bash
-jarvis model info qwen3:8b
+orion model info qwen3:8b
 ```
 
 ### Pull a Model (Ollama)
 
 ```bash
-jarvis model pull qwen3:8b
+orion model pull qwen3:8b
 ```
 
 ### SDK Model Listing
 
 ```python
-from jarvis import Jarvis
+from orion import ORION
 
-j = Jarvis()
+j = ORION()
 models = j.list_models()
 engines = j.list_engines()
 print(f"Models: {models}")
@@ -453,24 +453,24 @@ The benchmarking framework measures inference latency and throughput against you
 === "All benchmarks"
 
     ```bash
-    jarvis bench run
+    orion bench run
     ```
 
 === "Specific benchmark"
 
     ```bash
-    jarvis bench run -b latency
-    jarvis bench run -b throughput
+    orion bench run -b latency
+    orion bench run -b throughput
     ```
 
 === "Custom options"
 
     ```bash
     # 20 samples, JSON output
-    jarvis bench run -n 20 --json
+    orion bench run -n 20 --json
 
     # Specific model and engine, write to file
-    jarvis bench run -m qwen3:8b -e ollama -o results.jsonl
+    orion bench run -m qwen3:8b -e ollama -o results.jsonl
     ```
 
 Example output:
@@ -493,7 +493,7 @@ throughput (10 samples, 0 errors)
 
 ## Starting the API Server
 
-Jarvis provides an OpenAI-compatible API server for integration with existing tools and frontends.
+ORION provides an OpenAI-compatible API server for integration with existing tools and frontends.
 
 !!! note "Requires the `server` extra"
     ```bash
@@ -503,13 +503,13 @@ Jarvis provides an OpenAI-compatible API server for integration with existing to
 ### Start the Server
 
 ```bash
-jarvis serve --port 8000
+orion serve --port 8000
 ```
 
 With custom options:
 
 ```bash
-jarvis serve --host 0.0.0.0 --port 8000 --engine ollama --model qwen3:8b --agent orchestrator
+orion serve --host 0.0.0.0 --port 8000 --engine ollama --model qwen3:8b --agent orchestrator
 ```
 
 ### API Endpoints
@@ -548,23 +548,23 @@ curl http://localhost:8000/v1/chat/completions \
 
 ## Telemetry
 
-Jarvis records telemetry for every inference call (timing, tokens, cost). View aggregated statistics:
+ORION records telemetry for every inference call (timing, tokens, cost). View aggregated statistics:
 
 ```bash
-jarvis telemetry stats
+orion telemetry stats
 ```
 
 Export telemetry data:
 
 ```bash
-jarvis telemetry export --format json
-jarvis telemetry export --format csv -o telemetry.csv
+orion telemetry export --format json
+orion telemetry export --format csv -o telemetry.csv
 ```
 
 Clear all telemetry records:
 
 ```bash
-jarvis telemetry clear --yes
+orion telemetry clear --yes
 ```
 
 ## Complete Working Example
@@ -572,10 +572,10 @@ jarvis telemetry clear --yes
 Here is a complete end-to-end session combining multiple features:
 
 ```python
-from jarvis import Jarvis
+from orion import ORION
 
 # Initialize with defaults (auto-detect hardware and engine)
-j = Jarvis()
+j = ORION()
 
 # 1. Index some documentation
 index_result = j.memory.index("./docs/", chunk_size=512)

@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import ToolResult
-from jarvis.mcp.protocol import (
+from orion.core.events import EventBus, EventType
+from orion.core.types import ToolResult
+from orion.mcp.protocol import (
     INVALID_PARAMS,
     METHOD_NOT_FOUND,
     MCPRequest,
 )
-from jarvis.mcp.server import MCPServer
-from jarvis.tools._stubs import BaseTool, ToolSpec
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.think import ThinkTool
+from orion.mcp.server import MCPServer
+from orion.tools._stubs import BaseTool, ToolSpec
+from orion.tools.calculator import CalculatorTool
+from orion.tools.think import ThinkTool
 
 
 class _ProbeTool(BaseTool):
@@ -141,7 +141,7 @@ class TestMCPServer:
         assert "protocolVersion" in result
         assert "capabilities" in result
         assert "serverInfo" in result
-        assert result["serverInfo"]["name"] == "jarvis"
+        assert result["serverInfo"]["name"] == "orion"
 
     def test_initialize_capabilities(self, server):
         req = MCPRequest(method="initialize", id=1)

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.types import RoutingContext
-from jarvis.learning._stubs import QueryAnalyzer, RouterPolicy
-from jarvis.learning.routing.router import DefaultQueryAnalyzer
+from orion.core.types import RoutingContext
+from orion.learning._stubs import QueryAnalyzer, RouterPolicy
+from orion.learning.routing.router import DefaultQueryAnalyzer
 
 
 class _DummyRouter(RouterPolicy):

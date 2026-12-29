@@ -10,8 +10,8 @@ from types import SimpleNamespace as NS
 import httpx
 import pytest
 
-from jarvis.server import pilot_mode as pm
-from jarvis.server import jarvis_brain as b
+from orion.server import pilot_mode as pm
+from orion.server import orion_brain as b
 
 
 def text(s: str) -> str:
@@ -103,7 +103,7 @@ def test_the_last_model_is_waited_for(ai):
 
 
 def test_when_every_model_fails_the_reason_is_worded_for_the_user(ai, monkeypatch):
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.lines["brain"] = [httpx.ConnectError("refused")]
     ai.lines[b.LOCAL_MODEL] = [httpx.ConnectError("no local")]
@@ -143,7 +143,7 @@ def test_a_rejected_key_is_not_worded_as_a_missing_offline_model(
     unreachable brain means. With a key the provider refused, that sentence sends
     the user to the wrong fix, so OmniRoute's own wording wins here.
     """
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.status["brain"] = code
     ai.status[b.LOCAL_MODEL] = 404  # Ollama's "model not found"
@@ -159,7 +159,7 @@ def test_a_rejected_key_is_not_worded_as_a_missing_offline_model(
 def test_a_slow_offline_model_does_not_hide_the_providers_reason(
     ai, monkeypatch, code, expected
 ):
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.status["brain"] = code
     ai.lines[b.LOCAL_MODEL] = [httpx.ReadTimeout("x")]
@@ -169,7 +169,7 @@ def test_a_slow_offline_model_does_not_hide_the_providers_reason(
 
 def test_an_unreachable_cloud_keeps_the_missing_model_message(ai, monkeypatch):
     """An offline setup: nothing was ever reachable, so the un-pulled model is it."""
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.lines["brain"] = [httpx.ConnectError("refused")]
     ai.status[b.LOCAL_MODEL] = 404

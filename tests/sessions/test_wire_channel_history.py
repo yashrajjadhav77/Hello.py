@@ -7,18 +7,18 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.config import JarvisConfig
-from jarvis.core.events import EventBus
-from jarvis.core.types import Role
-from jarvis.system import JarvisSystem
+from orion.core.config import OrionConfig
+from orion.core.events import EventBus
+from orion.core.types import Role
+from orion.system import OrionSystem
 
 
 @pytest.fixture()
 def minimal_system():
     engine = MagicMock()
     engine.generate.return_value = {"content": "ok", "usage": {}}
-    return JarvisSystem(
-        config=JarvisConfig(),
+    return OrionSystem(
+        config=OrionConfig(),
         bus=EventBus(),
         engine=engine,
         engine_key="mock",
@@ -30,7 +30,7 @@ def minimal_system():
 class TestWireChannelHistory:
     def test_prior_messages_passed_to_ask(self, tmp_path, minimal_system):
         """Session history is forwarded as prior_messages to ask()."""
-        from jarvis.sessions.session import SessionStore
+        from orion.sessions.session import SessionStore
 
         db = tmp_path / "sessions.db"
         store = SessionStore(db_path=db)
@@ -80,7 +80,7 @@ class TestWireChannelHistory:
 
     def test_empty_session_passes_empty_prior_messages(self, tmp_path, minimal_system):
         """First message in a new session passes prior_messages=[]."""
-        from jarvis.sessions.session import SessionStore
+        from orion.sessions.session import SessionStore
 
         db = tmp_path / "sessions.db"
         store = SessionStore(db_path=db)

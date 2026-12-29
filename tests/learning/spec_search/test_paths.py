@@ -1,4 +1,4 @@
-"""Tests for jarvis.learning.spec_search.storage.paths module."""
+"""Tests for orion.learning.spec_search.storage.paths module."""
 
 from __future__ import annotations
 
@@ -15,21 +15,21 @@ class TestResolveSpecSearchRoot:
     """Tests for resolve_spec_search_root()."""
 
     def test_default_is_under_home(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
-        monkeypatch.delenv("JARVIS_HOME", raising=False)
+        monkeypatch.delenv("ORION_HOME", raising=False)
         result = paths.resolve_spec_search_root()
-        assert result == Path.home() / ".jarvis" / "learning"
+        assert result == Path.home() / ".orion" / "learning"
 
-    def test_respects_jarvis_home_env_var(
+    def test_respects_orion_home_env_var(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
         custom = tmp_path / "custom_oj"
-        monkeypatch.setenv("JARVIS_HOME", str(custom))
+        monkeypatch.setenv("ORION_HOME", str(custom))
         result = paths.resolve_spec_search_root()
         assert result == custom / "learning"
 
@@ -38,9 +38,9 @@ class TestResolveSpecSearchRoot:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
-        monkeypatch.setenv("JARVIS_HOME", str(tmp_path / "rel"))
+        monkeypatch.setenv("ORION_HOME", str(tmp_path / "rel"))
         result = paths.resolve_spec_search_root()
         assert result.is_absolute()
 
@@ -48,20 +48,20 @@ class TestResolveSpecSearchRoot:
         self,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
-        # Find the Jarvis source root by walking up from the paths module.
+        # Find the ORION source root by walking up from the paths module.
         source_root = paths._find_source_root()
         assert source_root is not None  # We must be running inside the repo.
 
-        # Force JARVIS_HOME to point inside the source tree.
-        monkeypatch.setenv("JARVIS_HOME", str(source_root / "junk_dir"))
+        # Force ORION_HOME to point inside the source tree.
+        monkeypatch.setenv("ORION_HOME", str(source_root / "junk_dir"))
 
         with pytest.raises(paths.ConfigurationError, match="inside the source tree"):
             paths.resolve_spec_search_root()
 
     def test_find_source_root_returns_repo_root(self) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
         result = paths._find_source_root()
         assert result is not None
@@ -81,9 +81,9 @@ class TestEnsureSpecSearchDirs:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
-        monkeypatch.setenv("JARVIS_HOME", str(tmp_path / "oj"))
+        monkeypatch.setenv("ORION_HOME", str(tmp_path / "oj"))
         root = paths.ensure_spec_search_dirs()
 
         assert root.exists()
@@ -97,9 +97,9 @@ class TestEnsureSpecSearchDirs:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from jarvis.learning.spec_search.storage import paths
+        from orion.learning.spec_search.storage import paths
 
-        monkeypatch.setenv("JARVIS_HOME", str(tmp_path / "oj"))
+        monkeypatch.setenv("ORION_HOME", str(tmp_path / "oj"))
         first = paths.ensure_spec_search_dirs()
         second = paths.ensure_spec_search_dirs()
 

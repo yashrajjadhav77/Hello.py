@@ -6,12 +6,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.agents._stubs import AgentResult
-from jarvis.agents.native_openhands import NativeOpenHandsAgent
-from jarvis.agents.native_react import NativeReActAgent
-from jarvis.agents.orchestrator import OrchestratorAgent
-from jarvis.agents.simple import SimpleAgent
-from jarvis.core.events import EventBus, EventType
+from orion.agents._stubs import AgentResult
+from orion.agents.native_openhands import NativeOpenHandsAgent
+from orion.agents.native_react import NativeReActAgent
+from orion.agents.orchestrator import OrchestratorAgent
+from orion.agents.simple import SimpleAgent
+from orion.core.events import EventBus, EventType
 
 # ---------------------------------------------------------------------------
 # Helpers

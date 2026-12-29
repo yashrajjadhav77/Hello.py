@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.tools.templates.loader import safe_eval_expr
+from orion.tools.templates.loader import safe_eval_expr
 
 
 class TestWorkflowSafeEval:

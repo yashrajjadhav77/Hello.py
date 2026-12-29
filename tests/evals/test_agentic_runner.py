@@ -8,8 +8,8 @@ from typing import Any, Dict, List
 
 import pytest
 
-from jarvis.evals.core.agentic_runner import AgenticRunner, _extract_patch
-from jarvis.evals.core.environment import TaskEnvironmentError
+from orion.evals.core.agentic_runner import AgenticRunner, _extract_patch
+from orion.evals.core.environment import TaskEnvironmentError
 
 # ---------------------------------------------------------------------------
 # Mock objects

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.tools.templates.loader import ToolTemplate, discover_templates
+from orion.tools.templates.loader import ToolTemplate, discover_templates
 
 
 class TestToolTemplate:

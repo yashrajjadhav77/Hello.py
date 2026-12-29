@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from jarvis.core.registry import RouterPolicyRegistry
-from jarvis.learning.routing.heuristic_policy import ensure_registered
-from jarvis.learning.routing.router import HeuristicRouter
+from orion.core.registry import RouterPolicyRegistry
+from orion.learning.routing.heuristic_policy import ensure_registered
+from orion.learning.routing.router import HeuristicRouter
 
 
 class TestHeuristicPolicy:

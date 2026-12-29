@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.workflow.builder import WorkflowBuilder
-from jarvis.workflow.engine import WorkflowEngine
-from jarvis.workflow.graph import WorkflowGraph
-from jarvis.workflow.types import NodeType, WorkflowEdge, WorkflowNode
+from orion.core.events import EventBus, EventType
+from orion.workflow.builder import WorkflowBuilder
+from orion.workflow.engine import WorkflowEngine
+from orion.workflow.graph import WorkflowGraph
+from orion.workflow.types import NodeType, WorkflowEdge, WorkflowNode
 
 
 class TestWorkflowGraph:

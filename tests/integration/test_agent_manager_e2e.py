@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.agents.manager import AgentManager
+from orion.agents.manager import AgentManager
 
 
 @pytest.fixture

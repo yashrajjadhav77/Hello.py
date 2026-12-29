@@ -1,10 +1,10 @@
-"""Tests for jarvis.cli._bootstrap.detect_cloud_keys."""
+"""Tests for orion.cli._bootstrap.detect_cloud_keys."""
 
 from __future__ import annotations
 
 import pytest
 
-from jarvis.cli import _bootstrap
+from orion.cli import _bootstrap
 
 ALL_KEYS = (
     "OPENROUTER_API_KEY",

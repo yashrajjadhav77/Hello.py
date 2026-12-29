@@ -9,8 +9,8 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
-from jarvis.speech import elevenlabs_tts
-from jarvis.speech.elevenlabs_tts import ElevenLabsTTSBackend
+from orion.speech import elevenlabs_tts
+from orion.speech.elevenlabs_tts import ElevenLabsTTSBackend
 
 _KEY = "sk_" + "a" * 48
 

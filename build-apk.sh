@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Jarvis Android APK (debug-signed, universal) on Linux or macOS.
+# Builds the ORION Android APK (debug-signed, universal) on Linux or macOS.
 # Needs: JDK 17+, the Android SDK (platform 37, NDK 27), Node 22.22+, Rust 1.89+.
 # Set ANDROID_HOME and NDK_HOME first.
 set -euo pipefail

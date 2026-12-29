@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.evals.core.trace import QueryTrace, TurnTrace
+from orion.evals.core.trace import QueryTrace, TurnTrace
 
 
 class TestTurnTrace:

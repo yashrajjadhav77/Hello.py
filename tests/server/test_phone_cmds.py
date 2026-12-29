@@ -6,8 +6,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis.server import jarvis_brain as brain
-from jarvis.server import phone_cmds as pc
+from orion.server import orion_brain as brain
+from orion.server import phone_cmds as pc
 
 
 @pytest.fixture(autouse=True)
@@ -22,7 +22,7 @@ def _clean():
 @pytest.fixture
 def client():
     app = FastAPI()
-    app.include_router(brain.jarvis_router)
+    app.include_router(brain.orion_router)
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -48,14 +48,14 @@ def test_the_phone_picks_up_commands_through_the_routes(client, monkeypatch) -> 
     monkeypatch.setattr(pc.phone_link, "paired", lambda: True)
     pc.run("phone_cmd", {"command": "volume 40"}, "set my phone volume to 40")
 
-    r = client.get("/v1/jarvis/phone/next")
+    r = client.get("/v1/orion/phone/next")
     assert r.status_code == 200
     cmds = r.json()["cmds"]
     assert len(cmds) == 1 and cmds[0]["command"] == "volume 40"
-    assert client.get("/v1/jarvis/phone/next").json()["cmds"] == []
+    assert client.get("/v1/orion/phone/next").json()["cmds"] == []
 
     r = client.post(
-        "/v1/jarvis/phone/done",
+        "/v1/orion/phone/done",
         json={"id": cmds[0]["id"], "result": "Volume 40."},
         headers={"content-type": "application/json"},
     )

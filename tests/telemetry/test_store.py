@@ -6,9 +6,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import TelemetryRecord
-from jarvis.telemetry.store import TelemetryStore
+from orion.core.events import EventBus, EventType
+from orion.core.types import TelemetryRecord
+from orion.telemetry.store import TelemetryStore
 
 
 class TestTelemetryStore:
@@ -208,7 +208,7 @@ class TestTelemetryStore:
         store.close()
 
     def test_record_mining_stats_persists(self, tmp_path: Path) -> None:
-        from jarvis.mining._stubs import MiningStats
+        from orion.mining._stubs import MiningStats
 
         store = TelemetryStore(tmp_path / "test.db")
         store.record_mining_stats(

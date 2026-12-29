@@ -123,7 +123,7 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
         const name = (e as Error).name;
         setNote(
           name === 'NotAllowedError'
-            ? 'Jarvis needs the camera. Allow it in Android Settings, Apps, Jarvis, Permissions.'
+            ? 'ORION needs the camera. Allow it in Android Settings, Apps, ORION, Permissions.'
             : name === 'OverconstrainedError' || name === 'NotFoundError'
               ? `This phone has no ${cam === 'front' ? 'front' : 'back'} camera.`
               : 'The camera didn’t start. Close other camera apps and try again.',

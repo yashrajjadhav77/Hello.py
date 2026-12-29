@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.agents.rlm_repl import RLMRepl
+from orion.agents.rlm_repl import RLMRepl
 
 
 class TestRLMReplBasics:

@@ -16,12 +16,12 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from jarvis.agents.deep_research import DeepResearchAgent
-from jarvis.connectors._stubs import Document
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.retriever import TwoStageRetriever
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.tools.knowledge_search import KnowledgeSearchTool
+from orion.agents.deep_research import DeepResearchAgent
+from orion.connectors._stubs import Document
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.retriever import TwoStageRetriever
+from orion.connectors.store import KnowledgeStore
+from orion.tools.knowledge_search import KnowledgeSearchTool
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from jarvis.tools.retrieval import RetrievalTool
-from jarvis.tools.storage._stubs import MemoryBackend, RetrievalResult
+from orion.tools.retrieval import RetrievalTool
+from orion.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 
 class _FakeBackend(MemoryBackend):

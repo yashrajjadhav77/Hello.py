@@ -1,11 +1,11 @@
-"""Jarvis opens apps on a Mac too: ``os.startfile`` exists on Windows only, so
+"""ORION opens apps on a Mac too: ``os.startfile`` exists on Windows only, so
 "open Chrome" used to fail there with ``module 'os' has no attribute 'startfile'``."""
 
 import os
 
 import pytest
 
-from jarvis.server import assistant_tools, pc_control
+from orion.server import assistant_tools, pc_control
 
 
 def _mac(monkeypatch, tmp_path, *apps):
@@ -84,7 +84,7 @@ def test_mac_unknown_app_is_not_reported_as_opened(monkeypatch, tmp_path):
 def test_installed_apps_count_as_shortcuts_for_the_no_model_path(monkeypatch, tmp_path):
     # "open X" for a well-known app skips the model; on a Mac every installed app
     # counts as known.
-    from jarvis.server import jarvis_brain as b
+    from orion.server import orion_brain as b
 
     _mac(monkeypatch, tmp_path, "Spotify")
     ran = []

@@ -6,9 +6,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.security.audit import AuditLogger
-from jarvis.security.types import (
+from orion.core.events import EventBus, EventType
+from orion.security.audit import AuditLogger
+from orion.security.types import (
     ScanFinding,
     SecurityEvent,
     SecurityEventType,

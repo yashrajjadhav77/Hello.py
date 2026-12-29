@@ -9,8 +9,8 @@ from unittest.mock import MagicMock
 
 from click.testing import CliRunner
 
-from jarvis.core.config import JarvisConfig
-from jarvis.security import SecurityContext
+from orion.core.config import OrionConfig
+from orion.security import SecurityContext
 
 
 def _security(raw_engine, wrapped_engine, policy, limiter):
@@ -24,7 +24,7 @@ def _security(raw_engine, wrapped_engine, policy, limiter):
 
 
 def test_deep_research_setup_chat_wires_security(monkeypatch):
-    from jarvis.cli.deep_research_setup_cmd import _launch_chat
+    from orion.cli.deep_research_setup_cmd import _launch_chat
 
     raw_engine = MagicMock(name="raw-engine")
     wrapped_engine = MagicMock(name="wrapped-engine")
@@ -42,10 +42,10 @@ def test_deep_research_setup_chat_wires_security(monkeypatch):
         def run(self, text):
             return SimpleNamespace(content="done")
 
-    monkeypatch.setattr("jarvis.core.config.load_config", lambda: JarvisConfig())
-    monkeypatch.setattr("jarvis.engine.ollama.OllamaEngine", lambda: raw_engine)
-    monkeypatch.setattr("jarvis.security.setup_security", setup)
-    monkeypatch.setattr("jarvis.agents.deep_research.DeepResearchAgent", _Agent)
+    monkeypatch.setattr("orion.core.config.load_config", lambda: OrionConfig())
+    monkeypatch.setattr("orion.engine.ollama.OllamaEngine", lambda: raw_engine)
+    monkeypatch.setattr("orion.security.setup_security", setup)
+    monkeypatch.setattr("orion.agents.deep_research.DeepResearchAgent", _Agent)
     console = MagicMock()
     console.input.return_value = "/quit"
 
@@ -59,7 +59,7 @@ def test_deep_research_setup_chat_wires_security(monkeypatch):
 
 
 def test_imessage_foreground_wires_security(monkeypatch):
-    from jarvis.cli.channels_cmd import imessage_start
+    from orion.cli.channels_cmd import imessage_start
 
     raw_engine = MagicMock(name="raw-engine")
     wrapped_engine = MagicMock(name="wrapped-engine")
@@ -76,12 +76,12 @@ def test_imessage_foreground_wires_security(monkeypatch):
         def run(self, text):
             return SimpleNamespace(content="done")
 
-    monkeypatch.setattr("jarvis.channels.imessage_daemon.is_running", lambda: False)
-    monkeypatch.setattr("jarvis.channels.imessage_daemon.run_daemon", run_daemon)
-    monkeypatch.setattr("jarvis.core.config.load_config", lambda: JarvisConfig())
-    monkeypatch.setattr("jarvis.engine.ollama.OllamaEngine", lambda: raw_engine)
-    monkeypatch.setattr("jarvis.security.setup_security", setup)
-    monkeypatch.setattr("jarvis.agents.deep_research.DeepResearchAgent", _Agent)
+    monkeypatch.setattr("orion.channels.imessage_daemon.is_running", lambda: False)
+    monkeypatch.setattr("orion.channels.imessage_daemon.run_daemon", run_daemon)
+    monkeypatch.setattr("orion.core.config.load_config", lambda: OrionConfig())
+    monkeypatch.setattr("orion.engine.ollama.OllamaEngine", lambda: raw_engine)
+    monkeypatch.setattr("orion.security.setup_security", setup)
+    monkeypatch.setattr("orion.agents.deep_research.DeepResearchAgent", _Agent)
 
     result = CliRunner().invoke(
         imessage_start,
@@ -98,7 +98,7 @@ def test_imessage_foreground_wires_security(monkeypatch):
 
 
 def test_slack_daemon_wires_security(monkeypatch, tmp_path):
-    from jarvis.channels import slack_daemon
+    from orion.channels import slack_daemon
 
     handlers = {}
 
@@ -148,12 +148,12 @@ def test_slack_daemon_wires_security(monkeypatch, tmp_path):
 
     monkeypatch.setattr(slack_daemon, "_PID_FILE", str(tmp_path / "slack.pid"))
     monkeypatch.setattr(slack_daemon.signal, "signal", MagicMock())
-    monkeypatch.setattr("jarvis.core.config.load_config", lambda: JarvisConfig())
-    monkeypatch.setattr("jarvis.engine.ollama.OllamaEngine", lambda: raw_engine)
-    monkeypatch.setattr("jarvis.security.setup_security", setup)
-    monkeypatch.setattr("jarvis.agents.deep_research.DeepResearchAgent", _Agent)
+    monkeypatch.setattr("orion.core.config.load_config", lambda: OrionConfig())
+    monkeypatch.setattr("orion.engine.ollama.OllamaEngine", lambda: raw_engine)
+    monkeypatch.setattr("orion.security.setup_security", setup)
+    monkeypatch.setattr("orion.agents.deep_research.DeepResearchAgent", _Agent)
     monkeypatch.setattr(
-        "jarvis.server.agent_manager_routes._build_deep_research_tools",
+        "orion.server.agent_manager_routes._build_deep_research_tools",
         lambda **kwargs: [],
     )
 

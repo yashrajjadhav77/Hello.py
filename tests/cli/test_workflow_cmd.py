@@ -1,10 +1,10 @@
-"""Tests for the ``jarvis workflow`` CLI commands."""
+"""Tests for the ``orion workflow`` CLI commands."""
 
 from __future__ import annotations
 
 from click.testing import CliRunner
 
-from jarvis.cli import cli
+from orion.cli import cli
 
 
 class TestWorkflowCmd:

@@ -12,10 +12,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from jarvis.channels._stubs import ChannelStatus
-from jarvis.channels.discord_channel import DiscordChannel
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import ChannelRegistry
+from orion.channels._stubs import ChannelStatus
+from orion.channels.discord_channel import DiscordChannel
+from orion.core.events import EventBus, EventType
+from orion.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -257,7 +257,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "jarvis.channels.discord_channel.asyncio.new_event_loop",
+                "orion.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -336,7 +336,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "jarvis.channels.discord_channel.asyncio.new_event_loop",
+                "orion.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -379,22 +379,22 @@ class TestDisconnectStopsRealListener:
 
 class TestWireChannelEndToEnd:
     """Regression for #515/#516 — the full inbound→reply path through
-    JarvisSystem.wire_channel must call the real Discord REST API with the
+    OrionSystem.wire_channel must call the real Discord REST API with the
     numeric channel id (not "discord") and a message_reference equal to the
     inbound message id (not the channel id).
     """
 
     def test_reply_hits_real_channel_id_and_message_reference(self, tmp_path):
-        from jarvis.channels._stubs import ChannelMessage
-        from jarvis.core.config import JarvisConfig
-        from jarvis.core.events import EventBus
-        from jarvis.system import JarvisSystem
+        from orion.channels._stubs import ChannelMessage
+        from orion.core.config import OrionConfig
+        from orion.core.events import EventBus
+        from orion.system import OrionSystem
 
-        config = JarvisConfig()
+        config = OrionConfig()
         config.sessions.db_path = str(tmp_path / "sessions.db")
         from unittest.mock import MagicMock as _MM
 
-        system = JarvisSystem(
+        system = OrionSystem(
             config=config,
             bus=EventBus(record_history=False),
             engine=_MM(),

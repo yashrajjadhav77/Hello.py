@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from jarvis.skills.security import (
+from orion.skills.security import (
     TrustTier,
     classify_trust_tier,
     has_dangerous_capabilities,
     validate_capabilities,
 )
-from jarvis.skills.types import SkillManifest
+from orion.skills.types import SkillManifest
 
 
 class TestTrustTiers:

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.registry import ModelRegistry
-from jarvis.core.types import ModelSpec
-from jarvis.intelligence.model_catalog import (
+from orion.core.registry import ModelRegistry
+from orion.core.types import ModelSpec
+from orion.intelligence.model_catalog import (
     BUILTIN_MODELS,
     merge_discovered_models,
     register_builtin_models,

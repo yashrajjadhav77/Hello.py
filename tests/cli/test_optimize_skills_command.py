@@ -1,4 +1,4 @@
-"""Tests for jarvis optimize skills CLI command (Plan 2A)."""
+"""Tests for orion optimize skills CLI command (Plan 2A)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from jarvis.cli import cli
+from orion.cli import cli
 
 
 class TestOptimizeSkillsCommand:
@@ -21,15 +21,15 @@ class TestOptimizeSkillsCommand:
                 return []
 
         with patch(
-            "jarvis.cli.optimize_cmd._get_trace_store",
+            "orion.cli.optimize_cmd._get_trace_store",
             return_value=_EmptyStore(),
         ):
             result = CliRunner().invoke(cli, ["optimize", "skills", "--dry-run"])
             assert result.exit_code == 0
 
     def test_optimize_runs_with_mocked_optimizer(self, tmp_path: Path) -> None:
-        from jarvis.core.types import StepType, Trace, TraceStep
-        from jarvis.learning.agents.skill_optimizer import (
+        from orion.core.types import StepType, Trace, TraceStep
+        from orion.learning.agents.skill_optimizer import (
             SkillOptimizationResult,
         )
 
@@ -67,11 +67,11 @@ class TestOptimizeSkillsCommand:
         }
 
         with patch(
-            "jarvis.cli.optimize_cmd._get_trace_store",
+            "orion.cli.optimize_cmd._get_trace_store",
             return_value=_Store(),
         ):
             with patch(
-                "jarvis.learning.agents.skill_optimizer.SkillOptimizer.optimize",
+                "orion.learning.agents.skill_optimizer.SkillOptimizer.optimize",
                 return_value=fake_results,
             ):
                 result = CliRunner().invoke(

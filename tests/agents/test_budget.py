@@ -1,7 +1,7 @@
-from jarvis.agents._stubs import AgentResult
-from jarvis.agents.executor import AgentExecutor
-from jarvis.agents.manager import AgentManager
-from jarvis.core.events import EventBus, EventType
+from orion.agents._stubs import AgentResult
+from orion.agents.executor import AgentExecutor
+from orion.agents.manager import AgentManager
+from orion.core.events import EventBus, EventType
 
 
 def test_budget_exceeded_sets_status(tmp_path):

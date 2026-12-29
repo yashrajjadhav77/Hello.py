@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.channels._stubs import ChannelStatus
-from jarvis.core.registry import ChannelRegistry
+from orion.channels._stubs import ChannelStatus
+from orion.core.registry import ChannelRegistry
 
 
 def make_common_channel_tests(

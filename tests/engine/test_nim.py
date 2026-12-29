@@ -8,12 +8,12 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
-from jarvis.core.config import JarvisConfig
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._base import EngineConnectionError
-from jarvis.engine._discovery import discover_engines
-from jarvis.engine.nim import NIMEngine
+from orion.core.config import OrionConfig
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._base import EngineConnectionError
+from orion.engine._discovery import discover_engines
+from orion.engine.nim import NIMEngine
 
 _HOST = "https://nim.test"
 _CHAT_URL = f"{_HOST}/v1/chat/completions"
@@ -268,7 +268,7 @@ class TestLocalOnlySetup:
         )
         EngineRegistry.register_value("nim", NIMEngine)
 
-        found = discover_engines(JarvisConfig())
+        found = discover_engines(OrionConfig())
 
         assert not hosted.called
         assert "nim" not in [key for key, _ in found]

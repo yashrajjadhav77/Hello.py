@@ -1,4 +1,4 @@
-"""Tests that intentional Quit Jarvis flushes logs and exits cleanly with 0 (#173)."""
+"""Tests that intentional Quit ORION flushes logs and exits cleanly with 0 (#173)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import types
 
 import pytest
 
-jarvis_desktop = pytest.importorskip("jarvis.jarvis_desktop")
+orion_desktop = pytest.importorskip("orion.orion_desktop")
 
 
 def _run_app(
@@ -40,16 +40,16 @@ def _run_app(
                 self._app.done = True
 
     monkeypatch.setitem(sys.modules, "pystray", types.SimpleNamespace(Icon=_FakeIcon))
-    monkeypatch.setattr(jarvis_desktop.threading, "Thread", _FakeThread)
-    monkeypatch.setattr(jarvis_desktop, "Widget", _FakeWidget)
+    monkeypatch.setattr(orion_desktop.threading, "Thread", _FakeThread)
+    monkeypatch.setattr(orion_desktop, "Widget", _FakeWidget)
     monkeypatch.setattr(
-        jarvis_desktop.logging, "shutdown", lambda: events.append(("shutdown",))
+        orion_desktop.logging, "shutdown", lambda: events.append(("shutdown",))
     )
     monkeypatch.setattr(
-        jarvis_desktop.os, "_exit", lambda code: events.append(("exit", code))
+        orion_desktop.os, "_exit", lambda code: events.append(("exit", code))
     )
 
-    app = object.__new__(jarvis_desktop.JarvisApp)
+    app = object.__new__(orion_desktop.OrionApp)
     app.done = False
     app._image = lambda _color: None
     app.menu = lambda: None

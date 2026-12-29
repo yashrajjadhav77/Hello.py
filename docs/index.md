@@ -1,5 +1,5 @@
 ---
-title: Jarvis
+title: ORION
 description: Personal AI, On Personal Devices
 search:
   boost: 2
@@ -10,7 +10,7 @@ hide:
 # Personal AI, On Personal Devices
 
 <p class="hero-tagline">
-Jarvis is a research framework for composable, on-device AI systems.
+ORION is a research framework for composable, on-device AI systems.
 Build personal AI that runs on your hardware. Cloud APIs are optional.
 </p>
 
@@ -28,11 +28,11 @@ Build personal AI that runs on your hardware. Cloud APIs are optional.
 
 ---
 
-## Why Jarvis?
+## Why ORION?
 
 Personal AI agents are exploding in popularity, but nearly all of them still route intelligence through cloud APIs. Your "personal" AI continues to depend on someone else's server. At the same time, our [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research showed that local language models already handle 88.7% of single-turn chat and reasoning queries, with intelligence efficiency improving 5.3× from 2023 to 2025. The models and hardware are increasingly ready. What has been missing is the software stack to make local-first personal AI practical.
 
-Jarvis is that stack. It is a framework for local-first personal AI, built around three core ideas: shared primitives for building on-device agents; evaluations that treat energy, FLOPs, latency, and dollar cost as first-class constraints alongside accuracy; and a learning loop that improves models using local trace data. The goal is simple: make it possible to build personal AI agents that run locally by default, calling the cloud only when truly necessary. Jarvis aims to be both a research platform and a production foundation for local AI, in the spirit of PyTorch.
+ORION is that stack. It is a framework for local-first personal AI, built around three core ideas: shared primitives for building on-device agents; evaluations that treat energy, FLOPs, latency, and dollar cost as first-class constraints alongside accuracy; and a learning loop that improves models using local trace data. The goal is simple: make it possible to build personal AI agents that run locally by default, calling the cloud only when truly necessary. ORION aims to be both a research platform and a production foundation for local AI, in the spirit of PyTorch.
 
 ---
 
@@ -44,7 +44,7 @@ Jarvis is that stack. It is a framework for local-first personal AI, built aroun
 
     ```bash
     git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd Jarvis
+    cd ORION
     ./scripts/quickstart.sh
     ```
 
@@ -55,14 +55,14 @@ Jarvis is that stack. It is a framework for local-first personal AI, built aroun
 
 === "Desktop App"
 
-    The desktop app is a native window for the Jarvis UI.
+    The desktop app is a native window for the ORION UI.
     The backend (Ollama + inference) runs on your machine — start it first, then open the app.
 
     **Step 1.** Start the backend:
 
     ```bash
     git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd Jarvis
+    cd ORION
     ./scripts/quickstart.sh
     ```
 
@@ -76,14 +76,14 @@ Jarvis is that stack. It is a framework for local-first personal AI, built aroun
 
     !!! warning "macOS first launch"
 
-        Run `xattr -cr /Applications/Jarvis.app` if the app shows as "damaged".
+        Run `xattr -cr /Applications/ORION.app` if the app shows as "damaged".
 
 === "Python SDK"
 
     ```python
-    from jarvis import Jarvis
+    from orion import ORION
 
-    j = Jarvis()                              # auto-detect engine
+    j = ORION()                              # auto-detect engine
     response = j.ask("Explain quicksort.")
     print(response)
     ```
@@ -103,23 +103,23 @@ Jarvis is that stack. It is a framework for local-first personal AI, built aroun
 === "CLI"
 
     ```bash
-    jarvis ask "What is the capital of France?"
+    orion ask "What is the capital of France?"
 
-    jarvis ask --agent orchestrator --tools calculator "What is 137 * 42?"
+    orion ask --agent orchestrator --tools calculator "What is 137 * 42?"
 
-    jarvis serve --port 8000
+    orion serve --port 8000
 
-    jarvis memory index ./docs/
-    jarvis memory search "configuration options"
+    orion memory index ./docs/
+    orion memory search "configuration options"
     ```
 
 ---
 
 ## Five Primitives for Personal AI
 
-Jarvis is built around five composable layers. Each has a clean interface and can be swapped independently.
+ORION is built around five composable layers. Each has a clean interface and can be swapped independently.
 
-1. **Intelligence** — Pick a model, or let Jarvis pick one for your hardware. Manages the full catalog of local models across providers.
+1. **Intelligence** — Pick a model, or let ORION pick one for your hardware. Manages the full catalog of local models across providers.
 2. **Engine** — The inference runtime: [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggerganov/llama.cpp), cloud APIs, and more. Auto-detects your hardware and recommends the best fit.
 3. **Agents** — Multi-step reasoning with tool use. Eight built-in agent types from simple chat to orchestrated workflows.
 4. **Tools & Memory** — Web search, calculator, file I/O, code interpreter, retrieval, persistent local state, and any external MCP server.
@@ -159,7 +159,7 @@ Jarvis is built around five composable layers. Each has a clean interface and ca
 
     ---
 
-    `jarvis serve` starts a FastAPI server with SSE streaming. Drop-in replacement for OpenAI clients.
+    `orion serve` starts a FastAPI server with SSE streaming. Drop-in replacement for OpenAI clients.
 
 -   **Energy & Cost Tracking**
 
@@ -179,7 +179,7 @@ Jarvis is built around five composable layers. Each has a clean interface and ca
 
     ---
 
-    Install Jarvis, configure your first engine, and run your first query.
+    Install ORION, configure your first engine, and run your first query.
 
 -   **[User Guide](user-guide/cli.md)**
 
@@ -193,7 +193,7 @@ Jarvis is built around five composable layers. Each has a clean interface and ca
 
     Five-primitive design, registry pattern, query flow, and cross-cutting learning.
 
--   **[API Reference](api-reference/jarvis/index.md)**
+-   **[API Reference](api-reference/orion/index.md)**
 
     ---
 
@@ -215,15 +215,15 @@ Jarvis is built around five composable layers. Each has a clean interface and ca
 
 ## Research
 
-Jarvis is part of [Intelligence Per Watt](https://www.intelligence-per-watt.ai/), a research initiative studying the efficiency of on-device AI systems. Developed at [Hazy Research](https://hazyresearch.stanford.edu/) and the [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/) at [Stanford SAIL](https://ai.stanford.edu/).
+ORION is part of [Intelligence Per Watt](https://www.intelligence-per-watt.ai/), a research initiative studying the efficiency of on-device AI systems. Developed at [Hazy Research](https://hazyresearch.stanford.edu/) and the [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/) at [Stanford SAIL](https://ai.stanford.edu/).
 
 Read the [blog post](https://openjarvis.stanford.edu/) for the full research motivation, architecture details, and experimental results.
 
 ## Citation
 
 ```bibtex
-@misc{saadfalcon2026jarvispersonalaipersonal,
-      title={Jarvis: Personal AI, On Personal Devices}, 
+@misc{saadfalcon2026orionpersonalaipersonal,
+      title={ORION: Personal AI, On Personal Devices}, 
       author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
       year={2026},
       eprint={2605.17172},

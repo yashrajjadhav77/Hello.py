@@ -9,12 +9,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-pytest.importorskip("fastapi", reason="jarvis[server] not installed")
+pytest.importorskip("fastapi", reason="orion[server] not installed")
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis.server.webhook_routes import create_webhook_router
+from orion.server.webhook_routes import create_webhook_router
 
 
 @pytest.fixture
@@ -41,14 +41,14 @@ class TestTwilioWebhook:
 
     def test_valid_twilio_webhook(self, twilio_client, mock_bridge):
         with patch(
-            "jarvis.server.webhook_routes._validate_twilio_signature",
+            "orion.server.webhook_routes._validate_twilio_signature",
             return_value=True,
         ):
             resp = twilio_client.post(
                 "/webhooks/twilio",
                 data={
                     "From": "+15551234567",
-                    "Body": "hello jarvis",
+                    "Body": "hello orion",
                     "MessageSid": "SM123",
                 },
             )
@@ -57,7 +57,7 @@ class TestTwilioWebhook:
 
     def test_invalid_signature_rejected(self, twilio_client):
         with patch(
-            "jarvis.server.webhook_routes._validate_twilio_signature",
+            "orion.server.webhook_routes._validate_twilio_signature",
             return_value=False,
         ):
             resp = twilio_client.post(

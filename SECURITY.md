@@ -1,6 +1,6 @@
 # Security policy
 
-Jarvis can hear you, see your screen and act on your PC and phone, so security reports are very welcome.
+ORION can hear you, see your screen and act on your PC and phone, so security reports are very welcome.
 
 ## Reporting a vulnerability
 
@@ -10,7 +10,7 @@ Report it privately: go to the [Security tab](https://github.com/codeWithNitish0
 
 Please include:
 
-- what an attacker can do, and what they need first (on the same machine, on the same network, a web page you visit, text Jarvis reads);
+- what an attacker can do, and what they need first (on the same machine, on the same network, a web page you visit, text ORION reads);
 - the steps to reproduce it, or a small proof of concept;
 - the version or commit, your operating system, and whether it is the PC or the Android app;
 - a suggested fix, if you have one.
@@ -29,7 +29,7 @@ Fixes go into `main` and the next release. Older releases and test builds are no
 
 - The local server and the HUD, including anything a web page or another device can reach.
 - The link between the phone and the PC.
-- Actions taken without the confirmation they should ask for, including through text that Jarvis reads (prompt injection).
+- Actions taken without the confirmation they should ask for, including through text that ORION reads (prompt injection).
 - API keys, voice data, screen or camera images and memory leaving the device, or being readable by someone who should not.
 - The installers, the Android app and the published release files.
 

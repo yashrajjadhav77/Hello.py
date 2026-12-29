@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from jarvis.core.config import JarvisConfig
-from jarvis.core.types import ToolCall
-from jarvis.security.capabilities import CapabilityPolicy
-from jarvis.skills.executor import SkillExecutor
-from jarvis.skills.tool_adapter import SkillTool
-from jarvis.skills.types import SkillManifest, SkillStep
-from jarvis.system import SystemBuilder
-from jarvis.tools.repl import ReplTool
+from orion.core.config import OrionConfig
+from orion.core.types import ToolCall
+from orion.security.capabilities import CapabilityPolicy
+from orion.skills.executor import SkillExecutor
+from orion.skills.tool_adapter import SkillTool
+from orion.skills.types import SkillManifest, SkillStep
+from orion.system import SystemBuilder
+from orion.tools.repl import ReplTool
 
 
 class _HealthyEngine:
@@ -52,7 +52,7 @@ class _PipelineSkillManager:
 def test_builder_nested_skill_cannot_fall_back_to_default_identity(
     tmp_path, monkeypatch
 ) -> None:
-    config = JarvisConfig()
+    config = OrionConfig()
     config.telemetry.enabled = False
     config.traces.enabled = False
     config.skills.enabled = True
@@ -68,7 +68,7 @@ def test_builder_nested_skill_cannot_fall_back_to_default_identity(
     repl = ReplTool()
 
     monkeypatch.setattr(
-        "jarvis.security.setup_security",
+        "orion.security.setup_security",
         lambda config, engine, bus: SimpleNamespace(
             engine=engine,
             capability_policy=policy,
@@ -76,7 +76,7 @@ def test_builder_nested_skill_cannot_fall_back_to_default_identity(
             audit_logger=None,
         ),
     )
-    monkeypatch.setattr("jarvis.skills.manager.SkillManager", _PipelineSkillManager)
+    monkeypatch.setattr("orion.skills.manager.SkillManager", _PipelineSkillManager)
 
     builder = (
         SystemBuilder(config)

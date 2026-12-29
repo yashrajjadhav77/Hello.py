@@ -10,16 +10,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from jarvis.mcp.protocol import MCPRequest
-from jarvis.mcp.server import MCPServer
-from jarvis.mcp.transport import (
+from orion.mcp.protocol import MCPRequest
+from orion.mcp.server import MCPServer
+from orion.mcp.transport import (
     InProcessTransport,
     SSETransport,
     StdioTransport,
     StreamableHTTPTransport,
 )
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.think import ThinkTool
+from orion.tools.calculator import CalculatorTool
+from orion.tools.think import ThinkTool
 
 
 @pytest.fixture

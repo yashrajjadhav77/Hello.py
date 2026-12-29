@@ -8,10 +8,10 @@ from typing import Iterator, List, Optional
 
 import pytest
 
-from jarvis.connectors._stubs import BaseConnector, Document, SyncStatus
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.connectors.sync_engine import SyncEngine
+from orion.connectors._stubs import BaseConnector, Document, SyncStatus
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.store import KnowledgeStore
+from orion.connectors.sync_engine import SyncEngine
 
 # ---------------------------------------------------------------------------
 # TimestampConnector — records the `since` value it receives

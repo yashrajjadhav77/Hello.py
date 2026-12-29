@@ -10,10 +10,10 @@ from unittest.mock import patch
 import pytest
 from click.testing import CliRunner
 
-from jarvis.cli import cli
-from jarvis.core.config import JarvisConfig
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import ToolResult
+from orion.cli import cli
+from orion.core.config import OrionConfig
+from orion.core.events import EventBus, EventType
+from orion.core.types import ToolResult
 
 
 def write_skill(root: Path, name: str, steps: list[dict]) -> None:
@@ -28,13 +28,13 @@ def write_skill(root: Path, name: str, steps: list[dict]) -> None:
 
 @pytest.fixture
 def skill_cli(tmp_path):
-    from jarvis.core.registry import ToolRegistry
-    from jarvis.tools.calculator import CalculatorTool
-    from jarvis.tools.shell_exec import ShellExecTool
+    from orion.core.registry import ToolRegistry
+    from orion.tools.calculator import CalculatorTool
+    from orion.tools.shell_exec import ShellExecTool
 
     ToolRegistry.register_value("calculator", CalculatorTool)
     ToolRegistry.register_value("shell_exec", ShellExecTool)
-    cfg = JarvisConfig()
+    cfg = OrionConfig()
     cfg.security.audit_log_path = str(tmp_path / "audit.db")
     cfg.security.capabilities.enabled = True
     cfg.security.capabilities.default_deny = True
@@ -42,10 +42,10 @@ def skill_cli(tmp_path):
     cfg.learning.skills.overlay_dir = str(tmp_path / "overlays")
     bus = EventBus(record_history=True)
     with (
-        patch("jarvis.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]),
-        patch("jarvis.cli.skill_cmd.load_config", return_value=cfg),
-        patch("jarvis.core.config.load_config", return_value=cfg),
-        patch("jarvis.cli.skill_cmd.EventBus", return_value=bus),
+        patch("orion.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]),
+        patch("orion.cli.skill_cmd.load_config", return_value=cfg),
+        patch("orion.core.config.load_config", return_value=cfg),
+        patch("orion.cli.skill_cmd.EventBus", return_value=bus),
     ):
         yield tmp_path, cfg, bus
 
@@ -122,7 +122,7 @@ def test_default_deny_blocks_real_shell_before_dispatch(skill_cli):
             }
         ],
     )
-    with patch("jarvis.tools.shell_exec.ShellExecTool.execute") as execute:
+    with patch("orion.tools.shell_exec.ShellExecTool.execute") as execute:
         result = CliRunner().invoke(cli, ["skill", "run", "shell"], input="y\n")
     assert result.exit_code != 0
     assert "code:execute" in result.output and "denied" in result.output
@@ -168,7 +168,7 @@ def test_granted_shell_still_requires_user_confirmation(
         ],
     )
     with patch(
-        "jarvis.tools.shell_exec.ShellExecTool.execute",
+        "orion.tools.shell_exec.ShellExecTool.execute",
         return_value=ToolResult(
             tool_name="shell_exec",
             content="STEP_RAN",
@@ -215,7 +215,7 @@ def test_policy_startup_failure_never_dispatches(skill_cli):
             }
         ],
     )
-    with patch("jarvis.tools.shell_exec.ShellExecTool.execute") as execute:
+    with patch("orion.tools.shell_exec.ShellExecTool.execute") as execute:
         result = CliRunner().invoke(cli, ["skill", "run", "shell"])
     assert result.exit_code != 0
     execute.assert_not_called()

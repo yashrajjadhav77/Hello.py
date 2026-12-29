@@ -9,24 +9,24 @@ import pytest
 
 pytest.importorskip("fastapi")
 
-from jarvis.core.config import JarvisConfig
-from jarvis.core.events import EventBus, EventType
-from jarvis.security import SecurityContext
-from jarvis.security.capabilities import CapabilityPolicy
-from jarvis.server.app import create_app
+from orion.core.config import OrionConfig
+from orion.core.events import EventBus, EventType
+from orion.security import SecurityContext
+from orion.security.capabilities import CapabilityPolicy
+from orion.server.app import create_app
 
 
-def _config() -> JarvisConfig:
-    config = JarvisConfig()
+def _config() -> OrionConfig:
+    config = OrionConfig()
     config.analytics.enabled = False
     config.traces.enabled = False
     config.security.enabled = True
     return config
 
 
-def _runtime_config() -> JarvisConfig:
+def _runtime_config() -> OrionConfig:
     """Factory config without external analytics or derived security."""
-    config = JarvisConfig()
+    config = OrionConfig()
     config.analytics.enabled = False
     config.traces.enabled = False
     config.security.enabled = False
@@ -49,7 +49,7 @@ def test_factory_derives_missing_security_and_secures_prebuilt_agent(
             audit_logger=audit,
         )
     )
-    monkeypatch.setattr("jarvis.security.setup_security", setup)
+    monkeypatch.setattr("orion.security.setup_security", setup)
     agent = SimpleNamespace(
         agent_id="tool-agent",
         _engine=engine,
@@ -90,7 +90,7 @@ def test_factory_preserves_explicit_security_primitives(monkeypatch) -> None:
             audit_logger=derived_audit,
         )
     )
-    monkeypatch.setattr("jarvis.security.setup_security", setup)
+    monkeypatch.setattr("orion.security.setup_security", setup)
 
     app = create_app(
         "raw",
@@ -108,7 +108,7 @@ def test_factory_preserves_explicit_security_primitives(monkeypatch) -> None:
 
 def test_factory_propagates_strict_security_setup_failure(monkeypatch) -> None:
     monkeypatch.setattr(
-        "jarvis.security.setup_security",
+        "orion.security.setup_security",
         MagicMock(side_effect=RuntimeError("policy failed")),
     )
 
@@ -117,8 +117,8 @@ def test_factory_propagates_strict_security_setup_failure(monkeypatch) -> None:
 
 
 def test_factory_synchronizes_prebuilt_rlm_lazy_executor_runtime(monkeypatch) -> None:
-    from jarvis.agents.rlm import RLMAgent
-    from jarvis.agents.rlm_repl import RLMRepl
+    from orion.agents.rlm import RLMAgent
+    from orion.agents.rlm_repl import RLMRepl
 
     engine = MagicMock()
     engine.generate.side_effect = [
@@ -180,7 +180,7 @@ def test_factory_synchronizes_prebuilt_rlm_lazy_executor_runtime(monkeypatch) ->
 def test_factory_preserves_prebuilt_rlm_policy_and_limiter_while_reidentifying() -> (
     None
 ):
-    from jarvis.agents.rlm import RLMAgent
+    from orion.agents.rlm import RLMAgent
 
     engine = MagicMock()
     agent_policy = CapabilityPolicy(default_deny=True)
@@ -213,9 +213,9 @@ def test_factory_preserves_prebuilt_rlm_policy_and_limiter_while_reidentifying()
 
 
 def test_factory_overrides_prebuilt_executor_identity_at_server_boundary() -> None:
-    from jarvis.agents.orchestrator import OrchestratorAgent
-    from jarvis.core.types import ToolCall, ToolResult
-    from jarvis.tools._stubs import BaseTool, ToolSpec
+    from orion.agents.orchestrator import OrchestratorAgent
+    from orion.core.types import ToolCall, ToolResult
+    from orion.tools._stubs import BaseTool, ToolSpec
 
     class _AdminTool(BaseTool):
         @property

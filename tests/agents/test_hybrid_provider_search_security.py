@@ -6,14 +6,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import jarvis.agents.hybrid.conductor as conductor_module
-import jarvis.agents.hybrid.minions as minions_module
-from jarvis.agents._stubs import AgentContext
-from jarvis.agents.hybrid.advisors import AdvisorsAgent
-from jarvis.agents.hybrid.conductor import ConductorAgent
-from jarvis.agents.hybrid.minions import MinionsAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.security.capabilities import CapabilityPolicy
+import orion.agents.hybrid.conductor as conductor_module
+import orion.agents.hybrid.minions as minions_module
+from orion.agents._stubs import AgentContext
+from orion.agents.hybrid.advisors import AdvisorsAgent
+from orion.agents.hybrid.conductor import ConductorAgent
+from orion.agents.hybrid.minions import MinionsAgent
+from orion.core.events import EventBus, EventType
+from orion.security.capabilities import CapabilityPolicy
 
 
 class _Limiter:

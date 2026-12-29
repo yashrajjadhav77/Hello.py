@@ -15,10 +15,10 @@ except ImportError:  # respx is an optional test-only dep; the async MockTranspo
     respx = None  # type: ignore[assignment]  # pins below run without it.
     _HAS_RESPX = False
 
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._base import EngineConnectionError
-from jarvis.engine.ollama import OllamaEngine, _is_control_token_only_args
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._base import EngineConnectionError
+from orion.engine.ollama import OllamaEngine, _is_control_token_only_args
 
 # respx-backed tests exercise the SYNC client paths (generate/list_models/health)
 # and the respx-driven stream tests; they skip cleanly when respx is absent. The

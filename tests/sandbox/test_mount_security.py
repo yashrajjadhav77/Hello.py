@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from jarvis.sandbox.mount_security import (
+from orion.sandbox.mount_security import (
     DEFAULT_BLOCKED_PATTERNS,
     AllowedRoot,
     MountAllowlist,

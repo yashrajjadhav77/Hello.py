@@ -1,6 +1,6 @@
 # Telemetry & Traces
 
-Jarvis has two complementary observability systems: **telemetry** for per-inference metrics and **traces** for full interaction-level recording. Together, they provide comprehensive insight into system behavior and power the learning system's routing policy updates.
+ORION has two complementary observability systems: **telemetry** for per-inference metrics and **traces** for full interaction-level recording. Together, they provide comprehensive insight into system behavior and power the learning system's routing policy updates.
 
 ---
 
@@ -33,11 +33,11 @@ Each inference call produces a `TelemetryRecord` with the following fields:
 The `TelemetryStore` is an append-only SQLite database that persists telemetry records. It integrates with the event bus to capture records automatically.
 
 ```python
-from jarvis.telemetry.store import TelemetryStore
-from jarvis.core.events import EventBus
+from orion.telemetry.store import TelemetryStore
+from orion.core.events import EventBus
 
 bus = EventBus()
-store = TelemetryStore(db_path="~/.jarvis/telemetry.db")
+store = TelemetryStore(db_path="~/.orion/telemetry.db")
 store.subscribe_to_bus(bus)
 
 # Records are now captured automatically when TELEMETRY_RECORD events fire.
@@ -65,9 +65,9 @@ All CLI commands and SDK methods use this wrapper, so telemetry is recorded tran
 The `TelemetryAggregator` provides read-only query and aggregation methods over stored telemetry data.
 
 ```python
-from jarvis.telemetry.aggregator import TelemetryAggregator
+from orion.telemetry.aggregator import TelemetryAggregator
 
-agg = TelemetryAggregator(db_path="~/.jarvis/telemetry.db")
+agg = TelemetryAggregator(db_path="~/.orion/telemetry.db")
 
 # Overall summary
 summary = agg.summary()
@@ -154,18 +154,18 @@ All query methods accept optional `since` and `until` parameters (Unix timestamp
 
 ```bash
 # Show aggregated statistics
-jarvis telemetry stats
-jarvis telemetry stats -n 5          # Top 5 models only
+orion telemetry stats
+orion telemetry stats -n 5          # Top 5 models only
 
 # Export records
-jarvis telemetry export              # JSON to stdout
-jarvis telemetry export -f csv       # CSV to stdout
-jarvis telemetry export -o data.json # JSON to file
-jarvis telemetry export -f csv -o metrics.csv
+orion telemetry export              # JSON to stdout
+orion telemetry export -f csv       # CSV to stdout
+orion telemetry export -o data.json # JSON to file
+orion telemetry export -f csv -o metrics.csv
 
 # Clear all records
-jarvis telemetry clear               # With confirmation prompt
-jarvis telemetry clear --yes         # Without confirmation
+orion telemetry clear               # With confirmation prompt
+orion telemetry clear --yes         # Without confirmation
 ```
 
 ---
@@ -233,10 +233,10 @@ Each step in a trace records a single action the agent took.
 The `TraceCollector` wraps any `BaseAgent` to automatically record a `Trace` for every `run()` call. It subscribes to event bus events during execution and converts them into `TraceStep` objects.
 
 ```python
-from jarvis.agents.orchestrator import OrchestratorAgent
-from jarvis.traces.collector import TraceCollector
-from jarvis.traces.store import TraceStore
-from jarvis.core.events import EventBus
+from orion.agents.orchestrator import OrchestratorAgent
+from orion.traces.collector import TraceCollector
+from orion.traces.store import TraceStore
+from orion.core.events import EventBus
 
 bus = EventBus()
 store = TraceStore(db_path="./traces.db")
@@ -265,7 +265,7 @@ print(result.content)
 The `TraceStore` is an SQLite-backed database for persisting complete traces with their steps.
 
 ```python
-from jarvis.traces.store import TraceStore
+from orion.traces.store import TraceStore
 
 store = TraceStore(db_path="./traces.db")
 
@@ -309,7 +309,7 @@ store.close()
 The `TraceAnalyzer` provides read-only aggregated statistics over stored traces. These statistics are used by the learning system to update routing policies.
 
 ```python
-from jarvis.traces.analyzer import TraceAnalyzer
+from orion.traces.analyzer import TraceAnalyzer
 
 analyzer = TraceAnalyzer(store=trace_store)
 

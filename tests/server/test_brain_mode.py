@@ -14,22 +14,22 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis.server import jarvis_brain, vision_mode
+from orion.server import orion_brain, vision_mode
 
 
 @pytest.fixture
 def app(monkeypatch):
-    """A bare app with the Jarvis routes, so _check() sees a same-origin request."""
-    monkeypatch.setattr(jarvis_brain, "_check", lambda *a, **k: None)
-    monkeypatch.setattr(jarvis_brain, "_load_keys", None, raising=False)
+    """A bare app with the ORION routes, so _check() sees a same-origin request."""
+    monkeypatch.setattr(orion_brain, "_check", lambda *a, **k: None)
+    monkeypatch.setattr(orion_brain, "_load_keys", None, raising=False)
     api = FastAPI()
-    api.include_router(jarvis_brain.jarvis_router)
+    api.include_router(orion_brain.orion_router)
     return TestClient(api)
 
 
 def _setup(monkeypatch, *, omni, local, direct):
     """omni: model ids OmniRoute serves, or None when it is down. local: model names
-    Ollama has, or None when it is down. direct: JARVIS_PROVIDER names a provider that
+    Ollama has, or None when it is down. direct: ORION_PROVIDER names a provider that
     answers with the key it has, so OmniRoute is never asked."""
 
     def models(*a, **kw):
@@ -41,34 +41,34 @@ def _setup(monkeypatch, *, omni, local, direct):
     # _omniroute_models uses module-level httpx.get; local discovery goes through
     # ollama_models, which is patched directly.
     url = "http://127.0.0.1:20128/models"
-    monkeypatch.setattr(jarvis_brain.httpx, "get", models)
-    monkeypatch.setattr(jarvis_brain, "ollama_models", lambda url=None: local)
+    monkeypatch.setattr(orion_brain.httpx, "get", models)
+    monkeypatch.setattr(orion_brain, "ollama_models", lambda url=None: local)
     monkeypatch.setattr(
-        jarvis_brain, "_uses_direct_cloud_router_for_brain", lambda: direct
+        orion_brain, "_uses_direct_cloud_router_for_brain", lambda: direct
     )
     if direct:
-        monkeypatch.setattr(jarvis_brain, "_provider_name", lambda: "Nvidia")
+        monkeypatch.setattr(orion_brain, "_provider_name", lambda: "Nvidia")
 
 
 def test_local_only_when_nothing_cloud_answers(app, monkeypatch):
     _setup(monkeypatch, omni=None, local=["qwen3.5:2b"], direct=False)
-    assert app.get("/v1/jarvis/brain").json() == {
+    assert app.get("/v1/orion/brain").json() == {
         "mode": "local",
         "provider": "Ollama",
-        "local_model": jarvis_brain.LOCAL_MODEL,
+        "local_model": orion_brain.LOCAL_MODEL,
     }
 
 
 def test_hybrid_when_omniroute_and_a_local_model_both_answer(app, monkeypatch):
     _setup(monkeypatch, omni=["ultron-free"], local=["qwen3.5:2b"], direct=False)
-    assert app.get("/v1/jarvis/brain").json()["mode"] == "hybrid"
-    assert app.get("/v1/jarvis/brain").json()["provider"] == "OmniRoute"
+    assert app.get("/v1/orion/brain").json()["mode"] == "hybrid"
+    assert app.get("/v1/orion/brain").json()["provider"] == "OmniRoute"
 
 
 def test_cloud_without_a_local_fallback_is_not_called_hybrid(app, monkeypatch):
     """OmniRoute up, no local model: nothing falls back, so the honest word is cloud."""
     _setup(monkeypatch, omni=["ultron-free"], local=None, direct=False)
-    body = app.get("/v1/jarvis/brain").json()
+    body = app.get("/v1/orion/brain").json()
     assert body["mode"] == "cloud"
     assert body["local_model"] is None
 
@@ -83,8 +83,8 @@ def _probe(monkeypatch, *, omni, local):
         body = {"data": [{"id": m} for m in omni]}
         return httpx.Response(200, json=body, request=httpx.Request("GET", url))
 
-    monkeypatch.setattr(jarvis_brain.httpx, "get", models)
-    monkeypatch.setattr(jarvis_brain, "ollama_models", lambda url=None: local)
+    monkeypatch.setattr(orion_brain.httpx, "get", models)
+    monkeypatch.setattr(orion_brain, "ollama_models", lambda url=None: local)
 
 
 # -- what the reviewer found ---------------------------------------------------------
@@ -96,19 +96,19 @@ _JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8" + b"\0" * 16).d
 
 
 def test_an_nvidia_key_alone_makes_no_cloud_brain(app, monkeypatch):
-    """OmniRoute down, NVIDIA_API_KEY set, no JARVIS_PROVIDER: the brain asks OmniRoute,
+    """OmniRoute down, NVIDIA_API_KEY set, no ORION_PROVIDER: the brain asks OmniRoute,
     so the answer comes from this PC and the chip says local. But a vision question
     still posts its picture to integrate.api.nvidia.com, so "local" may not promise
     that nothing leaves the PC — only that this PC is what answers."""
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
     monkeypatch.setenv("NVIDIA_API_KEY", "k")
     monkeypatch.setattr(vision_mode, "_DOWN", {})
     _probe(monkeypatch, omni=None, local=["qwen3.5:2b"])
 
-    assert app.get("/v1/jarvis/brain").json() == {
+    assert app.get("/v1/orion/brain").json() == {
         "mode": "local",
         "provider": "Ollama",
-        "local_model": jarvis_brain.LOCAL_MODEL,
+        "local_model": orion_brain.LOCAL_MODEL,
     }
 
     posted = []
@@ -134,15 +134,15 @@ def test_an_nvidia_key_alone_makes_no_cloud_brain(app, monkeypatch):
 def test_a_direct_provider_is_hybrid_only_with_the_local_model_installed(
     app, monkeypatch, local, mode, local_model
 ):
-    """JARVIS_PROVIDER=nvidia answering on its own: with the local model installed the
+    """ORION_PROVIDER=nvidia answering on its own: with the local model installed the
     brain still falls back to it, so the word is hybrid; without it the word is cloud
     and the local model is not named, because naming one promises an answer that
     cannot come — and only nomic-embed-text is pulled, so qwen3.5:2b cannot answer."""
-    monkeypatch.setenv("JARVIS_PROVIDER", "nvidia")
+    monkeypatch.setenv("ORION_PROVIDER", "nvidia")
     monkeypatch.setenv("NVIDIA_API_KEY", "k")
     _probe(monkeypatch, omni=None, local=local)
 
-    assert app.get("/v1/jarvis/brain").json() == {
+    assert app.get("/v1/orion/brain").json() == {
         "mode": mode,
         "provider": "Nvidia",
         "local_model": local_model,
@@ -155,26 +155,26 @@ def test_an_embedding_model_is_not_a_local_brain(app, monkeypatch, omni):
     which is not there: nothing could answer. has_model is what makes it say so."""
     _setup(monkeypatch, omni=omni, local=["nomic-embed-text:latest"], direct=False)
 
-    body = app.get("/v1/jarvis/brain").json()
+    body = app.get("/v1/orion/brain").json()
     assert body["local_model"] is None
     assert body["mode"] == ("cloud" if omni else "none")
 
 
 def test_no_brain_at_all_is_reported_rather_than_guessed(app, monkeypatch):
     _setup(monkeypatch, omni=None, local=None, direct=False)
-    assert app.get("/v1/jarvis/brain").json()["mode"] == "none"
+    assert app.get("/v1/orion/brain").json()["mode"] == "none"
 
 
 def test_omniroute_that_answers_garbage_counts_as_down(monkeypatch):
     """A 200 with no data array is not a cloud brain; it must not read as hybrid."""
     monkeypatch.setattr(
-        jarvis_brain.httpx,
+        orion_brain.httpx,
         "get",
         lambda url, **kw: httpx.Response(
             200, json={}, request=httpx.Request("GET", url)
         ),
     )
-    assert jarvis_brain._omniroute_models() is None
+    assert orion_brain._omniroute_models() is None
 
 
 def test_the_probe_never_hangs_the_hud(monkeypatch):
@@ -185,23 +185,23 @@ def test_the_probe_never_hangs_the_hud(monkeypatch):
         seen.update(kw)
         raise httpx.ConnectTimeout("slow")
 
-    monkeypatch.setattr(jarvis_brain.httpx, "get", get)
-    assert jarvis_brain._omniroute_models() is None
+    monkeypatch.setattr(orion_brain.httpx, "get", get)
+    assert orion_brain._omniroute_models() is None
     assert seen["timeout"].connect == 0.6
 
 
-# -- /v1/jarvis/health ------------------------------------------------------------
+# -- /v1/orion/health ------------------------------------------------------------
 #
 # One endpoint for the line under the orb: "Brain: qwen3.5:2b ✓ · OmniRoute: not
 # installed · Mode: local-only · Mic: ok". The three failures it exists for all look
-# like "Jarvis isn't working" from outside, and each one has a different fix, so each
+# like "ORION isn't working" from outside, and each one has a different fix, so each
 # gets its own field instead of one boolean.
 
 
 @pytest.fixture
 def presence(monkeypatch):
     """The desktop app's last report, as sentinel_mode remembers it."""
-    from jarvis.server import sentinel_mode
+    from orion.server import sentinel_mode
 
     state = {"state": "idle", "at": 0.0}
     monkeypatch.setattr(sentinel_mode, "last_presence", lambda: {**state, "age": 1.0})
@@ -210,14 +210,14 @@ def presence(monkeypatch):
 
 def _health(app, monkeypatch, *, omni, local, direct, age=1.0, mic="idle"):
     _setup(monkeypatch, omni=omni, local=local, direct=direct)
-    from jarvis.server import sentinel_mode
+    from orion.server import sentinel_mode
 
     monkeypatch.setattr(
         sentinel_mode,
         "last_presence",
         lambda: {"state": mic, "at": 0.0, "age": age},
     )
-    return app.get("/v1/jarvis/health").json()
+    return app.get("/v1/orion/health").json()
 
 
 def test_health_names_every_dependency_in_the_local_setup(app, monkeypatch):
@@ -275,15 +275,15 @@ def test_a_microphone_problem_is_its_own_field(app, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _fresh_route(monkeypatch, caplog):
-    monkeypatch.setattr(jarvis_brain, "_ROUTE", {"mode": "", "why": ""})
+    monkeypatch.setattr(orion_brain, "_ROUTE", {"mode": "", "why": ""})
     # The module logger inherits the root's WARNING, and the cloud switch is an INFO
     # line: without this the test would only ever see the warnings.
-    caplog.set_level(logging.INFO, logger=jarvis_brain.__name__)
+    caplog.set_level(logging.INFO, logger=orion_brain.__name__)
 
 
 def test_the_first_switch_into_the_cloud_is_worth_one_line(caplog):
-    jarvis_brain._say_route("cloud")
-    jarvis_brain._say_route("cloud")
+    orion_brain._say_route("cloud")
+    orion_brain._say_route("cloud")
 
     lines = [r for r in caplog.records if "Brain route" in r.message]
     assert len(lines) == 1
@@ -291,9 +291,9 @@ def test_the_first_switch_into_the_cloud_is_worth_one_line(caplog):
 
 
 def test_leaving_the_cloud_is_a_warning_with_the_reason(caplog):
-    jarvis_brain._say_route("cloud")
-    jarvis_brain._say_route("local", "cloud failed (401); qwen3.5:2b without tools")
-    jarvis_brain._say_route("local", "cloud failed (401); qwen3.5:2b without tools")
+    orion_brain._say_route("cloud")
+    orion_brain._say_route("local", "cloud failed (401); qwen3.5:2b without tools")
+    orion_brain._say_route("local", "cloud failed (401); qwen3.5:2b without tools")
 
     lines = [r for r in caplog.records if "Brain route" in r.message]
     assert len(lines) == 2
@@ -304,8 +304,8 @@ def test_leaving_the_cloud_is_a_warning_with_the_reason(caplog):
 def test_a_different_reason_is_a_different_line(caplog):
     """Two different failures in a row are two different things to fix, so the second
     one must not be swallowed as "still local"."""
-    jarvis_brain._say_route("local", "cloud refused a moment ago")
-    jarvis_brain._say_route("local", "cloud failed (429); qwen3.5:2b without tools")
+    orion_brain._say_route("local", "cloud refused a moment ago")
+    orion_brain._say_route("local", "cloud failed (429); qwen3.5:2b without tools")
 
     lines = [r for r in caplog.records if "Brain route" in r.message]
     assert len(lines) == 2
@@ -313,7 +313,7 @@ def test_a_different_reason_is_a_different_line(caplog):
 
 
 def test_no_brain_at_all_says_so(caplog):
-    jarvis_brain._say_route("none", "cloud failed (401) and qwen3.5:2b isn't pulled")
+    orion_brain._say_route("none", "cloud failed (401) and qwen3.5:2b isn't pulled")
 
     line = next(r for r in caplog.records if "Brain route" in r.message)
     assert line.levelname == "WARNING"
@@ -321,9 +321,9 @@ def test_no_brain_at_all_says_so(caplog):
 
 
 def test_a_cloud_reply_that_then_falls_back_is_one_line_each_way(caplog):
-    jarvis_brain._say_route("cloud")
-    jarvis_brain._say_route("local", "cloud failed (502); qwen3.5:2b without tools")
-    jarvis_brain._say_route("cloud")
+    orion_brain._say_route("cloud")
+    orion_brain._say_route("local", "cloud failed (502); qwen3.5:2b without tools")
+    orion_brain._say_route("cloud")
 
     lines = [r.message for r in caplog.records if "Brain route" in r.message]
     assert len(lines) == 3

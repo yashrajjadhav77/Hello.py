@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.agents._stubs import AgentResult, ToolUsingAgent
-from jarvis.core.config import (
+from orion.agents._stubs import AgentResult, ToolUsingAgent
+from orion.core.config import (
     CapabilitiesConfig,
     SecurityConfig,
-    JarvisConfig,
+    OrionConfig,
 )
-from jarvis.core.events import EventBus
-from jarvis.core.registry import AgentRegistry
-from jarvis.core.types import ToolCall
-from jarvis.security import setup_security
-from jarvis.security.capabilities import CapabilityPolicy
-from jarvis.system import JarvisSystem
-from jarvis.tools.repl import ReplTool
+from orion.core.events import EventBus
+from orion.core.registry import AgentRegistry
+from orion.core.types import ToolCall
+from orion.security import setup_security
+from orion.security.capabilities import CapabilityPolicy
+from orion.system import OrionSystem
+from orion.tools.repl import ReplTool
 
 
 class _ConcreteAgent(ToolUsingAgent):
@@ -67,7 +67,7 @@ def _make_mock_engine() -> MagicMock:
 
 def _has_rust() -> bool:
     try:
-        import jarvis_rust  # noqa: F401
+        import orion_rust  # noqa: F401
 
         return True
     except ImportError:
@@ -76,7 +76,7 @@ def _has_rust() -> bool:
 
 class TestCapabilityPolicyReachesExecutor:
     def test_no_policy_when_caps_disabled(self) -> None:
-        cfg = JarvisConfig()
+        cfg = OrionConfig()
         cfg.security = SecurityConfig(
             enabled=True,
             capabilities=CapabilitiesConfig(enabled=False),
@@ -94,7 +94,7 @@ class TestCapabilityPolicyReachesExecutor:
         assert agent._executor._capability_policy is None
 
     def test_no_policy_when_security_disabled(self) -> None:
-        cfg = JarvisConfig()
+        cfg = OrionConfig()
         cfg.security = SecurityConfig(enabled=False)
         engine = _make_mock_engine()
         sec = setup_security(cfg, engine)
@@ -117,10 +117,10 @@ class TestCapabilityPolicyReachesExecutor:
         policy.deny(key, "code:execute")
         limiter = _RecordingLimiter()
         repl = ReplTool()
-        config = JarvisConfig()
+        config = OrionConfig()
         config.agent.context_from_memory = False
         config.traces.enabled = False
-        system = JarvisSystem(
+        system = OrionSystem(
             config=config,
             bus=EventBus(),
             engine=_make_mock_engine(),
@@ -142,7 +142,7 @@ class TestCapabilityPolicyReachesExecutor:
     def test_cli_ask_propagates_runtime_identity_and_limiter(self, monkeypatch) -> None:
         import importlib
 
-        ask_module = importlib.import_module("jarvis.cli.ask")
+        ask_module = importlib.import_module("orion.cli.ask")
 
         key = "restricted-cli-ask-agent"
         AgentRegistry.register_value(key, _CallingAgent)
@@ -151,11 +151,11 @@ class TestCapabilityPolicyReachesExecutor:
         policy.deny(key, "code:execute")
         limiter = _RecordingLimiter()
         repl = ReplTool()
-        config = JarvisConfig()
+        config = OrionConfig()
         config.agent.context_from_memory = False
         monkeypatch.setattr(ask_module, "_build_tools", lambda *args: [repl])
         monkeypatch.setattr(
-            "jarvis.mcp.loader.load_mcp_tools_from_config",
+            "orion.mcp.loader.load_mcp_tools_from_config",
             lambda *args, **kwargs: ([], []),
         )
 

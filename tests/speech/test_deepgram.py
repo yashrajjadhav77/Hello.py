@@ -4,9 +4,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from jarvis.core.registry import SpeechRegistry
-from jarvis.speech._stubs import TranscriptionResult
-from jarvis.speech.deepgram import DeepgramSpeechBackend
+from orion.core.registry import SpeechRegistry
+from orion.speech._stubs import TranscriptionResult
+from orion.speech.deepgram import DeepgramSpeechBackend
 
 
 @pytest.fixture(autouse=True)
@@ -33,8 +33,8 @@ def test_deepgram_transcribe():
     mock_result.metadata.duration = 1.8
     mock_client.listen.rest.v.return_value.transcribe_file.return_value = mock_result
 
-    with patch("jarvis.speech.deepgram.DeepgramClient", return_value=mock_client):
-        from jarvis.speech.deepgram import DeepgramSpeechBackend
+    with patch("orion.speech.deepgram.DeepgramClient", return_value=mock_client):
+        from orion.speech.deepgram import DeepgramSpeechBackend
 
         backend = DeepgramSpeechBackend(api_key="test-key")
         result = backend.transcribe(b"fake audio", format="wav")
@@ -44,16 +44,16 @@ def test_deepgram_transcribe():
 
 
 def test_deepgram_health():
-    with patch("jarvis.speech.deepgram.DeepgramClient"):
-        from jarvis.speech.deepgram import DeepgramSpeechBackend
+    with patch("orion.speech.deepgram.DeepgramClient"):
+        from orion.speech.deepgram import DeepgramSpeechBackend
 
         backend = DeepgramSpeechBackend(api_key="test-key")
         assert backend.health() is True
 
 
 def test_deepgram_health_no_key():
-    with patch("jarvis.speech.deepgram.DeepgramClient"):
-        from jarvis.speech.deepgram import DeepgramSpeechBackend
+    with patch("orion.speech.deepgram.DeepgramClient"):
+        from orion.speech.deepgram import DeepgramSpeechBackend
 
         backend = DeepgramSpeechBackend.__new__(DeepgramSpeechBackend)
         backend._client = None

@@ -1,11 +1,11 @@
-"""Tests for resolve_json_or_file in jarvis.core.config."""
+"""Tests for resolve_json_or_file in orion.core.config."""
 
 import json
 from pathlib import Path
 
 import pytest
 
-from jarvis.core.config import load_config, resolve_json_or_file
+from orion.core.config import load_config, resolve_json_or_file
 
 
 class TestResolveJsonOrFile:

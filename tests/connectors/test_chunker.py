@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.connectors.chunker import ChunkResult, SemanticChunker
+from orion.connectors.chunker import ChunkResult, SemanticChunker
 
 # ---------------------------------------------------------------------------
 # Fixtures

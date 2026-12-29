@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from jarvis.skills.overlay import (
+from orion.skills.overlay import (
     SkillOverlay,
     SkillOverlayLoader,
     write_overlay,

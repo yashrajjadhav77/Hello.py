@@ -7,10 +7,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from jarvis.channels._stubs import ChannelStatus
-from jarvis.channels.twilio_sms import TwilioSMSChannel
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import ChannelRegistry
+from orion.channels._stubs import ChannelStatus
+from orion.channels.twilio_sms import TwilioSMSChannel
+from orion.core.events import EventBus, EventType
+from orion.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -110,7 +110,7 @@ class TestStatus:
             auth_token="token_test",
             phone_number="+15551234567",
         )
-        with patch("jarvis.channels.twilio_sms._create_twilio_client"):
+        with patch("orion.channels.twilio_sms._create_twilio_client"):
             ch.connect()
         assert ch.status() == ChannelStatus.CONNECTED
 
@@ -120,7 +120,7 @@ class TestStatus:
             auth_token="token_test",
             phone_number="+15551234567",
         )
-        with patch("jarvis.channels.twilio_sms._create_twilio_client"):
+        with patch("orion.channels.twilio_sms._create_twilio_client"):
             ch.connect()
             ch.disconnect()
         assert ch.status() == ChannelStatus.DISCONNECTED

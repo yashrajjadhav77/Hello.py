@@ -9,13 +9,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.mcp.client import MCPClient
-from jarvis.mcp.protocol import MCPError, MCPResponse
-from jarvis.mcp.server import MCPServer
-from jarvis.mcp.transport import InProcessTransport
-from jarvis.tools._stubs import ToolSpec
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.think import ThinkTool
+from orion.mcp.client import MCPClient
+from orion.mcp.protocol import MCPError, MCPResponse
+from orion.mcp.server import MCPServer
+from orion.mcp.transport import InProcessTransport
+from orion.tools._stubs import ToolSpec
+from orion.tools.calculator import CalculatorTool
+from orion.tools.think import ThinkTool
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ class TestMCPClient:
         result = client.initialize()
         assert "protocolVersion" in result
         assert "serverInfo" in result
-        assert result["serverInfo"]["name"] == "jarvis"
+        assert result["serverInfo"]["name"] == "orion"
         assert client._initialized is True
 
     def test_initialize_sets_capabilities(self, client):

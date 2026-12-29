@@ -8,17 +8,17 @@ from unittest import mock
 import pytest
 
 from tests.engine.conftest import CLOUD_KEY_ENV_VARS
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._base import EngineConnectionError
-from jarvis.engine.cloud import (
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._base import EngineConnectionError
+from orion.engine.cloud import (
     _MINIMAX_MODELS,
     PRICING,
     CloudEngine,
     _is_minimax_model,
     estimate_cost,
 )
-from jarvis.intelligence.model_catalog import BUILTIN_MODELS
+from orion.intelligence.model_catalog import BUILTIN_MODELS
 
 
 def _make_cloud_engine(monkeypatch: pytest.MonkeyPatch) -> CloudEngine:

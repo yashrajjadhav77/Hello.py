@@ -6,11 +6,11 @@ import json
 
 import pytest
 
-from jarvis.agents._stubs import AgentResult
-from jarvis.agents.executor import AgentExecutor, _tool_calls_for_storage
-from jarvis.agents.manager import AgentManager
-from jarvis.core.events import EventBus
-from jarvis.core.types import ToolResult
+from orion.agents._stubs import AgentResult
+from orion.agents.executor import AgentExecutor, _tool_calls_for_storage
+from orion.agents.manager import AgentManager
+from orion.core.events import EventBus
+from orion.core.types import ToolResult
 
 
 def test_tool_results_are_serialized_for_managed_messages() -> None:

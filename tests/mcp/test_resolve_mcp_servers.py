@@ -1,10 +1,10 @@
-"""Tests for resolve_mcp_servers in jarvis.core.config."""
+"""Tests for resolve_mcp_servers in orion.core.config."""
 
 from pathlib import Path
 
 import pytest
 
-from jarvis.core.config import resolve_mcp_servers
+from orion.core.config import resolve_mcp_servers
 
 
 class TestResolveMcpServers:

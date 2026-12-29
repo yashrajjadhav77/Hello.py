@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.security.taint import (
+from orion.security.taint import (
     SINK_POLICY,
     TaintLabel,
     TaintSet,

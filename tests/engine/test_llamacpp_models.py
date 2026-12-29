@@ -8,10 +8,10 @@ import httpx
 import pytest
 import respx
 
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._base import EngineConnectionError
-from jarvis.engine.openai_compat_engines import LlamaCppEngine
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._base import EngineConnectionError
+from orion.engine.openai_compat_engines import LlamaCppEngine
 
 LLAMACPP_HOST = "http://testhost:8080"
 # Only models with llamacpp in supported_engines

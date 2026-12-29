@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.connectors.attachment_store import AttachmentStore
+from orion.connectors.attachment_store import AttachmentStore
 
 # ---------------------------------------------------------------------------
 # Fixtures

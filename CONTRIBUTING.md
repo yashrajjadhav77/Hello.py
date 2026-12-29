@@ -1,16 +1,16 @@
-# Contributing to Jarvis
+# Contributing to ORION
 
-Thank you for your interest in contributing to Jarvis! This guide covers everything you need to know — from why to contribute, to how to submit your first pull request.
+Thank you for your interest in contributing to ORION! This guide covers everything you need to know — from why to contribute, to how to submit your first pull request.
 
 ---
 
 ## Why Contribute?
 
-Contributing to Jarvis isn't just about code — it's about building the future of on-device AI together. Here's what you get:
+Contributing to ORION isn't just about code — it's about building the future of on-device AI together. Here's what you get:
 
 ### Paper Acknowledgment
 
-All contributors with merged pull requests will be acknowledged as contributors on the Jarvis paper release.
+All contributors with merged pull requests will be acknowledged as contributors on the ORION paper release.
 
 ### Path to Maintainership
 
@@ -78,7 +78,7 @@ To avoid wasted effort, note that PRs in these categories are unlikely to be mer
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 uv sync --extra dev
 ```
 
@@ -168,7 +168,7 @@ Keep the first line under 72 characters. Reference relevant issues (e.g., `fixes
 
 ## Contribution Areas
 
-Jarvis is built on five composable primitives. Here's where you can contribute:
+ORION is built on five composable primitives. Here's where you can contribute:
 
 | Area | What to Build | Guide |
 |---|---|---|

@@ -5,13 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Iterator, Optional
 
-from jarvis.connectors._stubs import (
+from orion.connectors._stubs import (
     Attachment,
     BaseConnector,
     Document,
     SyncStatus,
 )
-from jarvis.core.registry import ConnectorRegistry
+from orion.core.registry import ConnectorRegistry
 
 
 class FakeConnector(BaseConnector):

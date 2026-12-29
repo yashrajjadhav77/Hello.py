@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.skills.importer import SkillImporter
-from jarvis.skills.parser import SkillParser
-from jarvis.skills.sources.base import ResolvedSkill
-from jarvis.skills.tool_translator import ToolTranslator
+from orion.skills.importer import SkillImporter
+from orion.skills.parser import SkillParser
+from orion.skills.sources.base import ResolvedSkill
+from orion.skills.tool_translator import ToolTranslator
 
 
 def _make_resolved(tmp_path: Path, body: str = "Body") -> ResolvedSkill:

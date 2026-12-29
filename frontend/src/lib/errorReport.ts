@@ -1,5 +1,5 @@
 /**
- * Error details + one-click issue reporting for Jarvis's UI errors.
+ * Error details + one-click issue reporting for ORION's UI errors.
  *
  * Captures the last browser console errors/warnings on the page, builds a
  * markdown report (error, model, backend, diagnostics, console), and offers
@@ -9,8 +9,8 @@
  *
  * Manual extraction (when the page can't help):
  *   1. Open DevTools (F12) -> Console tab; errors are in red.
- *   2. Or run in the Console: window.__jarvisConsole.get()
- *   3. Or paste `window.__jarvisConsole.issue()` to get the full markdown report.
+ *   2. Or run in the Console: window.__orionConsole.get()
+ *   3. Or paste `window.__orionConsole.issue()` to get the full markdown report.
  */
 
 export type ConsoleEntry = {
@@ -76,12 +76,12 @@ export function installConsoleCapture(): void {
   }
   const target = typeof window !== 'undefined' ? window : globalThis;
   Object.assign(target, {
-    __jarvisConsole: {
+    __orionConsole: {
       get: () => [...entries],
       clear: () => {
         entries.length = 0;
       },
-      issue: () => buildIssueBody({ message: 'Manual report from window.__jarvisConsole.issue()' }),
+      issue: () => buildIssueBody({ message: 'Manual report from window.__orionConsole.issue()' }),
     },
   });
 }
@@ -208,7 +208,7 @@ export function buildIssueBody(
     lines.push(redactSecrets(formatConsoleEntries(opts.consoleEntries || getConsoleEntries()).slice(0, 12000)));
     lines.push('```');
   }
-  lines.push('', '---', '_Reported from the Jarvis HUD error panel._');
+  lines.push('', '---', '_Reported from the ORION HUD error panel._');
   return lines.join('\n');
 }
 
@@ -230,7 +230,7 @@ export function buildIssueLink(
   report: ErrorReportInput,
   opts: { consoleEntries?: ConsoleEntry[]; includeConsole?: boolean } = {},
 ): { url: string; shortened: boolean } {
-  const title = `[UI error] ${redactSecrets(report.message || 'Jarvis error').slice(0, 90)}`;
+  const title = `[UI error] ${redactSecrets(report.message || 'ORION error').slice(0, 90)}`;
   const full = buildIssueBody(report, opts);
   const url = (body: string) =>
     `${ISSUE_NEW_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;

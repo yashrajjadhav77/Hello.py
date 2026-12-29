@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.agents._stubs import AgentContext
-from jarvis.agents.native_openhands import NativeOpenHandsAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import AgentRegistry
-from jarvis.core.types import Conversation, Message, Role, ToolCall, ToolResult
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.agents._stubs import AgentContext
+from orion.agents.native_openhands import NativeOpenHandsAgent
+from orion.core.events import EventBus, EventType
+from orion.core.registry import AgentRegistry
+from orion.core.types import Conversation, Message, Role, ToolCall, ToolResult
+from orion.tools._stubs import BaseTool, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -579,8 +579,8 @@ class TestUrlExpansion:
     ):
         import httpx
 
-        from jarvis.core.events import EventBus, EventType
-        from jarvis.security.capabilities import CapabilityPolicy
+        from orion.core.events import EventBus, EventType
+        from orion.security.capabilities import CapabilityPolicy
 
         class _RecordingLimiter:
             def __init__(self):

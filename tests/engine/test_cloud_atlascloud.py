@@ -17,10 +17,10 @@ from unittest import mock
 import pytest
 
 from tests.engine.conftest import CLOUD_KEY_ENV_VARS
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._base import EngineConnectionError
-from jarvis.engine.cloud import (
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._base import EngineConnectionError
+from orion.engine.cloud import (
     _ATLASCLOUD_POPULAR,
     PRICING,
     CloudEngine,
@@ -31,8 +31,8 @@ from jarvis.engine.cloud import (
     _is_openai_model,
     estimate_cost,
 )
-from jarvis.intelligence.model_catalog import BUILTIN_MODELS
-from jarvis.server import cloud_router
+from orion.intelligence.model_catalog import BUILTIN_MODELS
+from orion.server import cloud_router
 
 _ALL_CLOUD_KEYS = CLOUD_KEY_ENV_VARS
 

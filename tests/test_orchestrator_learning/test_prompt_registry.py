@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.learning.intelligence.orchestrator.prompt_registry import (
+from orion.learning.intelligence.orchestrator.prompt_registry import (
     TOOL_DESCRIPTIONS,
     build_system_prompt,
 )

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("fastapi", reason="jarvis[server] not installed")
+pytest.importorskip("fastapi", reason="orion[server] not installed")
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis.server.auth_middleware import AuthMiddleware
+from orion.server.auth_middleware import AuthMiddleware
 
 
 def _make_app(api_key: str) -> FastAPI:

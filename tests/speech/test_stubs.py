@@ -1,6 +1,6 @@
 """Tests for speech ABC and data types."""
 
-from jarvis.speech._stubs import Segment, SpeechBackend, TranscriptionResult
+from orion.speech._stubs import Segment, SpeechBackend, TranscriptionResult
 
 
 def test_transcription_result():

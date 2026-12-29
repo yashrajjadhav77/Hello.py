@@ -6,13 +6,13 @@ from datetime import datetime
 
 import pytest
 
-from jarvis.server import automations as au
-from jarvis.server import jarvis_brain as brain
+from orion.server import automations as au
+from orion.server import orion_brain as brain
 
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    monkeypatch.setenv("JARVIS_HOME", str(tmp_path))
+    monkeypatch.setenv("ORION_HOME", str(tmp_path))
     yield
 
 

@@ -9,8 +9,8 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from jarvis.cli import daemon_cmd
-from jarvis.server.daemon import DaemonServer, run_server
+from orion.cli import daemon_cmd
+from orion.server.daemon import DaemonServer, run_server
 
 
 @pytest.fixture

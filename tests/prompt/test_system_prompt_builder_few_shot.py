@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.prompt.builder import SystemPromptBuilder
+from orion.prompt.builder import SystemPromptBuilder
 
 
 class TestSystemPromptBuilderFewShot:

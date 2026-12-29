@@ -79,8 +79,8 @@ jobs:
           PYO3_CROSS_PYTHON_IMPLEMENTATION: CPython
         run: |
           uv sync --locked --extra dev --extra desktop --extra inference-cloud --extra inference-google --group desktop-native
-          uv run python -c "import sysconfig, jarvis_rust; assert sysconfig.get_platform() == 'win-amd64'; print('x64 backend and Rust extension import OK')"
-          uv run jarvis --version
+          uv run python -c "import sysconfig, orion_rust; assert sysconfig.get_platform() == 'win-amd64'; print('x64 backend and Rust extension import OK')"
+          uv run orion --version
           uv run pytest tests/hardware/test_hardware_profiles.py tests/core/test_utils.py -q
 
       - name: Download ARM64 Ollama and stage test bundle
@@ -106,7 +106,7 @@ jobs:
         shell: bash
         run: |
           node frontend/src-tauri/scripts/verify-arm64-pe.mjs \
-            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/jarvis-desktop.exe \
+            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/orion-desktop.exe \
             frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe \
             frontend/src-tauri/binaries/ollama-runtime-aarch64-pc-windows-msvc/lib/ollama/llama-server.exe
           frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe --version
@@ -619,7 +619,7 @@ jobs:
         shell: bash
         run: |
           node frontend/src-tauri/scripts/verify-arm64-pe.mjs \
-            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/jarvis-desktop.exe \
+            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/orion-desktop.exe \
             frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe \
             frontend/src-tauri/binaries/ollama-runtime-aarch64-pc-windows-msvc/lib/ollama/llama-server.exe
 
@@ -698,12 +698,12 @@ jobs:
             gh release upload "$STABLE_TAG" "$DOWNLOAD_DIR/$alias" \
               --repo "$GITHUB_REPOSITORY" --clobber
           done <<EOF
-          Jarvis_${VERSION}_universal.dmg Jarvis_universal.dmg
-          Jarvis_${VERSION}_x64-setup.exe Jarvis_x64-setup.exe
-          Jarvis_${VERSION}_arm64-setup.exe Jarvis_arm64-setup.exe
-          Jarvis_${VERSION}_amd64.deb Jarvis_amd64.deb
-          Jarvis-${VERSION}-1.x86_64.rpm Jarvis_x86_64.rpm
-          Jarvis_${VERSION}_amd64.AppImage Jarvis_amd64.AppImage
+          ORION_${VERSION}_universal.dmg ORION_universal.dmg
+          ORION_${VERSION}_x64-setup.exe ORION_x64-setup.exe
+          ORION_${VERSION}_arm64-setup.exe ORION_arm64-setup.exe
+          ORION_${VERSION}_amd64.deb ORION_amd64.deb
+          ORION-${VERSION}-1.x86_64.rpm ORION_x86_64.rpm
+          ORION_${VERSION}_amd64.AppImage ORION_amd64.AppImage
           EOF
 
       - name: Publish verified stable release

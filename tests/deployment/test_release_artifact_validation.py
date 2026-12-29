@@ -42,8 +42,8 @@ def run_validation(tmp_path):
 def distributions(tmp_path: Path) -> tuple[Path, Path]:
     dist = tmp_path / "dist"
     dist.mkdir()
-    wheel = dist / "jarvis-1.0.4-py3-none-any.whl"
-    sdist = dist / "jarvis-1.0.4.tar.gz"
+    wheel = dist / "orion-1.0.4-py3-none-any.whl"
+    sdist = dist / "orion-1.0.4.tar.gz"
     wheel.write_bytes(b"wheel")
     sdist.write_bytes(b"sdist")
     return wheel, sdist

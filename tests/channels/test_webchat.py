@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from jarvis.channels._stubs import ChannelStatus
-from jarvis.channels.webchat import WebChatChannel
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import ChannelRegistry
+from orion.channels._stubs import ChannelStatus
+from orion.channels.webchat import WebChatChannel
+from orion.core.events import EventBus, EventType
+from orion.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)

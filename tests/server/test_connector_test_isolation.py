@@ -18,11 +18,11 @@ def test_delayed_sync_finishes_before_database_paths_are_restored(
     from fastapi.testclient import TestClient
 
     from tests.server.conftest import _finish_connector_syncs, _isolate_connector_dbs
-    from jarvis.connectors import embeddings, sync_engine
-    from jarvis.connectors.pipeline import IngestionPipeline
-    from jarvis.connectors.store import KnowledgeStore
-    from jarvis.core import config
-    from jarvis.server import connectors_router
+    from orion.connectors import embeddings, sync_engine
+    from orion.connectors.pipeline import IngestionPipeline
+    from orion.connectors.store import KnowledgeStore
+    from orion.core import config
+    from orion.server import connectors_router
 
     baseline = tmp_path / "restored-home"
     isolated = tmp_path / "isolated-home"

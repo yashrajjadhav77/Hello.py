@@ -39,15 +39,15 @@ describe('errorReport', () => {
     const base = {
       message: 'Model failed',
       cause: 'not-found',
-      steps: ['jarvis doctor'],
+      steps: ['orion doctor'],
       model: 'local',
-      backend: 'jarvis brain',
+      backend: 'orion brain',
       provider: 'custom',
       error: 'Model not found',
     };
     const withoutConsole = buildIssueBody(base);
     expect(withoutConsole).toContain('Model failed');
-    expect(withoutConsole).toContain('jarvis doctor');
+    expect(withoutConsole).toContain('orion doctor');
     expect(withoutConsole).toContain('Model not found');
     expect(withoutConsole).not.toContain('console err');
 
@@ -56,10 +56,10 @@ describe('errorReport', () => {
     expect(formatConsoleEntries(entries)).toContain('ERROR: console err');
   });
 
-  it('exposes __jarvisConsole helpers', () => {
+  it('exposes __orionConsole helpers', () => {
     installConsoleCapture();
     const target = typeof window !== 'undefined' ? window : globalThis;
-    const api = Object.getOwnPropertyDescriptor(target, '__jarvisConsole')?.value;
+    const api = Object.getOwnPropertyDescriptor(target, '__orionConsole')?.value;
     expect(api).toBeTruthy();
     expect(typeof api.get).toBe('function');
     expect(typeof api.clear).toBe('function');
@@ -84,7 +84,7 @@ describe('redaction of real provider keys', () => {
   });
 
   it('removes a Windows or POSIX account name from a path', () => {
-    const out = redactSecrets(String.raw`C:\Users\elton\AppData\Local\jarvis.log and /home/elton/keys`);
+    const out = redactSecrets(String.raw`C:\Users\elton\AppData\Local\orion.log and /home/elton/keys`);
     expect(out).not.toContain('elton');
     expect(out).toContain('<user>');
   });
@@ -122,7 +122,7 @@ describe('redaction of real provider keys', () => {
   });
 
   it('redacts an email address', () => {
-    const out = redactSecrets('login failed for elton.aguiar+jarvis@example.co.uk at 12:00');
+    const out = redactSecrets('login failed for elton.aguiar+orion@example.co.uk at 12:00');
     expect(out).not.toContain('elton.aguiar');
     expect(out).not.toContain('example.co.uk');
     expect(out).toContain('at 12:00');
@@ -131,7 +131,7 @@ describe('redaction of real provider keys', () => {
   it('redacts a Windows user path inside the stringified diagnostics', () => {
     const body = buildIssueBody({
       message: 'log write failed',
-      diagnostics: { logPath: String.raw`C:\Users\elton\AppData\Local\jarvis.log`, rows: [String.raw`C:\Users\elton\x`] },
+      diagnostics: { logPath: String.raw`C:\Users\elton\AppData\Local\orion.log`, rows: [String.raw`C:\Users\elton\x`] },
     });
     expect(body).toContain('### Diagnostics');
     expect(body).not.toContain('elton');

@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.config import GpuInfo, HardwareInfo
+from orion.core.config import GpuInfo, HardwareInfo
 
 
 @pytest.fixture

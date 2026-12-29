@@ -7,11 +7,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.agents._stubs import AgentResult
-from jarvis.agents.deep_research import DeepResearchAgent
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.core.registry import AgentRegistry
-from jarvis.tools.knowledge_search import KnowledgeSearchTool
+from orion.agents._stubs import AgentResult
+from orion.agents.deep_research import DeepResearchAgent
+from orion.connectors.store import KnowledgeStore
+from orion.core.registry import AgentRegistry
+from orion.tools.knowledge_search import KnowledgeSearchTool
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -1,6 +1,6 @@
 """Tests for the doc_qa dataset."""
 
-from jarvis.evals.datasets.doc_qa import DocQADataset
+from orion.evals.datasets.doc_qa import DocQADataset
 
 
 def test_dataset_loads():

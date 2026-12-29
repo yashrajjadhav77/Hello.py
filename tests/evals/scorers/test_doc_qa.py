@@ -1,7 +1,7 @@
 """Tests for the doc_qa scorer."""
 
-from jarvis.evals.core.types import EvalRecord
-from jarvis.evals.scorers.doc_qa import DocQAScorer
+from orion.evals.core.types import EvalRecord
+from orion.evals.scorers.doc_qa import DocQAScorer
 
 
 def _make_record(required_facts):

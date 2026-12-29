@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.evals.scorers._checklist import (
+from orion.evals.scorers._checklist import (
     ChecklistScorer,
     contains_key_phrases,
     normalize_str,

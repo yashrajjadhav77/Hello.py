@@ -16,8 +16,8 @@ from typing import Any, Dict, List
 
 import pytest
 
-from jarvis.evals.core.environment import TaskEnvironmentError
-from jarvis.evals.execution.terminalbench_env import TerminalBenchTaskEnv
+from orion.evals.core.environment import TaskEnvironmentError
+from orion.evals.execution.terminalbench_env import TerminalBenchTaskEnv
 
 # ---------------------------------------------------------------------------
 # Fake terminal_bench seam

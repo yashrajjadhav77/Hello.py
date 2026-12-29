@@ -19,14 +19,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from unittest.mock import MagicMock
 
-from jarvis.agents.channel_agent import ChannelAgent
-from jarvis.agents.deep_research import DeepResearchAgent
-from jarvis.channels._stubs import BaseChannel, ChannelMessage, ChannelStatus
-from jarvis.connectors._stubs import Document
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.retriever import TwoStageRetriever
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.tools.knowledge_search import KnowledgeSearchTool
+from orion.agents.channel_agent import ChannelAgent
+from orion.agents.deep_research import DeepResearchAgent
+from orion.channels._stubs import BaseChannel, ChannelMessage, ChannelStatus
+from orion.connectors._stubs import Document
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.retriever import TwoStageRetriever
+from orion.connectors.store import KnowledgeStore
+from orion.tools.knowledge_search import KnowledgeSearchTool
 
 # ---------------------------------------------------------------------------
 # FakeChannel helper
@@ -160,7 +160,7 @@ def _build_store_and_tool(
 
 def test_quick_query_inline_response(tmp_path: Path) -> None:
     """Quick query 'When is my next meeting?' receives an inline response
-    containing calendar info and NO jarvis:// link.
+    containing calendar info and NO orion:// link.
     """
     # 1. Build populated store and search tool
     _store, ks_tool = _build_store_and_tool(tmp_path)
@@ -194,7 +194,7 @@ def test_quick_query_inline_response(tmp_path: Path) -> None:
     sent_content: str = channel._sent[0]["content"]
 
     # Response sent inline (no escalation link)
-    assert "jarvis://" not in sent_content, (
+    assert "orion://" not in sent_content, (
         f"Quick query must NOT produce an escalation link, but got:\n{sent_content}"
     )
 
@@ -279,6 +279,6 @@ def test_deep_query_escalation_link(tmp_path: Path) -> None:
     sent_content: str = channel._sent[0]["content"]
 
     # Response contains the escalation link
-    assert "jarvis://" in sent_content, (
+    assert "orion://" in sent_content, (
         f"Deep query must produce an escalation link, but got:\n{sent_content}"
     )

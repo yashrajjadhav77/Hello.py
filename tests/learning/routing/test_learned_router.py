@@ -5,11 +5,11 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.learning._stubs import RoutingContext
-from jarvis.learning.routing.learned_router import LearnedRouterPolicy
-from jarvis.traces.analyzer import TraceAnalyzer
-from jarvis.traces.store import TraceStore
+from orion.core.types import StepType, Trace, TraceStep
+from orion.learning._stubs import RoutingContext
+from orion.learning.routing.learned_router import LearnedRouterPolicy
+from orion.traces.analyzer import TraceAnalyzer
+from orion.traces.store import TraceStore
 
 
 def _make_trace(
@@ -44,8 +44,8 @@ def _make_trace(
 
 class TestLearnedRouterPolicy:
     def test_registered_as_learned(self) -> None:
-        from jarvis.core.registry import RouterPolicyRegistry
-        from jarvis.learning.routing.learned_router import ensure_registered
+        from orion.core.registry import RouterPolicyRegistry
+        from orion.learning.routing.learned_router import ensure_registered
 
         ensure_registered()
         assert RouterPolicyRegistry.contains("learned")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from jarvis.core.types import StepType, Trace, TraceStep
+from orion.core.types import StepType, Trace, TraceStep
 
 
 class TestTraceStep:

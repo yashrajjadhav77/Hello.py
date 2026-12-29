@@ -9,9 +9,9 @@ import threading
 import time
 from pathlib import Path
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import ToolCall, ToolResult
-from jarvis.tools._stubs import _MAX_TOOL_WORKERS, BaseTool, ToolExecutor, ToolSpec
+from orion.core.events import EventBus, EventType
+from orion.core.types import ToolCall, ToolResult
+from orion.tools._stubs import _MAX_TOOL_WORKERS, BaseTool, ToolExecutor, ToolSpec
 
 
 class SlowTool(BaseTool):
@@ -149,7 +149,7 @@ class TestToolTimeout:
             return {
                 thread
                 for thread in threading.enumerate()
-                if thread.name.startswith("jarvis-tool-")
+                if thread.name.startswith("orion-tool-")
             }
 
         # Workers left by earlier tests may still be alive, so count only new ones.
@@ -174,8 +174,8 @@ class TestToolTimeout:
         env = {**os.environ, "PYTHONPATH": str(source_root)}
         script = """
 import threading
-from jarvis.core.types import ToolCall, ToolResult
-from jarvis.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from orion.core.types import ToolCall, ToolResult
+from orion.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 block = threading.Event()
 class BlockingTool(BaseTool):
@@ -198,7 +198,7 @@ assert not result.success
             capture_output=True,
             text=True,
             # A leaked non-daemon worker hangs forever, so any finite limit catches it;
-            # 3 s also counted the cold `import jarvis`, which takes >20 s on a busy PC.
+            # 3 s also counted the cold `import orion`, which takes >20 s on a busy PC.
             timeout=60,
             check=False,
         )

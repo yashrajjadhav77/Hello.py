@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 
-from jarvis.evals.core.event_recorder import AgentEvent, EventRecorder, EventType
+from orion.evals.core.event_recorder import AgentEvent, EventRecorder, EventType
 
 
 class TestEventType:

@@ -1,11 +1,11 @@
 # Document QA
 
-Index a directory of documents into Jarvis memory and answer questions
+Index a directory of documents into ORION memory and answer questions
 with context-augmented retrieval and citations.
 
 ## Requirements
 
-- Jarvis installed (`git clone https://github.com/codeWithNitish01/OpenUltron.git && cd Jarvis && uv sync` or `uv sync --extra dev`)
+- ORION installed (`git clone https://github.com/codeWithNitish01/OpenUltron.git && cd ORION && uv sync` or `uv sync --extra dev`)
 - An inference engine running (Ollama, cloud API, vLLM, etc.)
 - A memory backend available (SQLite is the built-in default)
 
@@ -22,7 +22,7 @@ python examples/doc_qa/doc_qa.py --docs-path ./papers --query "What are the main
 
 The script performs two steps:
 
-1. **Index** -- Uses `Jarvis.memory.index()` to chunk the documents at
+1. **Index** -- Uses `ORION.memory.index()` to chunk the documents at
    `--docs-path` and store them in the memory backend. Each chunk is stored
    with its source path so answers can cite specific files.
 
@@ -32,5 +32,5 @@ The script performs two steps:
    retrieved documents.
 
 This is the retrieval-augmented generation (RAG) pattern built into the
-Jarvis SDK. Adjust `--chunk-size` and `--top-k` to tune the
+ORION SDK. Adjust `--chunk-size` and `--top-k` to tune the
 retrieval quality for your documents.

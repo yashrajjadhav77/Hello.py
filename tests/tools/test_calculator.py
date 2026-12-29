@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from jarvis.tools.calculator import CalculatorTool, safe_eval
+from orion.tools.calculator import CalculatorTool, safe_eval
 
 
 class TestSafeEval:

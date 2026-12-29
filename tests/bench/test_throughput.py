@@ -6,14 +6,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.bench.throughput import ThroughputBenchmark
-from jarvis.core.registry import BenchmarkRegistry
+from orion.bench.throughput import ThroughputBenchmark
+from orion.core.registry import BenchmarkRegistry
 
 
 @pytest.fixture(autouse=True)
 def _register_throughput():
     """Re-register throughput benchmark after registry clear."""
-    from jarvis.bench.throughput import ensure_registered
+    from orion.bench.throughput import ensure_registered
 
     ensure_registered()
 

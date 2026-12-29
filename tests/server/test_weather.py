@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from jarvis.server import jarvis_brain as b
+from orion.server import orion_brain as b
 
 # --- what Nominatim answered for each name, trimmed to the fields we read ---
 
@@ -185,7 +185,7 @@ class TestPickPlace:
 class TestGetWeather:
     def test_toronto_returns_celsius_from_open_meteo(self, monkeypatch) -> None:
         _no_wait(monkeypatch)
-        monkeypatch.delenv("JARVIS_HOME_CITY", raising=False)
+        monkeypatch.delenv("ORION_HOME_CITY", raising=False)
         monkeypatch.setattr(b.httpx, "get", _fake_httpx([TORONTO, TORONTO_OH]))
         out = b.get_weather("Toronto")
         assert out["place"] == "Toronto, Ontario, Canada"
@@ -240,7 +240,7 @@ class TestGetWeather:
 
     def test_empty_location_uses_home_city_env(self, monkeypatch) -> None:
         _no_wait(monkeypatch)
-        monkeypatch.setenv("JARVIS_HOME_CITY", "Toronto")
+        monkeypatch.setenv("ORION_HOME_CITY", "Toronto")
         monkeypatch.setattr(b.httpx, "get", _fake_httpx([TORONTO]))
         out = b.get_weather("")
         assert out["place"] == "Toronto, Ontario, Canada"
@@ -248,18 +248,18 @@ class TestGetWeather:
         assert out["now"]["temp_c"] == 11.0
 
     def test_without_a_saved_city_it_asks_which_city(self, monkeypatch) -> None:
-        monkeypatch.delenv("JARVIS_HOME_CITY", raising=False)
+        monkeypatch.delenv("ORION_HOME_CITY", raising=False)
         seen: list[str] = []
         monkeypatch.setattr(b.httpx, "get", _fake_httpx([TORONTO], seen=seen))
         out = b.get_weather("")
         assert "error" in out
         assert "Which city" in out["error"]
-        assert "JARVIS_HOME_CITY" in out["error"]
+        assert "ORION_HOME_CITY" in out["error"]
         assert seen == [], "a missing city must not be guessed from anywhere"
 
     def test_no_ip_geolocation_or_timezone_guess_is_made(self, monkeypatch) -> None:
         """The removed guesses: four IP services, one over plain http, the OS zone."""
-        monkeypatch.delenv("JARVIS_HOME_CITY", raising=False)
+        monkeypatch.delenv("ORION_HOME_CITY", raising=False)
         seen: list[str] = []
         monkeypatch.setattr(b.httpx, "get", _fake_httpx([TORONTO], seen=seen))
         b.get_weather("")
@@ -298,7 +298,7 @@ class TestRemovedAccuWeather:
     def test_the_source_field_is_gone_so_nobody_reads_a_stale_one(
         self, monkeypatch
     ) -> None:
-        monkeypatch.delenv("JARVIS_HOME_CITY", raising=False)
+        monkeypatch.delenv("ORION_HOME_CITY", raising=False)
         out = b.get_weather("")
         assert "source" not in out
         assert "Which city" in out["error"]
@@ -315,4 +315,4 @@ class TestToolSchema:
         text = json.dumps(tool)
         assert "IP geolocation" not in text
         assert "time zone" not in text
-        assert "JARVIS_HOME_CITY" in text
+        assert "ORION_HOME_CITY" in text

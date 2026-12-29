@@ -4,7 +4,7 @@ import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
-import type { Settings } from '../pages/JarvisPage';
+import type { Settings } from '../pages/OrionPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
@@ -39,7 +39,7 @@ const LANGS: Record<Settings['lang'], string> = {
 };
 type LookId = Settings['orb'] | 'humanoid' | 'holo';
 const LOOKS: [LookId, string, string][] = [
-  ['neural', 'Neural orb', 'The red orb that reacts to everything. Jarvis’s own'],
+  ['neural', 'Neural orb', 'The red orb that reacts to everything. ORION’s own'],
   ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
   ['holo', 'Holo', 'Wireframe globe, grid floor, scan beam'],
@@ -155,7 +155,7 @@ export function PhoneSettings(p: Props) {
               <label>
                 Voice engine
                 <select value={s.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                  <option value="jarvis">Jarvis (deep, metallic)</option>
+                  <option value="orion">ORION (deep, metallic)</option>
                   <option value="browser">Phone voice (instant)</option>
                   <option value="kokoro">Kokoro (your PC, about 3 s per sentence)</option>
                 </select>
@@ -203,7 +203,7 @@ export function PhoneSettings(p: Props) {
                 ))}
               </Card>
             </fieldset>
-            <p className="jv-hint">Jarvis opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>
+            <p className="jv-hint">ORION opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>
             <Card>
               <Switch name="Holographic display" now="Every reply floats on a holo screen. Say “holo display” to toggle" on={s.holoDisplay} onFlip={(on) => update({ holoDisplay: on })} />
             </Card>
@@ -224,7 +224,7 @@ export function PhoneSettings(p: Props) {
             <UpdateRow s={p.updates} />
             <Card>
               <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />
-              <Row name="What you can say" now="Examples for everything Jarvis does" onClick={() => go('help')} />
+              <Row name="What you can say" now="Examples for everything ORION does" onClick={() => go('help')} />
             </Card>
             <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
             <Reset onReset={p.onReset} />
@@ -285,14 +285,14 @@ function Row({ icon: Icon, name, now, dot, out, onClick }: { icon?: LucideIcon; 
 }
 
 /**
- * "Hey Jarvis" with the app closed: Android only lets Jarvis open itself from the
+ * "Hey ORION" with the app closed: Android only lets ORION open itself from the
  * background when it may display over other apps. This row says whether that is on
  * and opens the Android page that switches it.
  */
 function WakeAllow() {
   const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
-    void invoke<{ ok?: boolean }>('plugin:jarviskeep|canOverlay')
+    void invoke<{ ok?: boolean }>('plugin:orionkeep|canOverlay')
       .then((d) => setOk(!!d?.ok))
       .catch(() => undefined);
   }, []);
@@ -302,8 +302,8 @@ function WakeAllow() {
       <Row
         icon={ok ? ShieldCheck : TriangleAlert}
         name="Wake word in the background"
-        now={ok ? 'Allowed — “Hey Jarvis” works with the app closed' : 'Tap to allow “Display over other apps”'}
-        onClick={() => void invoke('plugin:jarviskeep|overlay').catch(() => undefined)}
+        now={ok ? 'Allowed — “Hey ORION” works with the app closed' : 'Tap to allow “Display over other apps”'}
+        onClick={() => void invoke('plugin:orionkeep|overlay').catch(() => undefined)}
       />
     </Card>
   );

@@ -6,7 +6,7 @@ from typing import Optional
 
 import pytest
 
-from jarvis.channels._stubs import (
+from orion.channels._stubs import (
     BaseChannel,
     ChannelMessage,
     ChannelStatus,

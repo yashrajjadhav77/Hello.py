@@ -9,17 +9,17 @@ import pytest
 
 from tests.agents.fake_engine import FakeEngine
 from tests.agents.scenario_harness import FakeSystem, ScenarioHarness
-from jarvis.core.events import EventBus
+from orion.core.events import EventBus
 
 
 @pytest.fixture
 def scenario_harness(tmp_path):
     """Wire up real components for agent lifecycle testing (channels copy)."""
-    from jarvis.agents.executor import AgentExecutor
-    from jarvis.agents.manager import AgentManager
-    from jarvis.agents.monitor_operative import MonitorOperativeAgent
-    from jarvis.agents.scheduler import AgentScheduler
-    from jarvis.core.registry import AgentRegistry
+    from orion.agents.executor import AgentExecutor
+    from orion.agents.manager import AgentManager
+    from orion.agents.monitor_operative import MonitorOperativeAgent
+    from orion.agents.scheduler import AgentScheduler
+    from orion.core.registry import AgentRegistry
 
     if not AgentRegistry.contains("monitor_operative"):
         AgentRegistry.register("monitor_operative")(MonitorOperativeAgent)

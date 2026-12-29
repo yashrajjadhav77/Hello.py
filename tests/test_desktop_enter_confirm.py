@@ -9,7 +9,7 @@ pytest.importorskip("uiautomation")
 
 import uiautomation as auto  # noqa: E402
 
-from jarvis.server import desktop_control as d  # noqa: E402
+from orion.server import desktop_control as d  # noqa: E402
 
 BROWSER = "Chrome_WidgetWin_1"
 

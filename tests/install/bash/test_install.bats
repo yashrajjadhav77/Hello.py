@@ -1,17 +1,17 @@
 #!/usr/bin/env bats
 
 # Requires Python with tomlkit, as does the installed application. Set
-# JARVIS_TEST_PYTHON to an existing project venv when running locally.
+# ORION_TEST_PYTHON to an existing project venv when running locally.
 
 setup() {
-    export JARVIS_TEST_PYTHON="${JARVIS_TEST_PYTHON:-$(command -v python3)}"
+    export ORION_TEST_PYTHON="${ORION_TEST_PYTHON:-$(command -v python3)}"
     export PYTHONPATH="$BATS_TEST_DIRNAME/../../../src"
-    unset JARVIS_CONFIG XDG_DATA_HOME
+    unset ORION_CONFIG XDG_DATA_HOME
     TEST_TMPDIR=$(mktemp -d)
     export FAKE_HOME="$TEST_TMPDIR/home"
     mkdir -p "$FAKE_HOME"
     export HOME="$FAKE_HOME"
-    export JARVIS_HOME="$FAKE_HOME/.jarvis"
+    export ORION_HOME="$FAKE_HOME/.orion"
 
     export STUBS_DIR="$BATS_TEST_DIRNAME/stubs"
     # Use a copy of stubs without uv-style real binaries that might be on the host.
@@ -22,13 +22,13 @@ setup() {
     export OLLAMA_STUB_LOG="$TEST_TMPDIR/ollama.log"
     export UV_STUB_LOG="$TEST_TMPDIR/uv.log"
     export CURL_STUB_LOG="$TEST_TMPDIR/curl.log"
-    export JARVIS_STUB_LOG="$TEST_TMPDIR/jarvis.log"
+    export ORION_STUB_LOG="$TEST_TMPDIR/orion.log"
     : > "$GIT_STUB_LOG"
     : > "$OLLAMA_STUB_LOG"
     : > "$UV_STUB_LOG"
     : > "$CURL_STUB_LOG"
 
-    # uv stub needs to fake creating a venv with a jarvis binary.
+    # uv stub needs to fake creating a venv with a orion binary.
     # Replace the stubs/uv with one that creates the venv tree on `venv` command.
     # Since we don't want to mutate the real stub, override via a per-test stub dir.
     export PER_TEST_STUBS="$TEST_TMPDIR/stubs"
@@ -50,23 +50,23 @@ case "\$1" in
         done
         if [[ -n "\$venv_path" ]]; then
             mkdir -p "\$venv_path/bin"
-            cat > "\$venv_path/bin/jarvis" <<'EOJ'
+            cat > "\$venv_path/bin/orion" <<'EOJ'
 #!/usr/bin/env bash
-# fake jarvis for tests
-echo "\$@" >> "\$JARVIS_STUB_LOG"
+# fake orion for tests
+echo "\$@" >> "\$ORION_STUB_LOG"
 # Model the pre-consent CLI, which cannot validate the new schema key.
 if [[ "\$*" == 'config set analytics.choice_recorded true' ]]; then
     echo "Error: Unknown config key: 'analytics.choice_recorded'" >&2
     exit 1
 fi
-echo "fake jarvis: \$@"
+echo "fake orion: \$@"
 exit 0
 EOJ
-            chmod +x "\$venv_path/bin/jarvis"
+            chmod +x "\$venv_path/bin/orion"
             cat > "\$venv_path/bin/python" <<'EOJ'
 #!/usr/bin/env bash
 # Run the real persistence code using an interpreter with app dependencies.
-exec "\$JARVIS_TEST_PYTHON" "\$@"
+exec "\$ORION_TEST_PYTHON" "\$@"
 EOJ
             chmod +x "\$venv_path/bin/python"
         fi
@@ -90,7 +90,7 @@ teardown() {
 }
 
 assert_analytics_preference() {
-    "$JARVIS_TEST_PYTHON" - "$1" "$2" "$3" <<'PY'
+    "$ORION_TEST_PYTHON" - "$1" "$2" "$3" <<'PY'
 import sys
 from pathlib import Path
 
@@ -106,16 +106,16 @@ PY
     run bash "$SCRIPT" --no-bg-orchestrator --minimal
     [ "$status" -eq 0 ]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    [ ! -f "$JARVIS_HOME/anon_id" ]
-    assert_analytics_preference "$JARVIS_HOME/config.toml" false false
+    [ ! -f "$ORION_HOME/anon_id" ]
+    assert_analytics_preference "$ORION_HOME/config.toml" false false
 }
 
 @test "explicit analytics flag sends beacons and persists enabled" {
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
     grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    [ -s "$JARVIS_HOME/anon_id" ]
-    assert_analytics_preference "$JARVIS_HOME/config.toml" true true
+    [ -s "$ORION_HOME/anon_id" ]
+    assert_analytics_preference "$ORION_HOME/config.toml" true true
 }
 
 @test "Enter at dedicated terminal prompt consents before the first beacon" {
@@ -123,15 +123,15 @@ PY
     [ "$status" -eq 0 ]
     [[ "$output" == *"Press Enter or Y to consent, or N to decline"* ]]
     grep -q '"event":"install_started"' "$CURL_STUB_LOG"
-    assert_analytics_preference "$JARVIS_HOME/config.toml" true true
+    assert_analytics_preference "$ORION_HOME/config.toml" true true
 }
 
 @test "N at terminal prompt declines every installer beacon" {
     run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["N\n"]'
     [ "$status" -eq 0 ]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    [ ! -f "$JARVIS_HOME/anon_id" ]
-    assert_analytics_preference "$JARVIS_HOME/config.toml" false true
+    [ ! -f "$ORION_HOME/anon_id" ]
+    assert_analytics_preference "$ORION_HOME/config.toml" false true
 }
 
 @test "invalid answer retries without silently consenting" {
@@ -145,26 +145,26 @@ PY
     run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["\u0004"]'
     [ "$status" -eq 0 ]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    [ ! -f "$JARVIS_HOME/anon_id" ]
-    assert_analytics_preference "$JARVIS_HOME/config.toml" false false
+    [ ! -f "$ORION_HOME/anon_id" ]
+    assert_analytics_preference "$ORION_HOME/config.toml" false false
 }
 
 @test "declining on a rerun persists despite skipped config creation" {
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
-    : > "$JARVIS_STUB_LOG"
+    : > "$ORION_STUB_LOG"
     : > "$CURL_STUB_LOG"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --no-analytics
     [ "$status" -eq 0 ]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    ! grep -q '_bootstrap' "$JARVIS_STUB_LOG"
-    assert_analytics_preference "$JARVIS_HOME/config.toml" false true
+    ! grep -q '_bootstrap' "$ORION_STUB_LOG"
+    assert_analytics_preference "$ORION_HOME/config.toml" false true
 }
 
 @test "rerun saves consent with an older CLI and preserves existing TOML" {
     run bash "$SCRIPT" --no-bg-orchestrator --minimal
     [ "$status" -eq 0 ]
-    cat > "$JARVIS_HOME/config.toml" <<'TOML'
+    cat > "$ORION_HOME/config.toml" <<'TOML'
 # Preserve user settings and comments.
 [engine]
 default = "ollama"
@@ -172,40 +172,40 @@ default = "ollama"
 enabled = false # Previous choice.
 flush_at_size = 7
 TOML
-    run "$JARVIS_HOME/.venv/bin/jarvis" config set analytics.choice_recorded true
+    run "$ORION_HOME/.venv/bin/orion" config set analytics.choice_recorded true
     [ "$status" -eq 1 ]
-    : > "$JARVIS_STUB_LOG"
+    : > "$ORION_STUB_LOG"
     : > "$UV_STUB_LOG"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
     [ ! -s "$UV_STUB_LOG" ]
-    [ ! -s "$JARVIS_STUB_LOG" ]
-    assert_analytics_preference "$JARVIS_HOME/config.toml" true true
-    grep -q '# Preserve user settings and comments.' "$JARVIS_HOME/config.toml"
-    grep -q '# Previous choice.' "$JARVIS_HOME/config.toml"
-    grep -q 'default = "ollama"' "$JARVIS_HOME/config.toml"
-    grep -q 'flush_at_size = 7' "$JARVIS_HOME/config.toml"
+    [ ! -s "$ORION_STUB_LOG" ]
+    assert_analytics_preference "$ORION_HOME/config.toml" true true
+    grep -q '# Preserve user settings and comments.' "$ORION_HOME/config.toml"
+    grep -q '# Previous choice.' "$ORION_HOME/config.toml"
+    grep -q 'default = "ollama"' "$ORION_HOME/config.toml"
+    grep -q 'flush_at_size = 7' "$ORION_HOME/config.toml"
 }
 
-@test "consent respects JARVIS_CONFIG instead of changing the default config" {
+@test "consent respects ORION_CONFIG instead of changing the default config" {
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --no-analytics
     [ "$status" -eq 0 ]
-    export JARVIS_CONFIG="$TEST_TMPDIR/custom config.toml"
-    printf '# Custom config\n[engine]\ndefault = "ollama"\n' > "$JARVIS_CONFIG"
+    export ORION_CONFIG="$TEST_TMPDIR/custom config.toml"
+    printf '# Custom config\n[engine]\ndefault = "ollama"\n' > "$ORION_CONFIG"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
-    assert_analytics_preference "$JARVIS_CONFIG" true true
-    assert_analytics_preference "$JARVIS_HOME/config.toml" false true
-    grep -q '# Custom config' "$JARVIS_CONFIG"
+    assert_analytics_preference "$ORION_CONFIG" true true
+    assert_analytics_preference "$ORION_HOME/config.toml" false true
+    grep -q '# Custom config' "$ORION_CONFIG"
 }
 
-@test "consent follows the runtime XDG path when JARVIS_HOME is unset" {
-    unset JARVIS_HOME
+@test "consent follows the runtime XDG path when ORION_HOME is unset" {
+    unset ORION_HOME
     export XDG_DATA_HOME="$TEST_TMPDIR/xdg data"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
-    assert_analytics_preference "$XDG_DATA_HOME/jarvis/config.toml" true true
-    [ ! -f "$HOME/.jarvis/config.toml" ]
+    assert_analytics_preference "$XDG_DATA_HOME/orion/config.toml" true true
+    [ ! -f "$HOME/.orion/config.toml" ]
 }
 
 @test "contradictory analytics flags are rejected" {
@@ -229,29 +229,29 @@ IDEOF
     echo "$output" | grep -qi "root"
 }
 
-@test "creates ~/.jarvis directory tree" {
+@test "creates ~/.orion directory tree" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
-    [ -d "$JARVIS_HOME/src" ]
-    [ -d "$JARVIS_HOME/.state" ]
-    [ -d "$JARVIS_HOME/.scripts" ]
+    [ -d "$ORION_HOME/src" ]
+    [ -d "$ORION_HOME/.state" ]
+    [ -d "$ORION_HOME/.scripts" ]
 }
 
 @test "writes install-state.json on success" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
-    [ -f "$JARVIS_HOME/.state/install-state.json" ]
+    [ -f "$ORION_HOME/.state/install-state.json" ]
 }
 
-@test "calls git clone for the Jarvis repo" {
+@test "calls git clone for the ORION repo" {
     run bash "$SCRIPT" --no-bg-orchestrator
     grep -q "clone" "$GIT_STUB_LOG"
 }
 
-@test "creates jarvis symlink in ~/.local/bin" {
+@test "creates orion symlink in ~/.local/bin" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
-    [ -L "$FAKE_HOME/.local/bin/jarvis" ] || [ -f "$FAKE_HOME/.local/bin/jarvis" ]
+    [ -L "$FAKE_HOME/.local/bin/orion" ] || [ -f "$FAKE_HOME/.local/bin/orion" ]
 }
 
 @test "is idempotent — second run skips completed steps" {
@@ -264,9 +264,9 @@ IDEOF
 }
 
 @test "detects WSL2 and writes platform note to install-state" {
-    JARVIS_FORCE_WSL=1 run bash "$SCRIPT" --no-bg-orchestrator
+    ORION_FORCE_WSL=1 run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
-    grep -q "wsl" "$JARVIS_HOME/.state/install-state.json"
+    grep -q "wsl" "$ORION_HOME/.state/install-state.json"
 }
 
 @test "fails loudly when git is missing" {
@@ -339,9 +339,9 @@ IDEOF
     PATH="$no_py_stubs" run bash "$SCRIPT" --no-bg-orchestrator --minimal
     [ "$status" -eq 0 ]
     # State file was still written (mark_done is Python-free).
-    [ -f "$JARVIS_HOME/.state/install-state.json" ]
+    [ -f "$ORION_HOME/.state/install-state.json" ]
     # And it still has valid-looking JSON for state_done's grep.
-    grep -q '"install_uv":' "$JARVIS_HOME/.state/install-state.json"
+    grep -q '"install_uv":' "$ORION_HOME/.state/install-state.json"
 }
 
 @test "mark_done is idempotent — second mark of same key doesn't duplicate" {
@@ -349,13 +349,13 @@ IDEOF
     [ "$status" -eq 0 ]
     # Capture first state file
     local first_count
-    first_count="$(grep -c '"install_uv":' "$JARVIS_HOME/.state/install-state.json")"
+    first_count="$(grep -c '"install_uv":' "$ORION_HOME/.state/install-state.json")"
     [ "$first_count" -eq 1 ]
     # Second run reuses state — keys should not duplicate even if some path re-marks.
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
     local second_count
-    second_count="$(grep -c '"install_uv":' "$JARVIS_HOME/.state/install-state.json")"
+    second_count="$(grep -c '"install_uv":' "$ORION_HOME/.state/install-state.json")"
     [ "$second_count" -eq 1 ]
 }
 

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.agents.orchestrator import OrchestratorAgent
-from jarvis.core.types import ToolResult
-from jarvis.engine._stubs import InferenceEngine
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.agents.orchestrator import OrchestratorAgent
+from orion.core.types import ToolResult
+from orion.engine._stubs import InferenceEngine
+from orion.tools._stubs import BaseTool, ToolSpec
 
 # -- Mocks -------------------------------------------------------------------
 

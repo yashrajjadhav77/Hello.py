@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
   phone.ran = [];
 });
-const routines = () => JSON.parse(kept.get('jarvis.phone.routines') ?? '[]');
+const routines = () => JSON.parse(kept.get('orion.phone.routines') ?? '[]');
 const actions = () => phone.ran.map((c) => c.action);
 
 it.each([
@@ -32,7 +32,7 @@ it.each(['', 'make me a coffee', 'volume 40 and make me a coffee', 'and then'])(
 
 it.each([
   ['When I say movie time, volume 40, turn off the flashlight and open YouTube.', 'movie time', ['volume 40', 'turn off the flashlight', 'open YouTube']],
-  ['hey Jarvis, when I say movie time volume 40 and open YouTube', 'movie time', ['volume 40', 'open YouTube']], // as speech arrives
+  ['hey ORION, when I say movie time volume 40 and open YouTube', 'movie time', ['volume 40', 'open YouTube']], // as speech arrives
   ['whenever I say “gym time”: play music and volume 80', 'gym time', ['play music', 'volume 80']],
   ['mute and set an alarm for 6 am when I say good night', 'good night', ['mute', 'set an alarm for 6 am']],
   ['create a routine called focus mute and set a timer for 25 minutes', 'focus', ['mute', 'set a timer for 25 minutes']],
@@ -47,7 +47,7 @@ it.each([
 
 it('does the steps in order when you say the phrase, however it is written', async () => {
   await routineCommand('when I get home, volume 60, turn on the flashlight and open Maps');
-  expect(await routineCommand('Jarvis, I am home!')).toBe('volume. torch. open.');
+  expect(await routineCommand('ORION, I am home!')).toBe('volume. torch. open.');
   expect(actions()).toEqual(['volume', 'torch', 'open']);
   expect(await routineCommand('I am home now, what should I cook?')).toBeNull();
 });
@@ -97,8 +97,8 @@ it.each([
 });
 
 it('starts empty when what was kept is broken', async () => {
-  kept.set('jarvis.phone.routines', '{oops');
+  kept.set('orion.phone.routines', '{oops');
   expect(await routineCommand('my routines')).toMatch(/no routines yet/);
-  kept.set('jarvis.phone.routines', '[{"say":"x"},5,null]');
+  kept.set('orion.phone.routines', '[{"say":"x"},5,null]');
   expect(await routineCommand('my routines')).toMatch(/no routines yet/);
 });

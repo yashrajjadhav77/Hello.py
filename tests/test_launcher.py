@@ -1,4 +1,4 @@
-"""Start Jarvis.cmd's launcher: its checks, and how it reads the app starting up."""
+"""Start ORION.cmd's launcher: its checks, and how it reads the app starting up."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import first_run, launcher
+from orion import first_run, launcher
 
 
 @pytest.fixture(autouse=True)
@@ -33,17 +33,17 @@ def texts(checks):
 
 
 def test_provider_without_its_key_warns():
-    found = launcher.check_ai({"JARVIS_PROVIDER": "nvidia"})
+    found = launcher.check_ai({"ORION_PROVIDER": "nvidia"})
     assert (False, "NVIDIA_API_KEY is empty: cloud answers will fail") in texts(found)
 
 
 def test_provider_with_its_key_is_fine():
-    found = launcher.check_ai({"JARVIS_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
+    found = launcher.check_ai({"ORION_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
     assert all(c.ok for c in found)
 
 
 def test_unknown_provider_warns():
-    assert not launcher.check_ai({"JARVIS_PROVIDER": "nope"})[0].ok
+    assert not launcher.check_ai({"ORION_PROVIDER": "nope"})[0].ok
 
 
 def test_no_provider_and_no_omniroute_means_local_only(monkeypatch):
@@ -80,7 +80,7 @@ def test_saved_ollama_and_models_are_checked(ollama):
     keys = {
         "OLLAMA_HOST": "http://192.168.1.20:11434",
         "OMNIROUTE_LOCAL_FALLBACK": "coder:7b",
-        "JARVIS_VISION_MODEL": "qwen3.5:2b",
+        "ORION_VISION_MODEL": "qwen3.5:2b",
     }
     assert texts(launcher.check_local(keys)) == [
         (True, "Ollama at http://192.168.1.20:11434"),
@@ -117,12 +117,12 @@ class Proc:
 
 
 def line(level, msg):
-    return f"2026-12-20 20:00:00,000 {level} jarvis.desktop: {msg}\n"
+    return f"2026-12-20 20:00:00,000 {level} orion.desktop: {msg}\n"
 
 
 def test_follow_succeeds_once_the_server_and_mic_are_up(tmp_path, monkeypatch):
     log = tmp_path / "desktop.log"
-    log.write_text(line("INFO", "Starting Jarvis server") + line("INFO", "Ears ready"))
+    log.write_text(line("INFO", "Starting ORION server") + line("INFO", "Ears ready"))
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: True)
     assert launcher.follow(Proc(), log, 0) is True
 
@@ -130,7 +130,7 @@ def test_follow_succeeds_once_the_server_and_mic_are_up(tmp_path, monkeypatch):
 def test_follow_fails_on_the_apps_error(tmp_path, monkeypatch):
     log = tmp_path / "desktop.log"
     log.write_text(
-        line("ERROR", "Jarvis isn't running: The Jarvis server didn't start")
+        line("ERROR", "ORION isn't running: The ORION server didn't start")
     )
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: False)
     assert launcher.follow(Proc(), log, 0) is False
@@ -163,8 +163,8 @@ def test_say_prints_a_line(capsys):
 
 
 def test_custom_provider_without_its_address_warns():
-    found = launcher.check_ai({"JARVIS_PROVIDER": "custom", "JARVIS_API_KEY": "k"})
-    assert (False, "JARVIS_API_BASE is empty for 'custom'") in texts(found)
+    found = launcher.check_ai({"ORION_PROVIDER": "custom", "ORION_API_KEY": "k"})
+    assert (False, "ORION_API_BASE is empty for 'custom'") in texts(found)
 
 
 def test_installed_omniroute_is_the_ai_without_a_provider(monkeypatch):
@@ -176,8 +176,8 @@ def test_install_check_finds_missing_packages_and_node(tmp_path, monkeypatch):
     monkeypatch.setattr(launcher, "ROOT", tmp_path)
     monkeypatch.setattr(launcher.shutil, "which", lambda name: None)
     found = texts(launcher.check_install())
-    assert (False, "The Jarvis window's packages aren't installed") in found
-    assert (False, "Node.js isn't on PATH: the Jarvis window can't open") in found
+    assert (False, "The ORION window's packages aren't installed") in found
+    assert (False, "Node.js isn't on PATH: the ORION window can't open") in found
 
 
 def test_install_check_is_quiet_when_all_is_there(tmp_path, monkeypatch):
@@ -224,11 +224,11 @@ class FakeProcess:
         self.terminated = True
 
 
-def test_desktop_processes_are_only_jarviss_app_and_not_this_launcher(monkeypatch):
+def test_desktop_processes_are_only_orions_app_and_not_this_launcher(monkeypatch):
     import psutil
 
-    tray = FakeProcess(11, ["pythonw", "-m", "jarvis.jarvis_desktop", "--open"])
-    this_launcher = FakeProcess(launcher.os.getpid(), ["x", "jarvis.jarvis_desktop"])
+    tray = FakeProcess(11, ["pythonw", "-m", "orion.orion_desktop", "--open"])
+    this_launcher = FakeProcess(launcher.os.getpid(), ["x", "orion.orion_desktop"])
     other_app = FakeProcess(12, ["notepad.exe"])
     no_cmdline = FakeProcess(13, None)
     monkeypatch.setattr(
@@ -250,7 +250,7 @@ def test_desktop_processes_reads_the_command_line_itself(monkeypatch):
     import psutil
 
     asked = []
-    tray = FakeProcess(31, ["pythonw", "-m", "jarvis.jarvis_desktop"])
+    tray = FakeProcess(31, ["pythonw", "-m", "orion.orion_desktop"])
 
     def fake_process_iter(*attrs, **kwargs):
         asked.append((attrs, kwargs))
@@ -267,7 +267,7 @@ def test_desktop_processes_skips_a_process_whose_command_line_is_refused(
     """Windows refuses a protected process's command line: OSError [WinError 299]."""
     import psutil
 
-    tray = FakeProcess(41, ["pythonw", "-m", "jarvis.jarvis_desktop", "--open"])
+    tray = FakeProcess(41, ["pythonw", "-m", "orion.orion_desktop", "--open"])
 
     class Protected(FakeProcess):
         def cmdline(self):
@@ -289,7 +289,7 @@ def test_stop_ends_each_copy_and_its_children(monkeypatch):
     import psutil
 
     child = FakeProcess(2, ["vite"])
-    tray = FakeProcess(1, ["jarvis.jarvis_desktop"], children=[child])
+    tray = FakeProcess(1, ["orion.orion_desktop"], children=[child])
     waited = []
     monkeypatch.setattr(
         psutil, "wait_procs", lambda procs, timeout: waited.extend(procs)
@@ -306,7 +306,7 @@ def test_stop_skips_a_copy_that_already_exited(monkeypatch):
             raise psutil.NoSuchProcess(self.pid)
 
     monkeypatch.setattr(psutil, "wait_procs", lambda procs, timeout: None)
-    launcher.stop([ExitedProcess(1, ["jarvis.jarvis_desktop"])])  # no error
+    launcher.stop([ExitedProcess(1, ["orion.orion_desktop"])])  # no error
 
 
 def test_listening_ports_finds_an_open_port_quickly():
@@ -336,7 +336,7 @@ def test_server_up_asks_only_listening_ports(monkeypatch):
     def fake_get(url, timeout):
         asked_urls.append(url)
         if ":8001/" in url:
-            raise launcher.httpx.ConnectError("not jarvis")
+            raise launcher.httpx.ConnectError("not orion")
         return Health()
 
     monkeypatch.setattr(launcher.httpx, "get", fake_get)
@@ -364,7 +364,7 @@ def clock(monkeypatch):
 def test_wait_for_start_waits_for_a_copy_that_is_starting(clock, monkeypatch):
     answers = iter([False, False, True])
     monkeypatch.setattr(launcher, "server_up", lambda: next(answers))
-    starting = FakeProcess(1, ["jarvis.jarvis_desktop"], started=clock["s"] - 5)
+    starting = FakeProcess(1, ["orion.orion_desktop"], started=clock["s"] - 5)
     assert launcher.wait_for_start([starting]) is True
 
 
@@ -412,7 +412,7 @@ def test_start_app_runs_the_desktop_app_hidden_and_detached(monkeypatch):
     )
     launcher.start_app()
     ((cmd, kw),) = started_commands
-    assert cmd[1:] == ["-m", "jarvis.jarvis_desktop", "--open"]
+    assert cmd[1:] == ["-m", "orion.orion_desktop", "--open"]
     assert kw["stdin"] is launcher.subprocess.DEVNULL
 
 
@@ -442,8 +442,8 @@ def test_follow_shows_progress_ports_and_warnings(tmp_path, monkeypatch, printed
     log = tmp_path / "desktop.log"
     log.write_text(
         "not a log line\n"
-        + line("INFO", "Default ports are used; Jarvis uses API 8001, HUD 5174")
-        + line("INFO", "Starting Jarvis server")
+        + line("INFO", "Default ports are used; ORION uses API 8001, HUD 5174")
+        + line("INFO", "Starting ORION server")
         + line("WARNING", "OmniRoute didn't start")
         + line("ERROR", "Something else went wrong")
         + line("INFO", "Ears ready")
@@ -456,11 +456,11 @@ def test_follow_shows_progress_ports_and_warnings(tmp_path, monkeypatch, printed
     assert asked_ports == [8001]
     assert printed == [
         "  Ports taken by another app: using 8001 and 5174",
-        "  Starting the Jarvis server...",
+        "  Starting the ORION server...",
         "  [!] OmniRoute didn't start",
         "  [X] Something else went wrong",
         "  Microphone ready.",
-        "  The Jarvis server is up.",
+        "  The ORION server is up.",
     ]
 
 
@@ -477,7 +477,7 @@ def test_follow_gives_up_after_the_start_timeout(tmp_path, monkeypatch, clock, p
     log.write_text("")
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: False)
     assert launcher.follow(Proc(), log, 0) is False
-    assert printed[-1] == "  [X] Jarvis didn't come up within 4 minutes."
+    assert printed[-1] == "  [X] ORION didn't come up within 4 minutes."
 
 
 def test_show_log_tail_prints_the_last_15_lines(tmp_path, printed):
@@ -553,10 +553,10 @@ def start(monkeypatch, tmp_path):
     return state
 
 
-def test_main_starts_jarvis(start, printed):
+def test_main_starts_orion(start, printed):
     assert launcher.main([]) == 0
     assert start["app_starts"] == 1
-    assert printed[-2].startswith("[OK] Jarvis is running")
+    assert printed[-2].startswith("[OK] ORION is running")
 
 
 def test_main_with_no_start_only_checks(start):
@@ -617,18 +617,18 @@ def test_a_copy_that_wont_stop_is_reported(start, printed):
 def test_main_reports_an_app_that_cant_start(start, printed):
     start["start_error"] = OSError("no pythonw")
     assert launcher.main([]) == 1
-    assert printed[-1] == "[X] Couldn't start Jarvis: no pythonw"
+    assert printed[-1] == "[X] Couldn't start ORION: no pythonw"
 
 
 def test_main_reports_a_failed_start_with_the_log(start, tmp_path, printed):
     (tmp_path / "desktop.log").write_text("")
     start["follow_result"] = False
     assert launcher.main([]) == 1
-    assert "Jarvis didn't start." in printed[-2]
+    assert "ORION didn't start." in printed[-2]
 
 
-def test_start_jarvis_cmd_runs_the_module(monkeypatch, tmp_path):
-    """`python -m jarvis.launcher` is what Start Jarvis.cmd runs."""
+def test_start_orion_cmd_runs_the_module(monkeypatch, tmp_path):
+    """`python -m orion.launcher` is what Start ORION.cmd runs."""
     import runpy
     import warnings
 
@@ -640,7 +640,7 @@ def test_start_jarvis_cmd_runs_the_module(monkeypatch, tmp_path):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)  # already imported: expected
         with pytest.raises(SystemExit) as exit_info:
-            runpy.run_module("jarvis.launcher", run_name="__main__")
+            runpy.run_module("orion.launcher", run_name="__main__")
     assert exit_info.value.code == 0
 
 
@@ -783,14 +783,14 @@ def test_both_shortcuts_are_written(profile, written):
     programs, desktop = profile
     made = launcher.install_shortcuts()
 
-    assert made == [programs / "Jarvis.lnk", desktop / "Jarvis.lnk"]
+    assert made == [programs / "ORION.lnk", desktop / "ORION.lnk"]
     assert all(link.exists() for link in made)
     assert [entry["lnk"] for entry in written["links"]] == made
 
 
 def test_the_shortcut_starts_the_console_script_in_its_own_folder(profile, written):
     programs, _ = profile
-    launcher.write_shortcut(programs / "Jarvis.lnk")
+    launcher.write_shortcut(programs / "ORION.lnk")
 
     (told,) = written["links"]
     assert told["target"] == launcher.ROOT / launcher.TARGET_NAME
@@ -812,17 +812,17 @@ def test_a_profile_called_anything_is_written_as_it_is(
         "_shell_folder",
         {"Programs": programs, "Desktop": desktop}.get,
     )
-    monkeypatch.setattr(launcher, "ROOT", home / "Jarvis")
-    (home / "Jarvis").mkdir()
-    (home / "Jarvis" / launcher.TARGET_NAME).write_text("@echo off\n", encoding="utf-8")
+    monkeypatch.setattr(launcher, "ROOT", home / "ORION")
+    (home / "ORION").mkdir()
+    (home / "ORION" / launcher.TARGET_NAME).write_text("@echo off\n", encoding="utf-8")
 
     made = launcher.install_shortcuts()
 
-    assert made == [programs / "Jarvis.lnk", desktop / "Jarvis.lnk"]
-    assert com["path"] == str(home / "Jarvis" / launcher.TARGET_NAME)
-    assert com["workdir"] == str(home / "Jarvis")
+    assert made == [programs / "ORION.lnk", desktop / "ORION.lnk"]
+    assert com["path"] == str(home / "ORION" / launcher.TARGET_NAME)
+    assert com["workdir"] == str(home / "ORION")
     assert com["description"] == launcher.SHORTCUT_DESCRIPTION
-    assert com["saved"] == str(desktop / "Jarvis.lnk")
+    assert com["saved"] == str(desktop / "ORION.lnk")
     assert com["remember"] is True
 
 
@@ -841,7 +841,7 @@ def test_one_drives_desktop_is_the_one_written_to(tmp_path, monkeypatch, written
 
     made = launcher.install_shortcuts()
 
-    assert made == [programs / "Jarvis.lnk", desktop / "Jarvis.lnk"]
+    assert made == [programs / "ORION.lnk", desktop / "ORION.lnk"]
     assert not (home / "Desktop").exists()
 
 
@@ -913,10 +913,10 @@ def test_a_quote_in_a_folder_is_just_a_character(profile, written, tmp_path):
     odd = tmp_path / "it's a folder"
     odd.mkdir()
 
-    launcher.write_shortcut(odd / "Jarvis.lnk")
+    launcher.write_shortcut(odd / "ORION.lnk")
 
     (told,) = written["links"]
-    assert told["lnk"] == odd / "Jarvis.lnk"
+    assert told["lnk"] == odd / "ORION.lnk"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the reason is for elsewhere")
@@ -926,15 +926,15 @@ def test_without_windows_the_reason_is_windows(profile):
 
 
 def test_the_flag_makes_the_shortcuts_and_starts_nothing(profile, written, monkeypatch):
-    """--shortcut is a setup action on its own: it must not start a second Jarvis."""
+    """--shortcut is a setup action on its own: it must not start a second ORION."""
     monkeypatch.setattr(
-        launcher, "start_app", lambda: pytest.fail("--shortcut must not start Jarvis")
+        launcher, "start_app", lambda: pytest.fail("--shortcut must not start ORION")
     )
     lines = []
     monkeypatch.setattr(launcher, "say", lines.append)
 
     assert launcher.main(["--shortcut"]) == 0
-    assert any("Jarvis.lnk" in line for line in lines)
+    assert any("ORION.lnk" in line for line in lines)
 
 
 def test_a_profile_with_neither_folder_says_why(profile, written, monkeypatch):

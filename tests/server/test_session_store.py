@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.server.session_store import SessionStore
+from orion.server.session_store import SessionStore
 
 
 @pytest.fixture

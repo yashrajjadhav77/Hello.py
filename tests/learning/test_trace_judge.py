@@ -1,11 +1,11 @@
-"""Tests for jarvis.optimize.feedback.judge module."""
+"""Tests for orion.optimize.feedback.judge module."""
 
 from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.learning.optimize.feedback.judge import TraceJudge, _parse_score
+from orion.core.types import StepType, Trace, TraceStep
+from orion.learning.optimize.feedback.judge import TraceJudge, _parse_score
 
 # ---------------------------------------------------------------------------
 # _parse_score unit tests

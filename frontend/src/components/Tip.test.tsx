@@ -12,13 +12,13 @@ const bubbleId = (html: string): string => {
 describe('Tip', () => {
   it('renders the trigger and an accessible tooltip bubble', () => {
     const html = renderToStaticMarkup(
-      <Tip text="Vision mode: show Jarvis anything through your webcam">
+      <Tip text="Vision mode: show ORION anything through your webcam">
         <button type="button">Vision mode</button>
       </Tip>,
     );
     expect(html).toContain('Vision mode');
     expect(html).toContain('role="tooltip"');
-    expect(html).toContain('Vision mode: show Jarvis anything through your webcam');
+    expect(html).toContain('Vision mode: show ORION anything through your webcam');
     expect(html).toContain('jv-tip jv-tip-top');
   });
 
@@ -61,7 +61,7 @@ describe('Tip', () => {
     const html = renderToStaticMarkup(
       <label>
         <span>Look</span>
-        <Tip text="How Jarvis looks on screen">
+        <Tip text="How ORION looks on screen">
           <select defaultValue="orb">
             <option value="orb">Orb</option>
           </select>

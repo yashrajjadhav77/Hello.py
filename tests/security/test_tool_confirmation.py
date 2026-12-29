@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from jarvis.core.types import ToolCall, ToolResult
-from jarvis.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from orion.core.types import ToolCall, ToolResult
+from orion.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Test tool helpers

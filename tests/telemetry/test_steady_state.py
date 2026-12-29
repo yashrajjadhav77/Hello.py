@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.telemetry.steady_state import (
+from orion.telemetry.steady_state import (
     SteadyStateConfig,
     SteadyStateDetector,
     SteadyStateResult,

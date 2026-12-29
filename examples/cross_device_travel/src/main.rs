@@ -1,4 +1,4 @@
-use jarvis_cross_device_travel::travel::{run_demo, Scenario};
+use orion_cross_device_travel::travel::{run_demo, Scenario};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {

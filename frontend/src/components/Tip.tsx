@@ -16,7 +16,7 @@ export type TipSide = 'top' | 'bottom' | 'left' | 'right';
  *
  * Keyboard focus, not any focus: `:focus-within` also matches a mouse click, which
  * left the bubble hanging over the menu its button had just opened. The CSS uses
- * `:has(:focus-visible)` instead (see `.jv-tip` in JarvisPage).
+ * `:has(:focus-visible)` instead (see `.jv-tip` in OrionPage).
  *
  * The wrapper is `inline-flex` so it can sit beside an icon, and the drawer restyles
  * it as a column so it can wrap a label's text *and* its field: focusing the field

@@ -1,9 +1,9 @@
-"""Tests for jarvis.optimize.store module."""
+"""Tests for orion.optimize.store module."""
 
 from __future__ import annotations
 
-from jarvis.learning.optimize.store import OptimizationStore
-from jarvis.learning.optimize.types import (
+from orion.learning.optimize.store import OptimizationStore
+from orion.learning.optimize.types import (
     OptimizationRun,
     SampleScore,
     SearchDimension,

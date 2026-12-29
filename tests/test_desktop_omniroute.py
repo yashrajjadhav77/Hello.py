@@ -1,10 +1,10 @@
-"""The desktop launcher starts OmniRoute only when Jarvis is configured to use it."""
+"""The desktop launcher starts OmniRoute only when ORION is configured to use it."""
 
 from __future__ import annotations
 
 import pytest
 
-jarvis_desktop = pytest.importorskip("jarvis.jarvis_desktop")
+orion_desktop = pytest.importorskip("orion.orion_desktop")
 
 
 @pytest.mark.parametrize(
@@ -23,4 +23,4 @@ def test_uses_local_omniroute(monkeypatch, url, expected):
         monkeypatch.delenv("OMNIROUTE_URL", raising=False)
     else:
         monkeypatch.setenv("OMNIROUTE_URL", url)
-    assert jarvis_desktop._uses_local_omniroute() is expected
+    assert orion_desktop._uses_local_omniroute() is expected

@@ -1,4 +1,4 @@
-"""Tests for jarvis.evals.backends.external.openclaw.OpenClawBackend."""
+"""Tests for orion.evals.backends.external.openclaw.OpenClawBackend."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-from jarvis.evals.backends.external._subprocess_runner import SubprocessResult
-from jarvis.evals.backends.external.openclaw import OpenClawBackend
-from jarvis.evals.comparison.third_party import (
+from orion.evals.backends.external._subprocess_runner import SubprocessResult
+from orion.evals.backends.external.openclaw import OpenClawBackend
+from orion.evals.comparison.third_party import (
     CommitDriftError,
     ThirdPartyConfig,
     ThirdPartyEntry,
@@ -24,7 +24,7 @@ def _fake_third_party(tmp_path: Path) -> ThirdPartyConfig:
                 path=tmp_path,
                 pinned_commit="def456",
                 runner_script=(
-                    "src/jarvis/evals/backends/external/_runners/openclaw_runner.mjs"
+                    "src/orion/evals/backends/external/_runners/openclaw_runner.mjs"
                 ),
                 node_executable="",
             )
@@ -39,14 +39,14 @@ class TestOpenClawBackend:
         cfg = _fake_third_party(tmp_path)
         with (
             patch(
-                "jarvis.evals.backends.external.openclaw.load_third_party_config",
+                "orion.evals.backends.external.openclaw.load_third_party_config",
                 return_value=cfg,
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.verify_commit_pin",
+                "orion.evals.backends.external.openclaw.verify_commit_pin",
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.run_one_shot",
+                "orion.evals.backends.external.openclaw.run_one_shot",
             ) as mock_run,
         ):
             mock_run.return_value = SubprocessResult(
@@ -85,14 +85,14 @@ class TestOpenClawBackend:
         cfg = _fake_third_party(tmp_path)
         with (
             patch(
-                "jarvis.evals.backends.external.openclaw.load_third_party_config",
+                "orion.evals.backends.external.openclaw.load_third_party_config",
                 return_value=cfg,
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.verify_commit_pin",
+                "orion.evals.backends.external.openclaw.verify_commit_pin",
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.run_one_shot",
+                "orion.evals.backends.external.openclaw.run_one_shot",
             ) as mock_run,
         ):
             mock_run.return_value = SubprocessResult(
@@ -130,14 +130,14 @@ class TestOpenClawBackend:
         cfg = _fake_third_party(tmp_path)
         with (
             patch(
-                "jarvis.evals.backends.external.openclaw.load_third_party_config",
+                "orion.evals.backends.external.openclaw.load_third_party_config",
                 return_value=cfg,
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.verify_commit_pin",
+                "orion.evals.backends.external.openclaw.verify_commit_pin",
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.run_one_shot",
+                "orion.evals.backends.external.openclaw.run_one_shot",
             ) as mock_run,
         ):
             mock_run.return_value = SubprocessResult(
@@ -165,11 +165,11 @@ class TestOpenClawBackend:
         cfg = _fake_third_party(tmp_path)
         with (
             patch(
-                "jarvis.evals.backends.external.openclaw.load_third_party_config",
+                "orion.evals.backends.external.openclaw.load_third_party_config",
                 return_value=cfg,
             ),
             patch(
-                "jarvis.evals.backends.external.openclaw.verify_commit_pin",
+                "orion.evals.backends.external.openclaw.verify_commit_pin",
                 side_effect=CommitDriftError("drift!"),
             ),
         ):

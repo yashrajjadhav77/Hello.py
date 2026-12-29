@@ -7,14 +7,14 @@ from unittest.mock import MagicMock
 
 from rich.console import Console
 
-from jarvis.bench._stubs import BenchmarkResult
-from jarvis.cli.bench_cmd import _render_stats_table
+from orion.bench._stubs import BenchmarkResult
+from orion.cli.bench_cmd import _render_stats_table
 
 
 class TestLatencyBenchmarkStats:
     def test_latency_includes_std(self):
         """LatencyBenchmark should include std_latency in metrics."""
-        from jarvis.bench.latency import LatencyBenchmark
+        from orion.bench.latency import LatencyBenchmark
 
         bench = LatencyBenchmark()
         engine = MagicMock()

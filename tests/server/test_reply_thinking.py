@@ -9,8 +9,8 @@ pytest.importorskip("fastapi")
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from jarvis.server import assistant_tools  # noqa: E402
-from jarvis.server import jarvis_brain as b  # noqa: E402
+from orion.server import assistant_tools  # noqa: E402
+from orion.server import orion_brain as b  # noqa: E402
 
 MSGS = [{"role": "user", "content": "What's the capital of France?"}]
 
@@ -80,9 +80,9 @@ def test_both_reply_routes_drop_it(brain, monkeypatch, pieces):
     assert "think" not in "".join(brain.reply_stream("t", MSGS))
 
     app = FastAPI()
-    app.include_router(brain.jarvis_router)
+    app.include_router(brain.orion_router)
     res = TestClient(app, base_url="http://127.0.0.1").post(
-        "/v1/jarvis/reply/stream", json={"messages": MSGS}
+        "/v1/orion/reply/stream", json={"messages": MSGS}
     )
     assert res.text.strip().endswith("Paris is the capital.")
     assert "think" not in res.text

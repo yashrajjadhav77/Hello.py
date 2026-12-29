@@ -25,5 +25,5 @@ jobs:
 
       - name: Run bats tests
         env:
-          JARVIS_TEST_PYTHON: /usr/bin/python3
+          ORION_TEST_PYTHON: /usr/bin/python3
         run: bats tests/install/bash/

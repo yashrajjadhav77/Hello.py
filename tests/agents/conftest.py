@@ -6,17 +6,17 @@ import pytest
 
 from tests.agents.fake_engine import FakeEngine
 from tests.agents.scenario_harness import FakeSystem, ScenarioHarness
-from jarvis.agents.executor import AgentExecutor
-from jarvis.agents.manager import AgentManager
-from jarvis.agents.scheduler import AgentScheduler
-from jarvis.core.events import EventBus
+from orion.agents.executor import AgentExecutor
+from orion.agents.manager import AgentManager
+from orion.agents.scheduler import AgentScheduler
+from orion.core.events import EventBus
 
 
 @pytest.fixture
 def scenario_harness(tmp_path):
     """Wire up real components for agent lifecycle testing."""
-    from jarvis.agents.monitor_operative import MonitorOperativeAgent
-    from jarvis.core.registry import AgentRegistry
+    from orion.agents.monitor_operative import MonitorOperativeAgent
+    from orion.core.registry import AgentRegistry
 
     # Re-register agent types (conftest auto-clears registries)
     if not AgentRegistry.contains("monitor_operative"):

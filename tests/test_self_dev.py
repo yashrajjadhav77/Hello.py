@@ -1,5 +1,5 @@
 from tests.clock_fakes import own_clock
-from jarvis.server import self_dev
+from orion.server import self_dev
 
 
 def test_protected_files_are_refused():
@@ -7,12 +7,12 @@ def test_protected_files_are_refused():
         "AGENTS.md",
         "scripts/regress.py",
         ".github/workflows/ci.yml",
-        "src/jarvis/server/self_dev.py",
+        "src/orion/server/self_dev.py",
         "uv.lock",
         "frontend/package-lock.json",
     ):
         assert self_dev.PROTECTED.match(f), f
-    for f in ("src/jarvis/jarvis_voice.py", "tests/test_x.py", "frontend/src/App.tsx"):
+    for f in ("src/orion/orion_voice.py", "tests/test_x.py", "frontend/src/App.tsx"):
         assert not self_dev.PROTECTED.match(f), f
 
 
@@ -36,16 +36,16 @@ def test_only_the_users_own_go_starts_coding(monkeypatch):
 
 
 def _route(text):
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
-    for pat, act in jarvis_brain._INSTANT:
+    for pat, act in orion_brain._INSTANT:
         if (m := pat.fullmatch(text)) and (out := act(m)) is not None:
             return out
     return None
 
 
 def test_voice_phrases_reach_self_dev_and_restart():
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
     ask = "I want this feature inside of you: tell me my battery percentage"
     assert _route(ask) == ("self_dev", {"action": "start", "request": ask})
@@ -60,9 +60,9 @@ def test_voice_phrases_reach_self_dev_and_restart():
     # answers to other questions never start coding while a plan waits
     assert _route("Yes, do it.") is None and _route("go ahead") is None
     self_dev._job.clear()
-    before = jarvis_brain._RESTART["at"]
+    before = orion_brain._RESTART["at"]
     assert "Restarting" in _route("restart yourself")
-    assert jarvis_brain._RESTART["at"] > before
+    assert orion_brain._RESTART["at"] > before
 
 
 def test_test_yourself_runs_the_regression_check():
@@ -74,13 +74,13 @@ def test_test_yourself_runs_the_regression_check():
         assert _route(said) == ("self_dev", {"action": "test"}), said
 
 
-def test_progress_is_real_and_jarvis_knows_it(monkeypatch):
-    from jarvis.server import jarvis_brain
+def test_progress_is_real_and_orion_knows_it(monkeypatch):
+    from orion.server import orion_brain
 
     self_dev._job.clear()
     self_dev._test.clear()
     assert _route("what's the progress?") is None  # nothing running: not ours
-    assert jarvis_brain._self_awareness() == ""
+    assert orion_brain._self_awareness() == ""
     self_dev._test.update(
         state="running", at=0, done=6, failed=[], section="Sanity", total=12
     )
@@ -88,7 +88,7 @@ def test_progress_is_real_and_jarvis_knows_it(monkeypatch):
     assert "6 checks done, about 50%, now on Sanity" in self_dev.test_line()
     assert _route("what's the progress?") == ("self_dev", {"action": "status"})
     assert _route("show me the report") == ("self_dev", {"action": "report"})
-    assert "about 50%" in jarvis_brain._self_awareness()
+    assert "about 50%" in orion_brain._self_awareness()
     self_dev._test.update(state="failed", took=40, end=30, failed=["tsc  2 errors"])
     assert "1 of 6 checks failed: tsc" in self_dev.test_line()
     self_dev._test.clear()
@@ -108,10 +108,10 @@ def test_asking_about_tests_lists_them_and_system_check_routes():
 
 
 def test_system_check_scores_and_never_reads_paths(monkeypatch):
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
     monkeypatch.setattr(
-        jarvis_brain,
+        orion_brain,
         "machine_stats",
         lambda sample=None: {
             "cpu": 20,
@@ -132,9 +132,9 @@ def test_system_check_scores_and_never_reads_paths(monkeypatch):
     self_dev._health.clear()
 
 
-def test_feature_requests_for_jarvis_reach_self_dev():
+def test_feature_requests_for_orion_reach_self_dev():
     for said in (
-        "Jarvis, can you add a restart button in the desktop app as well as "
+        "ORION, can you add a restart button in the desktop app as well as "
         "browser for you?",
         "add a dark mode to the HUD",
         "change your UI so the clock is bigger",
@@ -151,7 +151,7 @@ def test_apply_needs_a_finished_job_and_the_users_word(monkeypatch):
     monkeypatch.setattr(self_dev, "_git", lambda *a, **k: calls.append(a) or "")
     self_dev._job.clear()
     assert "no finished change" in self_dev.apply("apply it")
-    self_dev._job.update(state="done", branch="jarvis-self/x", request="r")
+    self_dev._job.update(state="done", branch="orion-self/x", request="r")
     assert "say apply it yourself" in self_dev.apply("sounds good")
     assert not any(c[0] == "merge" for c in calls)
     assert "Applied" in self_dev.apply("apply it")
@@ -160,21 +160,21 @@ def test_apply_needs_a_finished_job_and_the_users_word(monkeypatch):
     self_dev._job.clear()
 
 
-def test_server_drops_jarviss_own_voice_from_either_app():
-    from jarvis.server import assistant_tools, jarvis_brain
+def test_server_drops_orions_own_voice_from_either_app():
+    from orion.server import assistant_tools, orion_brain
 
     assistant_tools._SAID.clear()
     assistant_tools.remember_said(
-        "I'm sorry, I can't add buttons or change the Jarvis app or browser UI."
+        "I'm sorry, I can't add buttons or change the ORION app or browser UI."
     )
-    assert assistant_tools.is_own_echo("I can't add buttons or change the Jarvis app")
+    assert assistant_tools.is_own_echo("I can't add buttons or change the ORION app")
     assert not assistant_tools.is_own_echo("yes add it")  # short: the user
     assert not assistant_tools.is_own_echo("open chrome and search the weather")
     assert not assistant_tools.is_own_echo(  # the user reusing its words
-        "can you add buttons to the Jarvis app please"
+        "can you add buttons to the ORION app please"
     )
     heard = [{"role": "user", "content": "can't add buttons or change the browser"}]
-    assert list(jarvis_brain.reply_events("echo-test", heard)) == []
+    assert list(orion_brain.reply_events("echo-test", heard)) == []
     assistant_tools._SAID.clear()
 
 
@@ -185,7 +185,7 @@ def test_notes_join_the_waiting_change():
     self_dev.note("keep it minimal")
     assert self_dev._job["request"].endswith("Also: keep it minimal")
     out = _route(
-        "Jarvis, can you add a restart button in desktop app as well as browser?"
+        "ORION, can you add a restart button in desktop app as well as browser?"
     )
     assert out and out[1]["action"] == "start"
     self_dev._job.clear()

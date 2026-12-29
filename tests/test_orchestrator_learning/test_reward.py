@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.learning.intelligence.orchestrator.reward import (
+from orion.learning.intelligence.orchestrator.reward import (
     AdaptiveRewardWeights,
     MultiObjectiveReward,
     Normalizers,
     RewardWeights,
 )
-from jarvis.learning.intelligence.orchestrator.types import (
+from orion.learning.intelligence.orchestrator.types import (
     Episode,
 )
 

@@ -12,29 +12,29 @@ from unittest.mock import MagicMock
 
 import pytest
 
-# Set BEFORE importing jarvis.core.config: DEFAULT_CONFIG_DIR /
+# Set BEFORE importing orion.core.config: DEFAULT_CONFIG_DIR /
 # DEFAULT_CONFIG_PATH are resolved once at import time (the install-script
-# model, where JARVIS_HOME is set before the process starts). Without
-# this, the very first import of jarvis.core.config in the session --
+# model, where ORION_HOME is set before the process starts). Without
+# this, the very first import of orion.core.config in the session --
 # this file imports it below, and it's transitively imported by nearly
 # everything -- permanently binds those constants (and the ~45 modules that
-# reference them) to the developer's real ~/.jarvis for the rest of the
+# reference them) to the developer's real ~/.orion for the rest of the
 # run, so tests touching e.g. AgentConfigEvolver or LearningOrchestrator
 # read/write real files under the developer's home directory (#787).
 _MISSING = object()
-_ORIGINAL_JARVIS_HOME = os.environ.get("JARVIS_HOME", _MISSING)
-_ORIGINAL_JARVIS_CONFIG = os.environ.get("JARVIS_CONFIG", _MISSING)
-_TEST_HOME = Path(tempfile.mkdtemp(prefix="jarvis-test-home-"))
+_ORIGINAL_ORION_HOME = os.environ.get("ORION_HOME", _MISSING)
+_ORIGINAL_ORION_CONFIG = os.environ.get("ORION_CONFIG", _MISSING)
+_TEST_HOME = Path(tempfile.mkdtemp(prefix="orion-test-home-"))
 _TEST_HOME_CLEANED = False
-os.environ["JARVIS_HOME"] = str(_TEST_HOME)
+os.environ["ORION_HOME"] = str(_TEST_HOME)
 # An explicit config path takes precedence inside load_config(). It may point
-# at a developer's real file even when JARVIS_HOME is isolated, so remove
+# at a developer's real file even when ORION_HOME is isolated, so remove
 # it before config.py and its import-time constants are initialized.
-os.environ.pop("JARVIS_CONFIG", None)
+os.environ.pop("ORION_CONFIG", None)
 
-from jarvis.core.config import GpuInfo, HardwareInfo, load_config  # noqa: E402
-from jarvis.core.events import EventBus, reset_event_bus  # noqa: E402
-from jarvis.core.registry import (  # noqa: E402
+from orion.core.config import GpuInfo, HardwareInfo, load_config  # noqa: E402
+from orion.core.events import EventBus, reset_event_bus  # noqa: E402
+from orion.core.registry import (  # noqa: E402
     AgentRegistry,
     BenchmarkRegistry,
     ChannelRegistry,
@@ -70,14 +70,14 @@ def _cleanup_test_home() -> None:
     load_config.cache_clear()
     shutil.rmtree(_TEST_HOME, ignore_errors=True)
 
-    if _ORIGINAL_JARVIS_HOME is _MISSING:
-        os.environ.pop("JARVIS_HOME", None)
+    if _ORIGINAL_ORION_HOME is _MISSING:
+        os.environ.pop("ORION_HOME", None)
     else:
-        os.environ["JARVIS_HOME"] = str(_ORIGINAL_JARVIS_HOME)
-    if _ORIGINAL_JARVIS_CONFIG is _MISSING:
-        os.environ.pop("JARVIS_CONFIG", None)
+        os.environ["ORION_HOME"] = str(_ORIGINAL_ORION_HOME)
+    if _ORIGINAL_ORION_CONFIG is _MISSING:
+        os.environ.pop("ORION_CONFIG", None)
     else:
-        os.environ["JARVIS_CONFIG"] = str(_ORIGINAL_JARVIS_CONFIG)
+        os.environ["ORION_CONFIG"] = str(_ORIGINAL_ORION_CONFIG)
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
@@ -102,22 +102,22 @@ def _no_update_check(monkeypatch: pytest.MonkeyPatch) -> None:
     set, but that only helps in CI; locally (e.g. a dev with a stale
     version-check cache and network access) it fires for real.
     """
-    monkeypatch.setenv("JARVIS_NO_UPDATE_CHECK", "1")
+    monkeypatch.setenv("ORION_NO_UPDATE_CHECK", "1")
 
 
 @pytest.fixture(autouse=True)
-def _isolated_jarvis_home(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Re-assert JARVIS_HOME and clear load_config()'s cache per test.
+def _isolated_orion_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Re-assert ORION_HOME and clear load_config()'s cache per test.
 
-    Two related leaks (#787): (1) something changing JARVIS_HOME
+    Two related leaks (#787): (1) something changing ORION_HOME
     without going through monkeypatch, so it never gets reverted for later
     tests -- re-asserting it here every test is a cheap defense regardless
     of cause; (2) load_config()'s functools.lru_cache(maxsize=1) serving a
     config computed under a *different* test's environment/monkeypatched
     values instead of the current test's.
     """
-    monkeypatch.setenv("JARVIS_HOME", str(_TEST_HOME))
-    monkeypatch.delenv("JARVIS_CONFIG", raising=False)
+    monkeypatch.setenv("ORION_HOME", str(_TEST_HOME))
+    monkeypatch.delenv("ORION_CONFIG", raising=False)
     load_config.cache_clear()
     yield
     load_config.cache_clear()
@@ -387,7 +387,7 @@ def _testclient_is_local():
     """TestClient sends Host: testserver; treat it as this PC so the phone-pairing
     guard only bites in tests that send a phone's Host on purpose. Not via
     monkeypatch: some fixtures call monkeypatch.undo() mid-test."""
-    from jarvis import phone_link
+    from orion import phone_link
 
     phone_link.LOCAL_HOSTS.add("testserver")
     yield
@@ -396,12 +396,12 @@ def _testclient_is_local():
 
 @pytest.fixture(autouse=True)
 def _reset_omniroute_cooldown():
-    """Clear jarvis_brain's dead-OmniRoute cooldown between tests so an
+    """Clear orion_brain's dead-OmniRoute cooldown between tests so an
     unmocked ConnectError in one test never skips OmniRoute in a later test."""
-    mod = sys.modules.get("jarvis.server.jarvis_brain")
+    mod = sys.modules.get("orion.server.orion_brain")
     if mod is not None:
         mod._OMNIROUTE_DOWN_UNTIL = 0.0
     yield
-    mod = sys.modules.get("jarvis.server.jarvis_brain")
+    mod = sys.modules.get("orion.server.orion_brain")
     if mod is not None:
         mod._OMNIROUTE_DOWN_UNTIL = 0.0

@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from jarvis.agents._stubs import AgentResult, BaseAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.sandbox.runner import (
+from orion.agents._stubs import AgentResult, BaseAgent
+from orion.core.events import EventBus, EventType
+from orion.sandbox.runner import (
     _OUTPUT_END,
     _OUTPUT_START,
     ContainerRunner,

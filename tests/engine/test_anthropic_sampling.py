@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.types import Message, Role
-from jarvis.engine.cloud import CloudEngine
+from orion.core.types import Message, Role
+from orion.engine.cloud import CloudEngine
 
 
 class _Stream:

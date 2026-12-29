@@ -2,7 +2,7 @@
 
 import pytest
 
-from jarvis.server import jarvis_brain
+from orion.server import orion_brain
 
 
 @pytest.mark.parametrize(
@@ -16,4 +16,4 @@ from jarvis.server import jarvis_brain
 )
 def test_a_file_name_said_aloud_names_a_file(heard: str, fixed: str) -> None:
     # "config dot ts" names nothing on screen, so nothing can be clicked.
-    assert jarvis_brain._fix_heard(heard) == fixed
+    assert orion_brain._fix_heard(heard) == fixed

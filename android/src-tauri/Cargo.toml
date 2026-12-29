@@ -1,12 +1,12 @@
 [package]
-name = "jarvis-phone"
+name = "orion-phone"
 version = "1.0.1"
-description = "Jarvis for Android: the Jarvis HUD, standalone or linked to the desktop app"
+description = "ORION for Android: the ORION HUD, standalone or linked to the desktop app"
 edition = "2021"
 license = "Apache-2.0"
 
 [lib]
-name = "jarvis_phone_lib"
+name = "orion_phone_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

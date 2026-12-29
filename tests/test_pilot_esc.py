@@ -9,7 +9,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from jarvis.server import pilot_mode as pm
+from orion.server import pilot_mode as pm
 
 HELD, TAPPED = 0x8000, 0x0001  # GetAsyncKeyState: down now, pressed since the last call
 
@@ -49,7 +49,7 @@ def test_one_press_does_not(monkeypatch, looks):
     assert stopped_by(monkeypatch, looks) == ""
 
 
-def test_both_presses_while_jarvis_was_too_busy_to_look(monkeypatch):
+def test_both_presses_while_orion_was_too_busy_to_look(monkeypatch):
     """Both fall into one 0.4 s gap, and Windows reports them as one."""
     looks = iter([(0, 0), (0.4, TAPPED)])
 
@@ -80,7 +80,7 @@ class _Keyboard:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_esc_ends_a_long_typing(monkeypatch):
-    from jarvis.server import desktop_control as dc
+    from orion.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)
@@ -91,7 +91,7 @@ def test_esc_ends_a_long_typing(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_typing_outside_pilot_is_never_cut(monkeypatch):
-    from jarvis.server import desktop_control as dc
+    from orion.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)
@@ -101,7 +101,7 @@ def test_typing_outside_pilot_is_never_cut(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_no_click_or_key_after_esc(monkeypatch):
-    from jarvis.server import desktop_control as dc
+    from orion.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)

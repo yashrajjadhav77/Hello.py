@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from jarvis.core.types import ToolResult
-from jarvis.skills.executor import SkillExecutor
-from jarvis.skills.tool_adapter import SkillTool
-from jarvis.skills.types import SkillManifest, SkillStep
-from jarvis.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from orion.core.types import ToolResult
+from orion.skills.executor import SkillExecutor
+from orion.skills.tool_adapter import SkillTool
+from orion.skills.types import SkillManifest, SkillStep
+from orion.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 
 class EchoTool(BaseTool):

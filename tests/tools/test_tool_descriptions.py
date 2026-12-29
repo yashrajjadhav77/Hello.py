@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from jarvis.core.types import ToolResult
-from jarvis.tools._stubs import (
+from orion.core.types import ToolResult
+from orion.tools._stubs import (
     BaseTool,
     ToolSpec,
     build_tool_descriptions,

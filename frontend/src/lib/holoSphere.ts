@@ -1,5 +1,5 @@
 /**
- * Jarvis's holographic look: a dense amber particle globe — wavy latitude and
+ * ORION's holographic look: a dense amber particle globe — wavy latitude and
  * longitude strands, a bright breathing core, two crossing orbit rings and a
  * halo. Everything moves: the globe turns, the strands ripple, the rings orbit.
  * `level` (0..1, the live voice loudness) swells it.

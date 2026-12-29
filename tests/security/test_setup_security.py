@@ -7,10 +7,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import jarvis.security.scanner as scanner_module
-from jarvis.core.config import CapabilitiesConfig, SecurityConfig, JarvisConfig
-from jarvis.core.events import EventBus
-from jarvis.security import SecurityContext, setup_security
+import orion.security.scanner as scanner_module
+from orion.core.config import CapabilitiesConfig, SecurityConfig, OrionConfig
+from orion.core.events import EventBus
+from orion.security import SecurityContext, setup_security
 
 
 def _make_mock_engine() -> MagicMock:
@@ -22,8 +22,8 @@ def _make_mock_engine() -> MagicMock:
     return engine
 
 
-def _make_config(*, enabled: bool = True, caps_enabled: bool = False) -> JarvisConfig:
-    cfg = JarvisConfig()
+def _make_config(*, enabled: bool = True, caps_enabled: bool = False) -> OrionConfig:
+    cfg = OrionConfig()
     cfg.security = SecurityConfig(
         enabled=enabled,
         secret_scanner=True,
@@ -36,7 +36,7 @@ def _make_config(*, enabled: bool = True, caps_enabled: bool = False) -> JarvisC
 
 class TestSetupSecurityEnabled:
     def test_returns_wrapped_engine(self) -> None:
-        from jarvis.security.guardrails import GuardrailsEngine
+        from orion.security.guardrails import GuardrailsEngine
 
         engine = _make_mock_engine()
         bus = EventBus()
@@ -58,8 +58,8 @@ class TestSetupSecurityEnabled:
 
     def test_wraps_and_redacts_without_rust(self, monkeypatch) -> None:
         """Default data-protection controls remain active without Rust."""
-        from jarvis.core.types import Message, Role
-        from jarvis.security.guardrails import GuardrailsEngine
+        from orion.core.types import Message, Role
+        from orion.security.guardrails import GuardrailsEngine
 
         monkeypatch.setattr(scanner_module._rust_bridge, "RUST_AVAILABLE", False)
         engine = _make_mock_engine()
@@ -97,7 +97,7 @@ class TestSetupSecurityEnabled:
 
         monkeypatch.setattr(scanner_module, "SecretScanner", _broken_scanner)
 
-        with caplog.at_level(logging.WARNING, logger="jarvis.security"):
+        with caplog.at_level(logging.WARNING, logger="orion.security"):
             sec = setup_security(config, _make_mock_engine(), EventBus())
 
         assert isinstance(sec, SecurityContext)
@@ -130,7 +130,7 @@ class TestSetupSecurityEnabled:
             raise RuntimeError("policy unavailable")
 
         monkeypatch.setattr(
-            "jarvis.security.capabilities.CapabilityPolicy",
+            "orion.security.capabilities.CapabilityPolicy",
             _broken_policy,
         )
 
@@ -148,7 +148,7 @@ class TestSetupSecurityEnabled:
             raise RuntimeError("limiter unavailable")
 
         monkeypatch.setattr(
-            "jarvis.security.rate_limiter.RateLimiter",
+            "orion.security.rate_limiter.RateLimiter",
             _broken_limiter,
         )
 
@@ -182,7 +182,7 @@ def test_partial_capability_config_preserves_profile_defaults(
     enabled,
     default_deny,
 ):
-    from jarvis.core.config import load_config
+    from orion.core.config import load_config
 
     path = tmp_path / "config.toml"
     path.write_text(

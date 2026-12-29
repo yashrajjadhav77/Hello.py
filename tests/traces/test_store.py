@@ -5,9 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.traces.store import TraceStore
+from orion.core.events import EventBus, EventType
+from orion.core.types import StepType, Trace, TraceStep
+from orion.traces.store import TraceStore
 
 
 def _make_trace(
@@ -68,10 +68,10 @@ class TestTraceStore:
         monkeypatch.setenv("USERPROFILE", str(home))
         monkeypatch.chdir(cwd)
 
-        store = TraceStore("~/.jarvis/traces.db")
+        store = TraceStore("~/.orion/traces.db")
         store.close()
 
-        assert (home / ".jarvis" / "traces.db").exists()
+        assert (home / ".orion" / "traces.db").exists()
         assert not (cwd / "~").exists()
 
     def test_save_and_get(self, tmp_path: Path) -> None:

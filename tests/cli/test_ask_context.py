@@ -1,4 +1,4 @@
-"""Tests for context injection integration in ``jarvis ask``."""
+"""Tests for context injection integration in ``orion ask``."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import importlib
 
 from click.testing import CliRunner
 
-from jarvis.cli import cli
+from orion.cli import cli
 
 
 def test_ask_no_context_flag():
@@ -35,19 +35,19 @@ def test_get_memory_backend_returns_backend_even_when_empty(
     which is the kind of ambiguity that leads to silent grounding
     failures downstream.
     """
-    from jarvis.core.config import MemoryConfig, JarvisConfig
-    from jarvis.core.registry import MemoryRegistry
-    from jarvis.tools.storage.sqlite import SQLiteMemory
+    from orion.core.config import MemoryConfig, OrionConfig
+    from orion.core.registry import MemoryRegistry
+    from orion.tools.storage.sqlite import SQLiteMemory
 
     if not MemoryRegistry.contains("sqlite"):
         MemoryRegistry.register_value("sqlite", SQLiteMemory)
 
-    config = JarvisConfig()
+    config = OrionConfig()
     config.memory = MemoryConfig(
         db_path=str(tmp_path / "empty.db"),
     )
 
-    mod = importlib.import_module("jarvis.cli.ask")
+    mod = importlib.import_module("orion.cli.ask")
     result = mod._get_memory_backend(config)
     assert result is not None
     # An empty backend should still retrieve cleanly (zero hits).
@@ -61,15 +61,15 @@ def test_get_memory_backend_returns_backend_with_docs(
     monkeypatch,
 ):
     """_get_memory_backend returns a backend when docs exist."""
-    from jarvis.core.config import MemoryConfig, JarvisConfig
-    from jarvis.core.registry import MemoryRegistry
-    from jarvis.tools.storage.sqlite import SQLiteMemory
+    from orion.core.config import MemoryConfig, OrionConfig
+    from orion.core.registry import MemoryRegistry
+    from orion.tools.storage.sqlite import SQLiteMemory
 
     if not MemoryRegistry.contains("sqlite"):
         MemoryRegistry.register_value("sqlite", SQLiteMemory)
 
     db_path = str(tmp_path / "test.db")
-    config = JarvisConfig()
+    config = OrionConfig()
     config.memory = MemoryConfig(db_path=db_path)
 
     # Pre-populate with a document
@@ -77,7 +77,7 @@ def test_get_memory_backend_returns_backend_with_docs(
     backend.store("test document content")
     backend.close()
 
-    mod = importlib.import_module("jarvis.cli.ask")
+    mod = importlib.import_module("orion.cli.ask")
     result = mod._get_memory_backend(config)
     assert result is not None
     if hasattr(result, "close"):

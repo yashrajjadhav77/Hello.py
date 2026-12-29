@@ -152,7 +152,7 @@ How it works:
 4. Calls `_emit_turn_end()` and returns an `AgentResult` with `turns=1`
 
 ```python
-from jarvis.agents.simple import SimpleAgent
+from orion.agents.simple import SimpleAgent
 
 agent = SimpleAgent(engine, model="qwen3:8b", bus=bus)
 result = agent.run("What is the capital of France?")
@@ -194,9 +194,9 @@ How it works:
 4. If `max_turns` is exceeded, returns the last content or a warning message
 
 ```python
-from jarvis.agents.orchestrator import OrchestratorAgent
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.think import ThinkTool
+from orion.agents.orchestrator import OrchestratorAgent
+from orion.tools.calculator import CalculatorTool
+from orion.tools.think import ThinkTool
 
 agent = OrchestratorAgent(
     engine,
@@ -240,10 +240,10 @@ How it works:
 5. Loops until a final answer is produced or `max_turns` is exceeded
 
 !!! note "Backward compatibility"
-    The old `from jarvis.agents.react import ReActAgent` import path still works via a backward-compat shim. The registry alias `"react"` also maps to `NativeReActAgent`.
+    The old `from orion.agents.react import ReActAgent` import path still works via a backward-compat shim. The registry alias `"react"` also maps to `NativeReActAgent`.
 
 ```python
-from jarvis.agents.native_react import NativeReActAgent
+from orion.agents.native_react import NativeReActAgent
 
 agent = NativeReActAgent(
     engine,
@@ -272,7 +272,7 @@ How it works:
 4. Handles context window overflow with automatic truncation
 
 ```python
-from jarvis.agents.native_openhands import NativeOpenHandsAgent
+from orion.agents.native_openhands import NativeOpenHandsAgent
 
 agent = NativeOpenHandsAgent(
     engine,
@@ -324,7 +324,7 @@ The agent supports configurable sub-model parameters for recursive calls:
 | `system_prompt` | `RLM_SYSTEM_PROMPT` | Override the system prompt |
 
 ```python
-from jarvis.agents.rlm import RLMAgent
+from orion.agents.rlm import RLMAgent
 
 agent = RLMAgent(
     engine,
@@ -353,7 +353,7 @@ How it works:
 4. Extracts the final message content from the conversation
 
 ```python
-from jarvis.agents.openhands import OpenHandsAgent
+from orion.agents.openhands import OpenHandsAgent
 
 agent = OpenHandsAgent(
     engine,
@@ -368,7 +368,7 @@ result = agent.run("Fix the failing test in test_utils.py")
 
 **Registry key:** `claude_code`
 
-Wraps the `@anthropic-ai/claude-agent-sdk` package via a bundled Node.js subprocess bridge. Unlike every other agent, inference is handled entirely by the Claude Agent SDK -- the Jarvis inference engine is not used. This makes `ClaudeCodeAgent` a true external agent, similar in spirit to `OpenHandsAgent` but implemented via subprocess rather than an importable Python SDK.
+Wraps the `@anthropic-ai/claude-agent-sdk` package via a bundled Node.js subprocess bridge. Unlike every other agent, inference is handled entirely by the Claude Agent SDK -- the ORION inference engine is not used. This makes `ClaudeCodeAgent` a true external agent, similar in spirit to `OpenHandsAgent` but implemented via subprocess rather than an importable Python SDK.
 
 ```mermaid
 graph LR
@@ -384,17 +384,17 @@ graph LR
 
 How it works:
 
-1. On first call, copies the bundled `claude_code_runner/` to `~/.jarvis/claude_code_runner/` and installs the pinned Agent SDK if it is missing or outdated
+1. On first call, copies the bundled `claude_code_runner/` to `~/.orion/claude_code_runner/` and installs the pinned Agent SDK if it is missing or outdated
 2. Builds a JSON request with `prompt`, `api_key`, `workspace`, `allowed_tools`, `system_prompt`, and `session_id`
 3. Spawns `node index.mjs` and writes the request to stdin
-4. Reads stdout and extracts the JSON payload between `---JARVIS_OUTPUT_START---` and `---JARVIS_OUTPUT_END---` sentinels
+4. Reads stdout and extracts the JSON payload between `---ORION_OUTPUT_START---` and `---ORION_OUTPUT_END---` sentinels
 5. Falls back to treating all stdout as plain text content if sentinels are absent
 
 !!! warning "Requires Node.js 22+"
     `ClaudeCodeAgent` raises `RuntimeError` at `run()` time if `node` or npm is not found on `PATH`. An `ANTHROPIC_API_KEY` environment variable is required for the Claude Agent SDK to authenticate.
 
 ```python
-from jarvis.agents.claude_code import ClaudeCodeAgent
+from orion.agents.claude_code import ClaudeCodeAgent
 
 agent = ClaudeCodeAgent(
     engine=None,   # not used
@@ -428,7 +428,7 @@ graph LR
 - Sends a JSON payload to container stdin (prompt, agent ID, model, and optional secrets)
 - Reads stdout and parses sentinel-delimited JSON output
 - On timeout, force-kills the container via `docker rm -f`
-- `cleanup_orphans()` removes any stale containers labelled `jarvis-sandbox=true`
+- `cleanup_orphans()` removes any stale containers labelled `orion-sandbox=true`
 
 **Mount security** (`sandbox/mount_security.py`) enforces two independent checks on every mount path:
 
@@ -436,10 +436,10 @@ graph LR
 2. **Allowed roots:** If `roots` are configured in the allowlist, the resolved path must be under one of them. An empty `roots` list allows any non-blocked path.
 
 ```python
-from jarvis.sandbox import ContainerRunner, SandboxedAgent
+from orion.sandbox import ContainerRunner, SandboxedAgent
 
 runner = ContainerRunner(
-    image="jarvis-sandbox:latest",
+    image="orion-sandbox:latest",
     timeout=60,
     runtime="docker",
 )
@@ -540,8 +540,8 @@ These events are consumed by the `TelemetryStore` (for metrics) and `TraceCollec
 Agents are registered via the `@AgentRegistry.register("name")` decorator:
 
 ```python
-from jarvis.core.registry import AgentRegistry
-from jarvis.agents._stubs import BaseAgent
+from orion.core.registry import AgentRegistry
+from orion.agents._stubs import BaseAgent
 
 @AgentRegistry.register("my-agent")
 class MyAgent(BaseAgent):
@@ -554,7 +554,7 @@ class MyAgent(BaseAgent):
 To list all registered agents:
 
 ```python
-from jarvis.core.registry import AgentRegistry
+from orion.core.registry import AgentRegistry
 
 print(AgentRegistry.keys())
 # ("simple", "orchestrator", "native_react", "react", "native_openhands", "rlm", "openhands")

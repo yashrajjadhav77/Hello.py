@@ -1,8 +1,8 @@
-"""Tests for ToolTranslator — translate external tool names to Jarvis."""
+"""Tests for ToolTranslator — translate external tool names to ORION."""
 
 from __future__ import annotations
 
-from jarvis.skills.tool_translator import TOOL_TRANSLATION, ToolTranslator
+from orion.skills.tool_translator import TOOL_TRANSLATION, ToolTranslator
 
 
 class TestTranslationTable:

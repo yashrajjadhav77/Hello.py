@@ -5,9 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.traces.analyzer import TraceAnalyzer
-from jarvis.traces.store import TraceStore
+from orion.core.types import StepType, Trace, TraceStep
+from orion.traces.analyzer import TraceAnalyzer
+from orion.traces.store import TraceStore
 
 
 def _make_trace(

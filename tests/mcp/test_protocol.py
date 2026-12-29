@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from jarvis.mcp.protocol import (
+from orion.mcp.protocol import (
     INTERNAL_ERROR,
     INVALID_PARAMS,
     INVALID_REQUEST,

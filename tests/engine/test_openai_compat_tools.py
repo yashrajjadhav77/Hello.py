@@ -6,9 +6,9 @@ import json
 
 import httpx
 
-from jarvis.core.types import Message, Role
-from jarvis.engine._openai_compat import _OpenAICompatibleEngine
-from jarvis.engine.ollama import OllamaEngine
+from orion.core.types import Message, Role
+from orion.engine._openai_compat import _OpenAICompatibleEngine
+from orion.engine.ollama import OllamaEngine
 
 # ---------------------------------------------------------------------------
 # _OpenAICompatibleEngine tests

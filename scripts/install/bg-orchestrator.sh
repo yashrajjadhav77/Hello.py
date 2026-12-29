@@ -9,9 +9,9 @@
 
 set -euo pipefail
 
-JARVIS_HOME="${JARVIS_HOME:-$HOME/.jarvis}"
-STATE_DIR="$JARVIS_HOME/.state"
-SCRIPTS_DIR="$JARVIS_HOME/.scripts"
+ORION_HOME="${ORION_HOME:-$HOME/.orion}"
+STATE_DIR="$ORION_HOME/.state"
+SCRIPTS_DIR="$ORION_HOME/.scripts"
 PID_FILE="$STATE_DIR/bg.pid"
 LOG="$STATE_DIR/bg-orchestrator.log"
 

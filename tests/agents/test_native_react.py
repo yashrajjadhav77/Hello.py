@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.agents._stubs import AgentContext
-from jarvis.agents.native_react import NativeReActAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import AgentRegistry
-from jarvis.core.types import Conversation, Message, Role, ToolResult
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.agents._stubs import AgentContext
+from orion.agents.native_react import NativeReActAgent
+from orion.core.events import EventBus, EventType
+from orion.core.registry import AgentRegistry
+from orion.core.types import Conversation, Message, Role, ToolResult
+from orion.tools._stubs import BaseTool, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Helpers

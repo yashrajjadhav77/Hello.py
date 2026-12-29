@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index Jarvis docs (README.md + docs/**/*.md) into a DenseMemory backend.
+"""Index ORION docs (README.md + docs/**/*.md) into a DenseMemory backend.
 
 Usage:
     python scripts/index_docs.py              # print retrieval smoke test
@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from jarvis.tools.storage.dense import (
+from orion.tools.storage.dense import (
     DenseMemory,
     MdChunk,
     chunk_markdown,
@@ -47,8 +47,8 @@ def build_index(
     max_section_tokens: int = 1000,
     paragraph_overlap_tokens: int = 100,
     dedupe: bool = True,
-    # Empirical: on the actual Jarvis docs the boilerplate that
-    # crowds retrieval ("Jarvis runs entirely on your hardware...")
+    # Empirical: on the actual ORION docs the boilerplate that
+    # crowds retrieval ("ORION runs entirely on your hardware...")
     # appears in exactly 2 files (downloads.md ↔ installation.md).
     # Spec'd 3+ removes 0 chunks; 2+ removes 15 (1.3%) — all genuine
     # cross-file boilerplate. See the dry-run audit logged at index time.
@@ -171,7 +171,7 @@ def main() -> int:
 
     queries = args.query or [
         "can I run the orchestrator agent on a laptop without a gpu?",
-        "what inference engines does jarvis support?",
+        "what inference engines does orion support?",
         "how do I add a new channel integration?",
         "why would I choose the dense memory backend over sqlite?",
     ]

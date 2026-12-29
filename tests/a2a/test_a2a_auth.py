@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from jarvis.a2a.protocol import AgentCard
-from jarvis.a2a.server import A2AServer
+from orion.a2a.protocol import AgentCard
+from orion.a2a.server import A2AServer
 
 
 def _request():

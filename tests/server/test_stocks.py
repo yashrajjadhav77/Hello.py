@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from jarvis.server import jarvis_brain as brain
-from jarvis.server import stocks
+from orion.server import orion_brain as brain
+from orion.server import stocks
 
 
 def _chart(price: float = 1500.0, prev: float = 1480.0) -> dict:

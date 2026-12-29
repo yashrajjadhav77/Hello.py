@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from jarvis.cli._bg_state import BgStatus
-from jarvis.cli._chat_notifications import NotificationDispatcher
+from orion.cli._bg_state import BgStatus
+from orion.cli._chat_notifications import NotificationDispatcher
 
 
 def test_no_notifications_when_unchanged() -> None:

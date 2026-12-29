@@ -16,10 +16,10 @@ pytest.importorskip("httpx")
 
 def test_browser_devtools_preserves_open_tabs_on_relaunch(monkeypatch) -> None:
     """Desktop control off: DevTools via Playwright, tabs restored, no OS input."""
-    from jarvis.server import browser_control
+    from orion.server import browser_control
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
-    monkeypatch.setenv("JARVIS_DISABLE_DESKTOP_CONTROL", "1")
+    monkeypatch.setenv("ORION_DISABLE_DESKTOP_CONTROL", "1")
     fake_desktop_control(monkeypatch, None)
 
     old_tab_1 = SimpleNamespace(url="https://example.com/1", is_closed=lambda: False)
@@ -67,10 +67,10 @@ def test_browser_devtools_preserves_open_tabs_on_relaunch(monkeypatch) -> None:
 
 def test_browser_devtools_does_not_reload_when_already_enabled(monkeypatch) -> None:
     """When DevTools mode is already active, browser_devtools avoids reloading tabs."""
-    from jarvis.server import browser_control
+    from orion.server import browser_control
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
-    monkeypatch.setenv("JARVIS_DISABLE_DESKTOP_CONTROL", "1")
+    monkeypatch.setenv("ORION_DISABLE_DESKTOP_CONTROL", "1")
     fake_desktop_control(monkeypatch, None)
 
     active_page = MagicMock()
@@ -99,10 +99,10 @@ def test_browser_devtools_does_not_reload_when_already_enabled(monkeypatch) -> N
 
 def test_browser_key_f12_routes_without_desktop_control(monkeypatch) -> None:
     """browser_key(f12) delegates to Playwright browser_devtools without OS input."""
-    from jarvis.server import browser_control
+    from orion.server import browser_control
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
-    monkeypatch.setenv("JARVIS_DISABLE_DESKTOP_CONTROL", "1")
+    monkeypatch.setenv("ORION_DISABLE_DESKTOP_CONTROL", "1")
     fake_desktop_control(monkeypatch, None)
 
     fake_page = MagicMock()
@@ -124,38 +124,38 @@ def test_browser_key_f12_routes_without_desktop_control(monkeypatch) -> None:
     fake_worker._page.assert_called_once_with(devtools=True)
 
 
-def test_jarvis_brain_can_disable_desktop_control_and_bugbounty(monkeypatch) -> None:
+def test_orion_brain_can_disable_desktop_control_and_bugbounty(monkeypatch) -> None:
     """Env flags de-wire desktop_control and bugbounty."""
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
-    assert not hasattr(jarvis_brain, "_GUARD")
+    assert not hasattr(orion_brain, "_GUARD")
 
-    monkeypatch.setenv("JARVIS_DISABLE_DESKTOP_CONTROL", "1")
-    monkeypatch.setenv("JARVIS_DISABLE_BUGBOUNTY", "1")
+    monkeypatch.setenv("ORION_DISABLE_DESKTOP_CONTROL", "1")
+    monkeypatch.setenv("ORION_DISABLE_BUGBOUNTY", "1")
     fake_desktop_control(monkeypatch, None)
-    monkeypatch.setitem(sys.modules, "jarvis.server.bugbounty", None)
+    monkeypatch.setitem(sys.modules, "orion.server.bugbounty", None)
 
-    modules = jarvis_brain._modules()
+    modules = orion_brain._modules()
     module_names = {m.__name__ for m in modules}
-    assert "jarvis.server.desktop_control" not in module_names
-    assert "jarvis.server.bugbounty" not in module_names
+    assert "orion.server.desktop_control" not in module_names
+    assert "orion.server.bugbounty" not in module_names
 
-    tool_names = {t["function"]["name"] for t in jarvis_brain._tools()}
+    tool_names = {t["function"]["name"] for t in orion_brain._tools()}
     assert "desktop_click" not in tool_names
     assert "desktop_elements" not in tool_names
     assert "bugbounty_scope" not in tool_names
     assert "bugbounty_recon" not in tool_names
 
-    guard = jarvis_brain._guard_prompt()
+    guard = orion_brain._guard_prompt()
     assert "desktop_click" not in guard
     assert "bugbounty_scope" not in guard
 
     # Even if a pending approval draft targeted desktop_control, _approved refuses it.
-    denied = jarvis_brain._approved(
+    denied = orion_brain._approved(
         "conv-1",
         {
             "kind": "pc",
-            "mod": "jarvis.server.desktop_control",
+            "mod": "orion.server.desktop_control",
             "action": "desktop_click",
             "args": {"name": "OK"},
             "say": "Click OK?",
@@ -165,52 +165,52 @@ def test_jarvis_brain_can_disable_desktop_control_and_bugbounty(monkeypatch) -> 
     assert denied == "That action is disabled."
 
 
-def test_jarvis_bugbounty_route_respects_disable_flag(monkeypatch) -> None:
-    """GET /v1/jarvis/bugbounty returns disabled state when opted out."""
-    from jarvis.server import jarvis_brain
+def test_orion_bugbounty_route_respects_disable_flag(monkeypatch) -> None:
+    """GET /v1/orion/bugbounty returns disabled state when opted out."""
+    from orion.server import orion_brain
 
-    monkeypatch.setenv("JARVIS_DISABLE_BUGBOUNTY", "1")
-    monkeypatch.setitem(sys.modules, "jarvis.server.bugbounty", None)
+    monkeypatch.setenv("ORION_DISABLE_BUGBOUNTY", "1")
+    monkeypatch.setitem(sys.modules, "orion.server.bugbounty", None)
     fake_request = SimpleNamespace(
         headers={"host": "127.0.0.1:8000", "origin": "http://localhost:5173"}
     )
-    payload = jarvis_brain.jarvis_bugbounty(fake_request)
+    payload = orion_brain.orion_bugbounty(fake_request)
     assert payload == {"active": None, "disabled": True}
 
 
-def test_jarvis_brain_default_wiring_includes_optional_modules(monkeypatch) -> None:
+def test_orion_brain_default_wiring_includes_optional_modules(monkeypatch) -> None:
     """Default configuration retains desktop_control and bugbounty."""
-    from jarvis.server import jarvis_brain
+    from orion.server import orion_brain
 
-    monkeypatch.delenv("JARVIS_DISABLE_DESKTOP_CONTROL", raising=False)
-    monkeypatch.delenv("JARVIS_DISABLE_BUGBOUNTY", raising=False)
+    monkeypatch.delenv("ORION_DISABLE_DESKTOP_CONTROL", raising=False)
+    monkeypatch.delenv("ORION_DISABLE_BUGBOUNTY", raising=False)
     monkeypatch.setattr(sys, "platform", "win32")  # desktop control is Windows-only
 
     fake_desktop = SimpleNamespace(
-        __name__="jarvis.server.desktop_control",
+        __name__="orion.server.desktop_control",
         TOOLS=[{"type": "function", "function": {"name": "desktop_click"}}],
         NAMES={"desktop_click"},
     )
     fake_desktop_control(monkeypatch, fake_desktop)
 
-    module_names = {m.__name__ for m in jarvis_brain._modules()}
-    assert "jarvis.server.desktop_control" in module_names
-    assert "jarvis.server.bugbounty" in module_names
-    assert "desktop_click" in jarvis_brain._guard_prompt()
-    assert "bugbounty_scope" in jarvis_brain._guard_prompt()
+    module_names = {m.__name__ for m in orion_brain._modules()}
+    assert "orion.server.desktop_control" in module_names
+    assert "orion.server.bugbounty" in module_names
+    assert "desktop_click" in orion_brain._guard_prompt()
+    assert "bugbounty_scope" in orion_brain._guard_prompt()
 
 
 def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) -> None:
-    """Default: a real F12 in the Jarvis Edge (keeps the page), no relaunch."""
-    from jarvis.server import browser_control
+    """Default: a real F12 in the ORION Edge (keeps the page), no relaunch."""
+    from orion.server import browser_control
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
-    monkeypatch.delenv("JARVIS_DISABLE_DESKTOP_CONTROL", raising=False)
+    monkeypatch.delenv("ORION_DISABLE_DESKTOP_CONTROL", raising=False)
     monkeypatch.setattr(sys, "platform", "win32")  # desktop control is Windows-only
     pressed: list[str] = []
     fake_desktop = SimpleNamespace(focus=lambda hwnd: True, press=pressed.append)
     fake_desktop_control(monkeypatch, fake_desktop)
-    monkeypatch.setattr(browser_control, "_jarvis_edge_hwnd", lambda: 42)
+    monkeypatch.setattr(browser_control, "_orion_edge_hwnd", lambda: 42)
     monkeypatch.setattr(browser_control, "_confirm_f12_prompt", lambda: None)
     fake_worker = SimpleNamespace(_page=MagicMock())
 

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.learning.intelligence.orchestrator.sft_trainer import (
+from orion.learning.intelligence.orchestrator.sft_trainer import (
     OrchestratorSFTConfig,
     OrchestratorSFTDataset,
 )
@@ -178,7 +178,7 @@ class TestSFTLabelMasking:
 class TestSFTRegistration:
     def test_registered_in_learning_registry(self):
         # Import to trigger registration
-        import jarvis.learning.intelligence.orchestrator.sft_trainer  # noqa: F401
-        from jarvis.core.registry import LearningRegistry
+        import orion.learning.intelligence.orchestrator.sft_trainer  # noqa: F401
+        from orion.core.registry import LearningRegistry
 
         assert LearningRegistry.contains("orchestrator_sft")

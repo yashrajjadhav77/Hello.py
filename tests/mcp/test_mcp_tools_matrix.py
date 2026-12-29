@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.mcp.client import MCPClient
-from jarvis.mcp.server import MCPServer
-from jarvis.mcp.transport import InProcessTransport
-from jarvis.tools.calculator import CalculatorTool
-from jarvis.tools.think import ThinkTool
+from orion.mcp.client import MCPClient
+from orion.mcp.server import MCPServer
+from orion.mcp.transport import InProcessTransport
+from orion.tools.calculator import CalculatorTool
+from orion.tools.think import ThinkTool
 
 # Tool configs: (tool_class, call_arguments, expected_substring)
 _TOOL_CONFIGS = {

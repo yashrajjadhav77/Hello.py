@@ -9,15 +9,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import Message, Role, TelemetryRecord
-from jarvis.telemetry.aggregator import TelemetryAggregator
-from jarvis.telemetry.instrumented_engine import (
+from orion.core.events import EventBus, EventType
+from orion.core.types import Message, Role, TelemetryRecord
+from orion.telemetry.aggregator import TelemetryAggregator
+from orion.telemetry.instrumented_engine import (
     InstrumentedEngine,
     _compute_itl_stats,
     _percentile,
 )
-from jarvis.telemetry.store import TelemetryStore
+from orion.telemetry.store import TelemetryStore
 
 # ---------------------------------------------------------------------------
 # Helpers

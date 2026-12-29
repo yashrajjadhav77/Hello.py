@@ -1,10 +1,10 @@
-"""Tests for jarvis.connectors.embeddings.default_embedder."""
+"""Tests for orion.connectors.embeddings.default_embedder."""
 
 from __future__ import annotations
 
 import pytest
 
-from jarvis.connectors import embeddings
+from orion.connectors import embeddings
 
 
 def test_default_embedder_returns_instance_when_available(

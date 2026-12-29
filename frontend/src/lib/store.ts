@@ -34,13 +34,13 @@ export interface AgentEvent {
 
 // ── localStorage persistence ──────────────────────────────────────────
 
-const CONVERSATIONS_KEY = 'jarvis-conversations';
-const SETTINGS_KEY = 'jarvis-settings';
-const OPTIN_KEY = 'jarvis-optin';
-const OPTIN_NAME_KEY = 'jarvis-display-name';
-const OPTIN_EMAIL_KEY = 'jarvis-email';
-const OPTIN_ANONID_KEY = 'jarvis-anon-id';
-const OPTIN_SEEN_KEY = 'jarvis-optin-seen';
+const CONVERSATIONS_KEY = 'orion-conversations';
+const SETTINGS_KEY = 'orion-settings';
+const OPTIN_KEY = 'orion-optin';
+const OPTIN_NAME_KEY = 'orion-display-name';
+const OPTIN_EMAIL_KEY = 'orion-email';
+const OPTIN_ANONID_KEY = 'orion-anon-id';
+const OPTIN_SEEN_KEY = 'orion-optin-seen';
 
 interface ConversationStore {
   version: 1;
@@ -96,8 +96,8 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 interface Settings {
   theme: ThemeMode;
   apiUrl: string;
-  // Local server API key (JARVIS_API_KEY). Sent as a Bearer token on
-  // /v1 + /api requests so a key-protected `jarvis serve` doesn't 401 the
+  // Local server API key (ORION_API_KEY). Sent as a Bearer token on
+  // /v1 + /api requests so a key-protected `orion serve` doesn't 401 the
   // frontend (#266). Empty = no auth header (keyless local default).
   apiKey: string;
   fontSize: 'small' | 'default' | 'large';

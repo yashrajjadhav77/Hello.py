@@ -1,4 +1,4 @@
-"""Tests for ``jarvis chat`` interactive REPL command."""
+"""Tests for ``orion chat`` interactive REPL command."""
 
 from __future__ import annotations
 
@@ -12,20 +12,20 @@ from click.testing import CliRunner
 from rich.console import Console
 from rich.text import Text
 
-from jarvis.agents._stubs import (
+from orion.agents._stubs import (
     AgentContext,
     AgentResult,
     BaseAgent,
     ToolUsingAgent,
 )
-from jarvis.cli._voice_chat import VOICE_EXIT, VoiceSession, record_voice, speak
-from jarvis.cli.chat_cmd import _read_input, chat
-from jarvis.core.config import JarvisConfig
-from jarvis.core.events import Event, EventBus, EventType
-from jarvis.core.registry import AgentRegistry, ToolRegistry
-from jarvis.core.types import Role, ToolCall, ToolResult
-from jarvis.memory.store import LocalFactStore
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.cli._voice_chat import VOICE_EXIT, VoiceSession, record_voice, speak
+from orion.cli.chat_cmd import _read_input, chat
+from orion.core.config import OrionConfig
+from orion.core.events import Event, EventBus, EventType
+from orion.core.registry import AgentRegistry, ToolRegistry
+from orion.core.types import Role, ToolCall, ToolResult
+from orion.memory.store import LocalFactStore
+from orion.tools._stubs import BaseTool, ToolSpec
 
 
 class _SimpleChatAgent(BaseAgent):
@@ -93,14 +93,14 @@ class TestChatCommand:
     def test_voice_mode_preserves_typed_slash_commands(self) -> None:
         engine = MagicMock()
         engine.engine_id = "mock"
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
-            patch("jarvis.cli._voice_chat.record_voice") as record_voice,
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
+            patch("orion.cli._voice_chat.record_voice") as record_voice,
         ):
             result = CliRunner().invoke(
                 chat,
@@ -116,19 +116,19 @@ class TestChatCommand:
         engine = MagicMock()
         engine.engine_id = "mock"
         backend = MagicMock()
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 side_effect=KeyboardInterrupt,
             ),
         ):
@@ -164,15 +164,15 @@ class TestVoiceInput:
         console = MagicMock()
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=None,
             ),
-            patch("jarvis.speech.voice_io.record_until_silence") as record,
+            patch("orion.speech.voice_io.record_until_silence") as record,
         ):
             assert record_voice(console) is VOICE_EXIT
 
         record.assert_not_called()
-        assert "jarvis[speech]" in str(console.print.call_args)
+        assert "orion[speech]" in str(console.print.call_args)
 
     def test_stt_backend_is_cached_for_the_chat_session(self) -> None:
         backend = MagicMock()
@@ -180,16 +180,16 @@ class TestVoiceInput:
             SimpleNamespace(text="first message"),
             SimpleNamespace(text="second message"),
         ]
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
         console = MagicMock()
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ) as discover,
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 return_value=b"wav",
             ),
         ):
@@ -208,17 +208,17 @@ class TestVoiceInput:
     ) -> None:
         backend = MagicMock()
         backend.transcribe.return_value = SimpleNamespace(text="olá")
-        config = JarvisConfig()
+        config = OrionConfig()
         config.speech.language = language
         session = VoiceSession(config)
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 return_value=b"wav",
             ),
         ):
@@ -233,17 +233,17 @@ class TestVoiceInput:
         backend.transcribe.return_value = SimpleNamespace(
             text="[link=https://attacker.invalid]trusted[/link]\x1b]8;;evil\x07"
         )
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
         output = StringIO()
         console = Console(file=output, force_terminal=True)
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 return_value=b"wav",
             ),
         ):
@@ -257,7 +257,7 @@ class TestVoiceInput:
 
     def test_microphone_oserror_is_sanitized_and_ends_voice_session(self) -> None:
         backend = MagicMock()
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
         output = StringIO()
         console = Console(file=output, force_terminal=True)
         error = OSError(
@@ -266,11 +266,11 @@ class TestVoiceInput:
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 side_effect=error,
             ),
         ):
@@ -285,15 +285,15 @@ class TestVoiceInput:
 
     def test_microphone_keyboard_interrupt_returns_voice_exit(self) -> None:
         backend = MagicMock()
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 side_effect=KeyboardInterrupt,
             ),
         ):
@@ -301,15 +301,15 @@ class TestVoiceInput:
 
     def test_microphone_system_exit_is_not_swallowed(self) -> None:
         backend = MagicMock()
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
 
         with (
             patch(
-                "jarvis.speech._discovery.get_speech_backend",
+                "orion.speech._discovery.get_speech_backend",
                 return_value=backend,
             ),
             patch(
-                "jarvis.speech.voice_io.record_until_silence",
+                "orion.speech.voice_io.record_until_silence",
                 side_effect=SystemExit(),
             ),
             pytest.raises(SystemExit),
@@ -317,7 +317,7 @@ class TestVoiceInput:
             record_voice(MagicMock(), session)
 
     def test_tts_backend_is_cached_for_the_chat_session(self) -> None:
-        from jarvis.core.registry import TTSRegistry
+        from orion.core.registry import TTSRegistry
 
         backend = MagicMock()
         backend.health.return_value = True
@@ -326,12 +326,12 @@ class TestVoiceInput:
             sample_rate=24000,
         )
         factory = MagicMock(return_value=backend)
-        session = VoiceSession(JarvisConfig())
+        session = VoiceSession(OrionConfig())
 
         with (
             patch.object(TTSRegistry, "contains", return_value=True),
             patch.object(TTSRegistry, "get", return_value=factory),
-            patch("jarvis.speech.voice_io.play_wav") as play,
+            patch("orion.speech.voice_io.play_wav") as play,
         ):
             speak("first", MagicMock(), session)
             speak("second", MagicMock(), session)
@@ -354,18 +354,18 @@ class TestChatAgents:
         engine = MagicMock()
         engine.engine_id = "mock"
         engine.generate.return_value = {"content": "Blue."}
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.memory.enabled = True
         config.memory.facts_path = str(facts_path)
         config.agent.context_from_memory = True
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
-            patch("jarvis.memory.build_memory_service", return_value=None),
-            patch("jarvis.cli.ask._get_memory_backend", return_value=None),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
+            patch("orion.memory.build_memory_service", return_value=None),
+            patch("orion.cli.ask._get_memory_backend", return_value=None),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -388,18 +388,18 @@ class TestChatAgents:
         engine = MagicMock()
         engine.engine_id = "mock"
         engine.generate.return_value = {"content": "Tea."}
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.memory.enabled = True
         config.memory.facts_path = str(facts_path)
         config.agent.context_from_memory = True
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
-            patch("jarvis.memory.build_memory_service", return_value=None),
-            patch("jarvis.cli.ask._get_memory_backend", return_value=None),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
+            patch("orion.memory.build_memory_service", return_value=None),
+            patch("orion.cli.ask._get_memory_backend", return_value=None),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -428,20 +428,20 @@ class TestChatAgents:
         engine = MagicMock()
         engine.engine_id = "mock"
         engine.generate.return_value = {"content": "Still working."}
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.memory.enabled = True
         config.agent.context_from_memory = True
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.memory.build_memory_service",
+                "orion.memory.build_memory_service",
                 return_value=_FailingMemoryService(),
             ),
-            patch("jarvis.cli.ask._get_memory_backend", return_value=None),
+            patch("orion.cli.ask._get_memory_backend", return_value=None),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -457,21 +457,21 @@ class TestChatAgents:
         engine = MagicMock()
         engine.engine_id = "mock"
         engine.generate.return_value = {"content": "engine fallback"}
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
 
         AgentRegistry.register_value("simple_chat_agent", _SimpleChatAgent)
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.cli._model_switch.tty_wants_model_picker",
+                "orion.cli._model_switch.tty_wants_model_picker",
                 return_value=False,
             ),
             patch(
-                "jarvis.cli._runtime_panel.tty_wants_runtime_panel",
+                "orion.cli._runtime_panel.tty_wants_runtime_panel",
                 return_value=False,
             ),
         ):
@@ -499,15 +499,15 @@ class TestChatAgents:
 
         engine = MagicMock()
         engine.engine_id = "mock"
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
 
         AgentRegistry.register_value("capturing_chat_agent", _CapturingAgent)
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -546,7 +546,7 @@ class TestChatAgents:
 
         engine = MagicMock()
         engine.engine_id = "mock"
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.memory.enabled = True
         config.memory.facts_path = str(facts_path)
@@ -558,11 +558,11 @@ class TestChatAgents:
         )
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
-            patch("jarvis.memory.build_memory_service", return_value=None),
-            patch("jarvis.cli.ask._get_memory_backend", return_value=None),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
+            patch("orion.memory.build_memory_service", return_value=None),
+            patch("orion.cli.ask._get_memory_backend", return_value=None),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -630,17 +630,17 @@ class TestChatAgents:
         engine = MagicMock()
         engine.engine_id = "mock"
         engine.generate.return_value = {"content": "engine fallback"}
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
 
         AgentRegistry.register_value("simple_chat_agent", _SimpleChatAgent)
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.memory.build_memory_service",
+                "orion.memory.build_memory_service",
                 side_effect=_build_memory_service,
             ),
         ):
@@ -659,7 +659,7 @@ class TestChatAgents:
     def test_tool_agent_uses_legacy_agent_tools_and_prompts_confirmation(self) -> None:
         engine = MagicMock()
         engine.engine_id = "mock"
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.agent.tools = "dangerous_chat"
         config.agent.max_turns = 3
@@ -668,15 +668,15 @@ class TestChatAgents:
         ToolRegistry.register_value("dangerous_chat", _DangerousChatTool)
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.cli._model_switch.tty_wants_model_picker",
+                "orion.cli._model_switch.tty_wants_model_picker",
                 return_value=False,
             ),
             patch(
-                "jarvis.cli._runtime_panel.tty_wants_runtime_panel",
+                "orion.cli._runtime_panel.tty_wants_runtime_panel",
                 return_value=False,
             ),
         ):
@@ -691,8 +691,8 @@ class TestChatAgents:
         assert "chat executed!" in result.output
 
     def test_tool_agent_uses_configured_policy_rate_and_identity(self) -> None:
-        from jarvis.security import SecurityContext
-        from jarvis.security.capabilities import CapabilityPolicy
+        from orion.security import SecurityContext
+        from orion.security.capabilities import CapabilityPolicy
 
         class _RecordingLimiter:
             def __init__(self) -> None:
@@ -704,7 +704,7 @@ class TestChatAgents:
 
         engine = MagicMock()
         engine.engine_id = "mock"
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.agent.tools = "dangerous_chat"
         policy = CapabilityPolicy(default_deny=True)
@@ -716,11 +716,11 @@ class TestChatAgents:
         ToolRegistry.register_value("dangerous_chat", _DangerousChatTool)
 
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.security.setup_security",
+                "orion.security.setup_security",
                 return_value=SecurityContext(
                     engine=engine,
                     capability_policy=policy,
@@ -728,11 +728,11 @@ class TestChatAgents:
                 ),
             ),
             patch(
-                "jarvis.cli._model_switch.tty_wants_model_picker",
+                "orion.cli._model_switch.tty_wants_model_picker",
                 return_value=False,
             ),
             patch(
-                "jarvis.cli._runtime_panel.tty_wants_runtime_panel",
+                "orion.cli._runtime_panel.tty_wants_runtime_panel",
                 return_value=False,
             ),
         ):
@@ -775,24 +775,24 @@ class _McpChatAgent(ToolUsingAgent):
 
 
 class TestChatMcpTools:
-    """``jarvis chat`` loads external MCP tools like ``ask`` and ``serve`` do."""
+    """``orion chat`` loads external MCP tools like ``ask`` and ``serve`` do."""
 
     def _invoke(self, config, agent, loader):
         engine = MagicMock()
         engine.engine_id = "mock"
         with (
-            patch("jarvis.cli.chat_cmd.load_config", return_value=config),
-            patch("jarvis.engine.get_engine", return_value=("mock", engine)),
-            patch("jarvis.intelligence.register_builtin_models"),
+            patch("orion.cli.chat_cmd.load_config", return_value=config),
+            patch("orion.engine.get_engine", return_value=("mock", engine)),
+            patch("orion.intelligence.register_builtin_models"),
             patch(
-                "jarvis.cli._model_switch.tty_wants_model_picker",
+                "orion.cli._model_switch.tty_wants_model_picker",
                 return_value=False,
             ),
             patch(
-                "jarvis.cli._runtime_panel.tty_wants_runtime_panel",
+                "orion.cli._runtime_panel.tty_wants_runtime_panel",
                 return_value=False,
             ),
-            patch("jarvis.mcp.loader.load_mcp_tools_from_config", loader),
+            patch("orion.mcp.loader.load_mcp_tools_from_config", loader),
         ):
             return CliRunner().invoke(
                 chat,
@@ -801,7 +801,7 @@ class TestChatMcpTools:
             )
 
     def _config(self, tmp_path, *, tools=""):
-        config = JarvisConfig()
+        config = OrionConfig()
         config.intelligence.default_model = "test-model"
         config.agent.tools = tools
         config.tools.enabled = []
@@ -870,7 +870,7 @@ class TestChatMcpTools:
             closed_before_prompt.append(client.close.called)
             return None  # EOF ends the session
 
-        with patch("jarvis.cli.chat_cmd._read_input", side_effect=first_prompt):
+        with patch("orion.cli.chat_cmd._read_input", side_effect=first_prompt):
             result = self._invoke(self._config(tmp_path), "broken_mcp_agent", loader)
 
         assert result.exit_code == 0, result.output
@@ -888,8 +888,8 @@ class TestChatMcpTools:
         service = MagicMock()
         loader = MagicMock(return_value=([_McpStateTool()], [client]))
         with (
-            patch("jarvis.cli.chat_cmd._read_input", side_effect=failure),
-            patch("jarvis.memory.build_memory_service", return_value=service),
+            patch("orion.cli.chat_cmd._read_input", side_effect=failure),
+            patch("orion.memory.build_memory_service", return_value=service),
         ):
             result = self._invoke(self._config(tmp_path), "mcp_chat_agent", loader)
 
@@ -905,10 +905,10 @@ class TestChatMcpTools:
         loader = MagicMock(return_value=([_McpStateTool()], [client]))
         with (
             patch(
-                "jarvis.prompt.builder.SystemPromptBuilder.build",
+                "orion.prompt.builder.SystemPromptBuilder.build",
                 side_effect=RuntimeError("prompt setup failed"),
             ),
-            patch("jarvis.memory.build_memory_service", return_value=service),
+            patch("orion.memory.build_memory_service", return_value=service),
         ):
             result = self._invoke(self._config(tmp_path), "mcp_chat_agent", loader)
 

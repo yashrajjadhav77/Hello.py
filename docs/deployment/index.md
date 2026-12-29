@@ -1,34 +1,34 @@
 ---
 title: Deployment
-description: Deploy Jarvis in production environments
+description: Deploy ORION in production environments
 ---
 
 # Deployment
 
-Jarvis supports multiple deployment strategies for different environments
+ORION supports multiple deployment strategies for different environments
 and scales.
 
 ## Docker
 
-The recommended way to deploy Jarvis in production. Multi-stage builds
+The recommended way to deploy ORION in production. Multi-stage builds
 with CPU and GPU (NVIDIA CUDA, AMD ROCm) variants.
 
 [:octicons-arrow-right-24: Docker deployment](docker.md)
 
 ## systemd (Linux)
 
-Run Jarvis as a managed system service on Linux servers.
+Run ORION as a managed system service on Linux servers.
 
 [:octicons-arrow-right-24: systemd setup](systemd.md)
 
 ## launchd (macOS)
 
-Register Jarvis as a launch agent on macOS.
+Register ORION as a launch agent on macOS.
 
 [:octicons-arrow-right-24: launchd setup](launchd.md)
 
 ## API Server
 
-Run Jarvis as an OpenAI-compatible HTTP server via `jarvis serve`.
+Run ORION as an OpenAI-compatible HTTP server via `orion serve`.
 
 [:octicons-arrow-right-24: API server guide](api-server.md)

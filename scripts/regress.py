@@ -69,14 +69,14 @@ def http(
 
 def ask(q: str) -> str:
     code, text = http(
-        "/v1/jarvis/reply",
+        "/v1/orion/reply",
         {"conversation_id": "regress", "messages": [{"role": "user", "content": q}]},
     )
     return json.loads(text).get("text", "") if code == 200 else f"HTTP {code}"
 
 
 def ci() -> None:
-    print("CI (Jarvis main)")
+    print("CI (ORION main)")
     r = run(
         [
             "gh",
@@ -137,7 +137,7 @@ def sanity() -> None:
             "-i",
             "-l",
             "-P",
-            r"(?<![Oo]pen)(?<!OPEN)(?<!open-)(?<!Open-)jarvis",
+            r"(?<![Oo]pen)(?<!OPEN)(?<!open-)(?<!Open-)orion",
             "--",
             ".",
             ":!LICENSE",
@@ -145,42 +145,42 @@ def sanity() -> None:
             ":!scripts/regress.py",
         ]
     )
-    check("no Jarvis traces", not r.stdout.strip(), r.stdout.strip()[:200])
-    r = run([PY, "-c", "import jarvis.server.app, jarvis.jarvis_desktop"])
+    check("no ORION traces", not r.stdout.strip(), r.stdout.strip()[:200])
+    r = run([PY, "-c", "import orion.server.app, orion.orion_desktop"])
     check("imports", r.returncode == 0, r.stderr.strip()[-200:])
 
 
 def live() -> None:
-    print("Live (running Jarvis)")
+    print("Live (running ORION)")
     code, _ = http("/health")
     check("API health :8001", code == 200)
     if code != 200:
         return
     try:
-        with urllib.request.urlopen(HUD + "/jarvis", timeout=10) as r:
+        with urllib.request.urlopen(HUD + "/orion", timeout=10) as r:
             check("HUD :5174", r.status == 200)
     except OSError as e:
         check("HUD :5174", False, str(e))
     for route in ("apps", "actions", "events", "bugbounty"):
-        check(f"GET /v1/jarvis/{route}", http(f"/v1/jarvis/{route}")[0] == 200)
+        check(f"GET /v1/orion/{route}", http(f"/v1/orion/{route}")[0] == 200)
     # security guards (403 = blocked); 5173 is the trading bot's UI
     check(
         "blocks origin :5173",
-        http("/v1/jarvis/reply", {"messages": []}, origin="http://localhost:5173")[0]
+        http("/v1/orion/reply", {"messages": []}, origin="http://localhost:5173")[0]
         == 403,
     )
     check(
         "blocks foreign origin",
-        http("/v1/jarvis/reply", {"messages": []}, origin="https://evil.com")[0] == 403,
+        http("/v1/orion/reply", {"messages": []}, origin="https://evil.com")[0] == 403,
     )
-    check("blocks DNS rebinding", http("/v1/jarvis/apps", host="evil.com")[0] == 403)
+    check("blocks DNS rebinding", http("/v1/orion/apps", host="evil.com")[0] == 403)
     t = ask("what time is it")
     check("instant answer", bool(re.search(r"\d{1,2}:\d{2}", t)), t[:60])
     t = ask(
         "Reply with just the word OK."
     )  # ponytail: one cloud round trip proves OmniRoute + ultron-free combo
     check("cloud brain (OmniRoute)", bool(t) and not t.startswith("HTTP"), t[:60])
-    code, wav = http("/v1/jarvis/speak", {"text": "Jarvis online."})
+    code, wav = http("/v1/orion/speak", {"text": "ORION online."})
     check("voice /speak", code == 200 and len(wav) > 1000)
 
 

@@ -5,9 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest import mock
 
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine.litellm import LiteLLMEngine
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine.litellm import LiteLLMEngine
 
 
 class TestLiteLLMEngineHealth:

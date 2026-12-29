@@ -1,4 +1,4 @@
-//! Jarvis for Android. The HUD (frontend/) does the work; this shell adds
+//! ORION for Android. The HUD (frontend/) does the work; this shell adds
 //! the phone's own speech recognizer and voice (VoicePlugin.kt), since Android's
 //! WebView has no Web Speech API.
 
@@ -6,10 +6,10 @@ use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
 fn voice<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarvisvoice")
+    Builder::new("orionvoice")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "VoicePlugin")?;
+            _api.register_android_plugin("com.orion.phone", "VoicePlugin")?;
             Ok(())
         })
         .build()
@@ -17,10 +17,10 @@ fn voice<R: Runtime>() -> TauriPlugin<R> {
 
 /// The phone's own brain: Gemma on the phone, and AI services a web page can't call.
 fn brain<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarvisbrain")
+    Builder::new("orionbrain")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "BrainPlugin")?;
+            _api.register_android_plugin("com.orion.phone", "BrainPlugin")?;
             Ok(())
         })
         .build()
@@ -28,10 +28,10 @@ fn brain<R: Runtime>() -> TauriPlugin<R> {
 
 /// Pilot: does things in other apps for you, once Android's Accessibility switch is on.
 fn pilot<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarvispilot")
+    Builder::new("orionpilot")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "PilotPlugin")?;
+            _api.register_android_plugin("com.orion.phone", "PilotPlugin")?;
             Ok(())
         })
         .build()
@@ -39,43 +39,43 @@ fn pilot<R: Runtime>() -> TauriPlugin<R> {
 
 /// Instant commands that need no AI: open an app, alarms, timers, music, volume, flashlight.
 fn command<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarviscommand")
+    Builder::new("orioncommand")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "CommandPlugin")?;
+            _api.register_android_plugin("com.orion.phone", "CommandPlugin")?;
             Ok(())
         })
         .build()
 }
 
-/// Background listening: a foreground service so "Hey Jarvis" keeps hearing with the app off-screen.
+/// Background listening: a foreground service so "Hey ORION" keeps hearing with the app off-screen.
 fn keep<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarviskeep")
+    Builder::new("orionkeep")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "KeepPlugin")?;
+            _api.register_android_plugin("com.orion.phone", "KeepPlugin")?;
             Ok(())
         })
         .build()
 }
 
-/// Share to Jarvis: text shared from another app's share sheet (SharePlugin.kt).
+/// Share to ORION: text shared from another app's share sheet (SharePlugin.kt).
 fn share<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarvisshare")
+    Builder::new("orionshare")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "SharePlugin")?;
+            _api.register_android_plugin("com.orion.phone", "SharePlugin")?;
             Ok(())
         })
         .build()
 }
 
-/// Jarvis's own updates: download a new version from this project's releases, open Android's installer.
+/// ORION's own updates: download a new version from this project's releases, open Android's installer.
 fn update<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("jarvisupdate")
+    Builder::new("orionupdate")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.jarvis.phone", "UpdatePlugin")?;
+            _api.register_android_plugin("com.orion.phone", "UpdatePlugin")?;
             Ok(())
         })
         .build()
@@ -92,5 +92,5 @@ pub fn run() {
         .plugin(share())
         .plugin(update())
         .run(tauri::generate_context!())
-        .expect("error while running Jarvis");
+        .expect("error while running ORION");
 }

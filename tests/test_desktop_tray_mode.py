@@ -1,4 +1,4 @@
-"""The tray says which brain is answering, not only what Jarvis is doing.
+"""The tray says which brain is answering, not only what ORION is doing.
 
 The tooltip and the menu used to say nothing about where an answer comes from, so a user
 whose cloud key had died read the same thing as a user with a working one. #236 asks for
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-jarvis_desktop = pytest.importorskip("jarvis.jarvis_desktop")
+orion_desktop = pytest.importorskip("orion.orion_desktop")
 
 # What the server's brain_mode() can return, and what each has to read as in the tray.
 # "local" says who answers, not that nothing leaves: a vision question still posts its
@@ -28,7 +28,7 @@ class _Icon:
 
 def _app(mode: str = "") -> object:
     """A tray app without the microphone, models or window it normally builds."""
-    app = jarvis_desktop.JarvisApp.__new__(jarvis_desktop.JarvisApp)
+    app = orion_desktop.OrionApp.__new__(orion_desktop.OrionApp)
     app.state = "idle"
     app.mode = mode
     app.icon = _Icon()
@@ -38,7 +38,7 @@ def _app(mode: str = "") -> object:
 @pytest.fixture
 def app():
     """Only the parts _retitle touches: no microphone, model, window or tray icon."""
-    a = jarvis_desktop.JarvisApp.__new__(jarvis_desktop.JarvisApp)
+    a = orion_desktop.OrionApp.__new__(orion_desktop.OrionApp)
     a.state = "idle"
     a.mode = ""
     a.icon = Icon()
@@ -50,23 +50,23 @@ class Icon:
 
 
 def test_every_mode_the_server_reports_has_a_line(app):
-    for mode in jarvis_desktop.JarvisApp.MODES:
+    for mode in orion_desktop.OrionApp.MODES:
         assert mode in MODES
 
 
-def test_the_tooltip_names_the_mode_next_to_what_jarvis_is_doing(app):
+def test_the_tooltip_names_the_mode_next_to_what_orion_is_doing(app):
     for mode, words in MODES.items():
         app.mode = mode
         app.state = "idle"
         app._retitle()
-        assert app.icon.title == f"{jarvis_desktop.JarvisApp.TIPS['idle']} · {words}"
+        assert app.icon.title == f"{orion_desktop.OrionApp.TIPS['idle']} · {words}"
 
 
 def test_no_mode_claims_nothing_leaves_the_pc(app):
     """With OmniRoute down and only a vision key set the mode is local, yet a vision
     question still posts its frame to integrate.api.nvidia.com first. So no mode may
     promise more than who answers."""
-    for mode, words in jarvis_desktop.JarvisApp.MODES.items():
+    for mode, words in orion_desktop.OrionApp.MODES.items():
         assert "nothing leaves" not in words, mode
         assert "never leaves" not in words, mode
 
@@ -74,7 +74,7 @@ def test_no_mode_claims_nothing_leaves_the_pc(app):
 def test_with_no_mode_yet_the_tooltip_is_what_it_was(app):
     app._retitle()
 
-    assert app.icon.title == jarvis_desktop.JarvisApp.TIPS["idle"]
+    assert app.icon.title == orion_desktop.OrionApp.TIPS["idle"]
 
 
 def test_the_mode_is_read_from_the_server(app, monkeypatch):
@@ -88,10 +88,10 @@ def test_the_mode_is_read_from_the_server(app, monkeypatch):
         seen.append(url)
         return Resp()
 
-    monkeypatch.setattr(jarvis_desktop.httpx, "get", get)
+    monkeypatch.setattr(orion_desktop.httpx, "get", get)
     app._read_mode()
 
-    assert seen == [f"{jarvis_desktop.API}/v1/jarvis/brain"]
+    assert seen == [f"{orion_desktop.API}/v1/orion/brain"]
     assert app.mode == "local"
     assert "this PC answers" in app.icon.title
 
@@ -101,7 +101,7 @@ def test_an_unknown_mode_is_ignored(app, monkeypatch):
         def json(self):
             return {"mode": "quantum"}
 
-    monkeypatch.setattr(jarvis_desktop.httpx, "get", lambda *a, **k: Resp())
+    monkeypatch.setattr(orion_desktop.httpx, "get", lambda *a, **k: Resp())
     app._read_mode()
 
     assert app.mode == ""
@@ -112,10 +112,10 @@ def test_a_mode_change_retitles_without_a_state_change(app, monkeypatch):
         def json(self):
             return {"mode": "cloud"}
 
-    monkeypatch.setattr(jarvis_desktop.httpx, "get", lambda *a, **k: Resp())
+    monkeypatch.setattr(orion_desktop.httpx, "get", lambda *a, **k: Resp())
     app.state = "thinking"
     app._retitle()
     app._read_mode()
 
     assert app.icon.title.endswith("· cloud")
-    assert "Jarvis: thinking" in app.icon.title
+    assert "ORION: thinking" in app.icon.title

@@ -12,9 +12,9 @@ fn main() {
     };
     tauri_build::try_build(
         tauri_build::Attributes::new()
-            .plugin("jarvisvoice", plugin(&["listen", "speak", "stop", "qr"]))
+            .plugin("orionvoice", plugin(&["listen", "speak", "stop", "qr"]))
             .plugin(
-                "jarvisbrain",
+                "orionbrain",
                 plugin(&[
                     "cloud",
                     "aistop",
@@ -30,9 +30,9 @@ fn main() {
                     "vaultset",
                 ]),
             )
-            .plugin("jarvispilot", plugin(&["state", "allow", "fly", "halt", "learn", "replay", "lessons", "unlearn"]))
-            .plugin("jarviscommand", plugin(&["run", "lookup"]))
-            .plugin("jarvisupdate", plugin(&["state", "get", "install"])),
+            .plugin("orionpilot", plugin(&["state", "allow", "fly", "halt", "learn", "replay", "lessons", "unlearn"]))
+            .plugin("orioncommand", plugin(&["run", "lookup"]))
+            .plugin("orionupdate", plugin(&["state", "get", "install"])),
     )
     .expect("tauri build");
 }

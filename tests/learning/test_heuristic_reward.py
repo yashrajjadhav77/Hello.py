@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.learning._stubs import RoutingContext
-from jarvis.learning.routing.heuristic_reward import HeuristicRewardFunction
+from orion.learning._stubs import RoutingContext
+from orion.learning.routing.heuristic_reward import HeuristicRewardFunction
 
 
 class TestHeuristicRewardFunction:

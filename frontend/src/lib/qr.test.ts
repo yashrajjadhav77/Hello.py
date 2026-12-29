@@ -33,11 +33,11 @@ describe('phone link code', () => {
 
   it.each([
     'https://my-pc.tail1234.ts.net',
-    `jarvis-link:evil.example.com#${KEY}`,
-    `jarvis-link:evil.com/x.ts.net#${KEY}`,
-    `jarvis-link:user@pc.ts.net#${KEY}`,
-    `jarvis-link:pc.ts.net.evil.com#${KEY}`,
-    'jarvis-link:pc.tail1.ts.net#short',
+    `orion-link:evil.example.com#${KEY}`,
+    `orion-link:evil.com/x.ts.net#${KEY}`,
+    `orion-link:user@pc.ts.net#${KEY}`,
+    `orion-link:pc.ts.net.evil.com#${KEY}`,
+    'orion-link:pc.tail1.ts.net#short',
   ])('refuses %s', (t) => expect(readLinkCode(t)).toBeNull());
 
   it('refuses text that does not fit', () => expect(() => qr('x'.repeat(QR_MAX + 1))).toThrow());

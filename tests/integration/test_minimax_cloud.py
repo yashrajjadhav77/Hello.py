@@ -10,9 +10,9 @@ import os
 
 import pytest
 
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine.cloud import CloudEngine
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine.cloud import CloudEngine
 
 _MINIMAX_KEY = os.environ.get("MINIMAX_API_KEY", "")
 _skip_no_key = pytest.mark.skipif(

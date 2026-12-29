@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from jarvis.a2a.protocol import (
+from orion.a2a.protocol import (
     A2ARequest,
     A2AResponse,
     A2ATask,
     AgentCard,
     TaskState,
 )
-from jarvis.a2a.server import A2AServer
-from jarvis.core.events import EventBus, EventType
+from orion.a2a.server import A2AServer
+from orion.core.events import EventBus, EventType
 
 
 class TestAgentCard:

@@ -1,7 +1,7 @@
 """Tests for the browser_assistant scorer."""
 
-from jarvis.evals.core.types import EvalRecord
-from jarvis.evals.scorers.browser_assistant import (
+from orion.evals.core.types import EvalRecord
+from orion.evals.scorers.browser_assistant import (
     BrowserAssistantScorer,
 )
 

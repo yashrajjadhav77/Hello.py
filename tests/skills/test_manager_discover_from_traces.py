@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, List
 
-from jarvis.core.events import EventBus
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.skills.manager import SkillManager
+from orion.core.events import EventBus
+from orion.core.types import StepType, Trace, TraceStep
+from orion.skills.manager import SkillManager
 
 
 class _FakeTraceStore:

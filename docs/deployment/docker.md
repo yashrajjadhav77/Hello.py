@@ -1,6 +1,6 @@
 # Docker Deployment
 
-Jarvis provides Docker images for both CPU-only and GPU-accelerated deployments, along with a Docker Compose configuration that bundles the API server with an Ollama inference backend.
+ORION provides Docker images for both CPU-only and GPU-accelerated deployments, along with a Docker Compose configuration that bundles the API server with an Ollama inference backend.
 
 ## Quick Start
 
@@ -10,7 +10,7 @@ refuses to start on a non-loopback address without one. Set it first:
 ```bash
 cd deploy/docker
 cp .env.example .env
-export JARVIS_API_KEY="$(openssl rand -hex 32)"
+export ORION_API_KEY="$(openssl rand -hex 32)"
 ```
 
 Then start both the API server and an Ollama backend with Docker Compose:
@@ -19,7 +19,7 @@ Then start both the API server and an Ollama backend with Docker Compose:
 docker compose up -d
 ```
 
-`docker compose` reads `JARVIS_API_KEY` from `.env` (or your shell
+`docker compose` reads `ORION_API_KEY` from `.env` (or your shell
 environment) and fails fast if it is unset. Clients must then send
 `Authorization: Bearer <key>` on `/v1/*` and `/api/*` requests.
 Keep this key available in your shell, or save its value in `.env` for later
@@ -29,7 +29,7 @@ This brings up two services:
 
 | Service  | Port  | Description                        |
 |----------|-------|------------------------------------|
-| `jarvis` | 8000  | Jarvis API server              |
+| `orion` | 8000  | ORION API server              |
 | `ollama` | 11434 | Ollama inference engine            |
 
 Verify the server is running:
@@ -52,7 +52,7 @@ The default `Dockerfile` uses a multi-stage build based on `python:3.12-slim` to
 
 **Build stages:**
 
-1. **Builder stage** -- installs `uv` and the `jarvis[server]` package (which includes FastAPI, uvicorn, and all server dependencies) from the project source.
+1. **Builder stage** -- installs `uv` and the `orion[server]` package (which includes FastAPI, uvicorn, and all server dependencies) from the project source.
 2. **Runtime stage** -- copies only the installed Python packages and application code from the builder, keeping the final image small.
 
 ```dockerfile
@@ -73,25 +73,25 @@ WORKDIR /app
 
 EXPOSE 8000
 
-ENTRYPOINT ["jarvis"]
+ENTRYPOINT ["orion"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 Build it manually from the repository root:
 
 ```bash
-docker build -f deploy/docker/Dockerfile -t jarvis:latest .
+docker build -f deploy/docker/Dockerfile -t orion:latest .
 ```
 
 Run it standalone:
 
 ```bash
-docker run -d -e JARVIS_API_KEY -p 127.0.0.1:8000:8000 jarvis:latest
+docker run -d -e ORION_API_KEY -p 127.0.0.1:8000:8000 orion:latest
 ```
 
 ### Running the built image with a host Ollama server
 
-Use the `jarvis:latest` image built above. Ollama must already be running
+Use the `orion:latest` image built above. Ollama must already be running
 on the host with a model installed and listening on an address reachable from
 containers. On Linux, its default loopback-only binding is not reachable via
 the Docker host gateway; configure its binding using the
@@ -101,21 +101,21 @@ and restrict access to trusted container traffic.
 Set an API key and map each container to a different loopback host port:
 
 ```bash
-export JARVIS_API_KEY="$(openssl rand -hex 32)"
+export ORION_API_KEY="$(openssl rand -hex 32)"
 
-docker run -d --name jarvis-8001 \
-  -e JARVIS_API_KEY \
+docker run -d --name orion-8001 \
+  -e ORION_API_KEY \
   -e OLLAMA_HOST=http://host.docker.internal:11434 \
   -p 127.0.0.1:8001:8000 \
   --add-host host.docker.internal:host-gateway \
-  jarvis:latest serve --engine ollama --host 0.0.0.0 --port 8000
+  orion:latest serve --engine ollama --host 0.0.0.0 --port 8000
 
-docker run -d --name jarvis-8003 \
-  -e JARVIS_API_KEY \
+docker run -d --name orion-8003 \
+  -e ORION_API_KEY \
   -e OLLAMA_HOST=http://host.docker.internal:11434 \
   -p 127.0.0.1:8003:8000 \
   --add-host host.docker.internal:host-gateway \
-  jarvis:latest serve --engine ollama --host 0.0.0.0 --port 8000
+  orion:latest serve --engine ollama --host 0.0.0.0 --port 8000
 ```
 
 The API is available at `http://localhost:8001` and
@@ -152,20 +152,20 @@ WORKDIR /app
 
 EXPOSE 8000
 
-ENTRYPOINT ["jarvis"]
+ENTRYPOINT ["orion"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 Build the GPU image:
 
 ```bash
-docker build -f Dockerfile.gpu -t jarvis:gpu .
+docker build -f Dockerfile.gpu -t orion:gpu .
 ```
 
 Run with GPU access (requires the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)):
 
 ```bash
-docker run -d --gpus all -p 8000:8000 jarvis:gpu
+docker run -d --gpus all -p 8000:8000 orion:gpu
 ```
 
 !!! note "NVIDIA Container Toolkit required"
@@ -173,21 +173,21 @@ docker run -d --gpus all -p 8000:8000 jarvis:gpu
 
 ## Docker Compose Configuration
 
-The `docker-compose.yml` defines a complete deployment with the Jarvis API server and an Ollama backend:
+The `docker-compose.yml` defines a complete deployment with the ORION API server and an Ollama backend:
 
 ```yaml
 version: "3.9"
 
 services:
-  jarvis:
+  orion:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
     environment:
-      - JARVIS_ENGINE_DEFAULT=ollama
-      - JARVIS_OLLAMA_HOST=http://ollama:11434
+      - ORION_ENGINE_DEFAULT=ollama
+      - ORION_OLLAMA_HOST=http://ollama:11434
     depends_on:
       - ollama
     restart: unless-stopped
@@ -206,12 +206,12 @@ volumes:
 
 ### Environment Variables
 
-The `jarvis` service is configured through environment variables:
+The `orion` service is configured through environment variables:
 
 | Variable                      | Description                                             | Default                    |
 |-------------------------------|---------------------------------------------------------|----------------------------|
-| `JARVIS_ENGINE_DEFAULT`   | Inference engine backend to use                         | `ollama`                   |
-| `JARVIS_OLLAMA_HOST`      | URL of the Ollama server (uses Docker service name)     | `http://ollama:11434`      |
+| `ORION_ENGINE_DEFAULT`   | Inference engine backend to use                         | `ollama`                   |
+| `ORION_OLLAMA_HOST`      | URL of the Ollama server (uses Docker service name)     | `http://ollama:11434`      |
 
 ### Volumes
 
@@ -219,27 +219,27 @@ The `ollama-models` named volume persists downloaded models across container res
 
 ### Service Dependencies
 
-The `jarvis` service declares `depends_on: ollama`, ensuring the Ollama container starts before the API server. Both services use `restart: unless-stopped` to automatically recover from crashes.
+The `orion` service declares `depends_on: ollama`, ensuring the Ollama container starts before the API server. Both services use `restart: unless-stopped` to automatically recover from crashes.
 
 ## Custom Configuration
 
 ### Mounting a Configuration File
 
-To use a custom `config.toml`, mount it into the container at the expected path (`~/.jarvis/config.toml`, which is `/root/.jarvis/config.toml` in the container):
+To use a custom `config.toml`, mount it into the container at the expected path (`~/.orion/config.toml`, which is `/root/.orion/config.toml` in the container):
 
 ```yaml
 services:
-  jarvis:
+  orion:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
     volumes:
-      - ./my-config.toml:/root/.jarvis/config.toml:ro
+      - ./my-config.toml:/root/.orion/config.toml:ro
     environment:
-      - JARVIS_ENGINE_DEFAULT=ollama
-      - JARVIS_OLLAMA_HOST=http://ollama:11434
+      - ORION_ENGINE_DEFAULT=ollama
+      - ORION_OLLAMA_HOST=http://ollama:11434
     depends_on:
       - ollama
     restart: unless-stopped
@@ -247,18 +247,18 @@ services:
 
 ### Persisting Data
 
-To persist telemetry data, memory databases, and trace records across container restarts, mount the entire Jarvis data directory:
+To persist telemetry data, memory databases, and trace records across container restarts, mount the entire ORION data directory:
 
 ```yaml
 services:
-  jarvis:
+  orion:
     # ... other config ...
     volumes:
-      - jarvis-data:/root/.jarvis
+      - orion-data:/root/.orion
 
 volumes:
   ollama-models:
-  jarvis-data:
+  orion-data:
 ```
 
 This preserves:
@@ -274,7 +274,7 @@ To use the GPU Dockerfile in your Compose setup, change the `dockerfile` field a
 
 ```yaml
 services:
-  jarvis:
+  orion:
     build:
       context: .
       dockerfile: Dockerfile.gpu
@@ -288,8 +288,8 @@ services:
               count: all
               capabilities: [gpu]
     environment:
-      - JARVIS_ENGINE_DEFAULT=ollama
-      - JARVIS_OLLAMA_HOST=http://ollama:11434
+      - ORION_ENGINE_DEFAULT=ollama
+      - ORION_OLLAMA_HOST=http://ollama:11434
     depends_on:
       - ollama
     restart: unless-stopped
@@ -319,7 +319,7 @@ You can integrate this into your Docker Compose healthcheck:
 
 ```yaml
 services:
-  jarvis:
+  orion:
     # ... other config ...
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -342,10 +342,10 @@ RUN pip install --no-cache-dir uv && \
 
 ### Overriding the Default Command
 
-The entrypoint is `jarvis` and the default command is `serve --host 0.0.0.0 --port 8000`. Override the command to change server options:
+The entrypoint is `orion` and the default command is `serve --host 0.0.0.0 --port 8000`. Override the command to change server options:
 
 ```bash
-docker run -d -p 9000:9000 jarvis:latest \
+docker run -d -p 9000:9000 orion:latest \
   serve --host 0.0.0.0 --port 9000 --engine ollama --model qwen3:8b
 ```
 
@@ -353,14 +353,14 @@ Or in Docker Compose:
 
 ```yaml
 services:
-  jarvis:
+  orion:
     build: .
     command: ["serve", "--host", "0.0.0.0", "--port", "9000", "--model", "qwen3:8b"]
     ports:
       - "9000:9000"
 ```
 
-### Available CLI Options for `jarvis serve`
+### Available CLI Options for `orion serve`
 
 | Option               | Description                                         |
 |----------------------|-----------------------------------------------------|

@@ -5,8 +5,8 @@ import type { PhoneLink } from './phone';
 
 /** old: Android 10 or earlier. off: not allowed yet in Android's Accessibility settings. */
 export const pilotState = (): Promise<'old' | 'off' | 'ready'> =>
-  invoke<{ state: 'old' | 'off' | 'ready' }>('plugin:jarvispilot|state').then((r) => r.state, () => 'old');
-export const allowPilot = () => invoke('plugin:jarvispilot|allow').catch(() => undefined);
+  invoke<{ state: 'old' | 'off' | 'ready' }>('plugin:orionpilot|state').then((r) => r.state, () => 'old');
+export const allowPilot = () => invoke('plugin:orionpilot|allow').catch(() => undefined);
 
 /** The clouds that may drive, in your order. Gemma is too slow for it, so it never does. */
 export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
@@ -14,14 +14,14 @@ export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
     'url' in r ? [{ url: r.url, key: r.key, body: JSON.stringify(r.body) }] : [],
   );
 
-/** Does the request; resolves to what Jarvis says at the end. */
+/** Does the request; resolves to what ORION says at the end. */
 export async function fly(request: string, link: PhoneLink, signal: AbortSignal): Promise<string> {
   const ways = pilotRoutes(link);
   if (!ways.length) return 'Pilot needs an AI key. Add a free one in Settings.';
-  const halt = () => void invoke('plugin:jarvispilot|halt').catch(() => undefined);
+  const halt = () => void invoke('plugin:orionpilot|halt').catch(() => undefined);
   signal.addEventListener('abort', halt);
   try {
-    return (await invoke<{ said: string }>('plugin:jarvispilot|fly', { request, routes: ways })).said;
+    return (await invoke<{ said: string }>('plugin:orionpilot|fly', { request, routes: ways })).said;
   } catch (e) {
     return errorText(e) === 'off' ? 'Pilot is switched off in Android’s Accessibility settings.' : 'Pilot couldn’t start. Check your AI key in Settings.';
   } finally {

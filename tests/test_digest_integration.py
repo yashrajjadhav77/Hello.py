@@ -8,13 +8,13 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from jarvis.agents.digest_store import DigestStore
-from jarvis.core.types import ToolResult
+from orion.agents.digest_store import DigestStore
+from orion.core.types import ToolResult
 
 
 def test_full_digest_pipeline(tmp_path):
     """Verify collect -> synthesize -> TTS -> store -> retrieve."""
-    from jarvis.agents.morning_digest import MorningDigestAgent
+    from orion.agents.morning_digest import MorningDigestAgent
 
     # Mock engine returns a narrative
     mock_engine = MagicMock()

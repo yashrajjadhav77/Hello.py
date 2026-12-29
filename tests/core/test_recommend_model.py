@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.core.config import GpuInfo, HardwareInfo, recommend_model
+from orion.core.config import GpuInfo, HardwareInfo, recommend_model
 
 
 class TestRecommendModelTiers:

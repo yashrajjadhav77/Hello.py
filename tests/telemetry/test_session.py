@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.telemetry.session import (
+from orion.telemetry.session import (
     TelemetrySample,
     TelemetrySession,
     _PythonRingBuffer,

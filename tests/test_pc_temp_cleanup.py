@@ -4,7 +4,7 @@ import os
 import socket
 import time
 
-from jarvis.server import pc_control
+from orion.server import pc_control
 
 
 def test_linux_temp_dirs_include_tmpdir(monkeypatch, tmp_path):

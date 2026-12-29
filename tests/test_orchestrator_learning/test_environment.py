@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import ToolResult
-from jarvis.learning.intelligence.orchestrator.environment import (
+from orion.core.events import EventBus, EventType
+from orion.core.types import ToolResult
+from orion.learning.intelligence.orchestrator.environment import (
     OrchestratorEnvironment,
 )
-from jarvis.learning.intelligence.orchestrator.types import OrchestratorAction
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.learning.intelligence.orchestrator.types import OrchestratorAction
+from orion.tools._stubs import BaseTool, ToolSpec
 
 # -- Mock tool ---------------------------------------------------------------
 

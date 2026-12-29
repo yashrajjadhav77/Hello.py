@@ -8,17 +8,17 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from jarvis.cli.scan_cmd import PrivacyScanner, ScanResult, scan
-from jarvis.core.config import JarvisConfig
+from orion.cli.scan_cmd import PrivacyScanner, ScanResult, scan
+from orion.core.config import OrionConfig
 
 
 def _low_noise_config():
     """Baseline config with no warn/fail findings under an empty scan root.
 
-    JarvisConfig defaults include absolute store paths under the real
-    JARVIS_HOME; clear those so tests only see artifacts under tmp_path.
+    OrionConfig defaults include absolute store paths under the real
+    ORION_HOME; clear those so tests only see artifacts under tmp_path.
     """
-    config = JarvisConfig()
+    config = OrionConfig()
     config.analytics.enabled = False
     config.traces.enabled = False
     config.telemetry.enabled = False
@@ -38,7 +38,7 @@ def _low_noise_config():
     config.optimize.judge_model = ""
     config.server.host = "127.0.0.1"
     config.security.profile = "personal"
-    # Avoid scanning the developer's real ~/.jarvis store files.
+    # Avoid scanning the developer's real ~/.orion store files.
     config.traces.db_path = ""
     config.telemetry.db_path = ""
     config.security.audit_log_path = ""
@@ -58,10 +58,10 @@ def _low_noise_config():
 
 def _patch_config(monkeypatch, tmp_path, config, config_loaded=True, error=""):
     monkeypatch.setattr(
-        "jarvis.cli.scan_cmd._load_data_boundary_config",
+        "orion.cli.scan_cmd._load_data_boundary_config",
         lambda: (config, tmp_path, config_loaded, error, ""),
     )
-    monkeypatch.setattr("jarvis.cli.scan_cmd.get_config_dir", lambda: tmp_path)
+    monkeypatch.setattr("orion.cli.scan_cmd.get_config_dir", lambda: tmp_path)
 
 
 def test_scan_data_boundaries_json_redacts_paths(monkeypatch, tmp_path):
@@ -169,7 +169,7 @@ def test_scan_data_boundaries_strict_passes_with_info_only(
     result = CliRunner().invoke(scan, ["--data-boundaries", "--strict"])
 
     assert result.exit_code == 0
-    assert "Jarvis Data-Boundary Scan" in result.output
+    assert "ORION Data-Boundary Scan" in result.output
 
 
 def test_scan_data_boundaries_init_defaults_strict_exits_on_warn(
@@ -248,7 +248,7 @@ def test_existing_scan_quick_json_still_works(monkeypatch):
 
 
 def test_top_level_cli_registers_data_boundary_scan(monkeypatch, tmp_path):
-    from jarvis.cli import cli
+    from orion.cli import cli
 
     config = _low_noise_config()
     _patch_config(monkeypatch, tmp_path, config)
@@ -267,8 +267,8 @@ def test_top_level_scan_data_boundaries_does_not_check_for_updates(
 ):
     import sys
 
-    from jarvis.cli import cli
-    from jarvis.core.config import JarvisConfig
+    from orion.cli import cli
+    from orion.core.config import OrionConfig
 
     called = {"value": False}
 
@@ -276,17 +276,17 @@ def test_top_level_scan_data_boundaries_does_not_check_for_updates(
         called["value"] = True
 
     monkeypatch.setattr(
-        "jarvis.cli._version_check.check_for_updates",
+        "orion.cli._version_check.check_for_updates",
         fake_check_for_updates,
     )
     monkeypatch.setattr(
-        "jarvis.cli.scan_cmd._load_data_boundary_config",
-        lambda: (JarvisConfig(), tmp_path, False, "", ""),
+        "orion.cli.scan_cmd._load_data_boundary_config",
+        lambda: (OrionConfig(), tmp_path, False, "", ""),
     )
     monkeypatch.setattr(
         sys,
         "argv",
-        ["jarvis", "scan", "--data-boundaries", "--json"],
+        ["orion", "scan", "--data-boundaries", "--json"],
     )
 
     result = CliRunner().invoke(cli, ["scan", "--data-boundaries", "--json"])
@@ -298,9 +298,9 @@ def test_top_level_scan_data_boundaries_does_not_check_for_updates(
 def test_update_check_skip_helper_is_precise():
     from click import Command, Context
 
-    from jarvis.cli import _should_skip_update_check
+    from orion.cli import _should_skip_update_check
 
-    ctx = Context(Command("jarvis"))
+    ctx = Context(Command("orion"))
     ctx.invoked_subcommand = "scan"
     assert _should_skip_update_check(ctx, ["scan", "--data-boundaries"])
 
@@ -325,23 +325,23 @@ def test_existing_scan_quick_text_still_works(monkeypatch):
     result = CliRunner().invoke(scan, ["--quick"])
 
     assert result.exit_code == 0
-    assert "Jarvis Security Scan" in result.output
+    assert "ORION Security Scan" in result.output
 
 
-def test_data_boundary_loader_honors_jarvis_config(
+def test_data_boundary_loader_honors_orion_config(
     monkeypatch,
     tmp_path,
 ):
-    from jarvis.cli import scan_cmd
-    from jarvis.core.config import load_config
+    from orion.cli import scan_cmd
+    from orion.core.config import load_config
 
     config_path = tmp_path / "custom.toml"
     config_path.write_text(
         "[telemetry]\nenabled = false\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("JARVIS_CONFIG", str(config_path))
-    monkeypatch.setenv("JARVIS_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ORION_CONFIG", str(config_path))
+    monkeypatch.setenv("ORION_HOME", str(tmp_path / "home"))
     load_config.cache_clear()
 
     _config, _root, loaded, error, root_error = scan_cmd._load_data_boundary_config()
@@ -352,10 +352,10 @@ def test_data_boundary_loader_honors_jarvis_config(
 
 
 def test_data_boundary_loader_reports_root_error(monkeypatch):
-    from jarvis.cli import scan_cmd
+    from orion.cli import scan_cmd
 
     monkeypatch.setattr(
-        "jarvis.cli.scan_cmd.get_config_dir",
+        "orion.cli.scan_cmd.get_config_dir",
         lambda: (_ for _ in ()).throw(RuntimeError("bad home")),
     )
 
@@ -369,16 +369,16 @@ def test_data_boundary_loader_reports_root_error(monkeypatch):
 
 def test_data_boundary_cli_reports_real_root_error_without_import_crash():
     repo_root = Path(__file__).resolve().parents[2]
-    invalid_home = repo_root / ".invalid-jarvis-home"
+    invalid_home = repo_root / ".invalid-orion-home"
     env = os.environ.copy()
-    env["JARVIS_HOME"] = str(invalid_home)
+    env["ORION_HOME"] = str(invalid_home)
     env["PYTHONPATH"] = str(repo_root / "src")
 
     result = subprocess.run(
         [
             sys.executable,
             "-c",
-            "from jarvis.cli import main; main()",
+            "from orion.cli import main; main()",
             "scan",
             "--data-boundaries",
             "--json",

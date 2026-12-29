@@ -1,4 +1,4 @@
-"""Tests for jarvis.optimize.llm_optimizer module."""
+"""Tests for orion.optimize.llm_optimizer module."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.types import StepType, Trace, TraceStep
-from jarvis.evals.core.backend import InferenceBackend
-from jarvis.evals.core.types import RunSummary
-from jarvis.learning.optimize.llm_optimizer import LLMOptimizer
-from jarvis.learning.optimize.types import (
+from orion.core.types import StepType, Trace, TraceStep
+from orion.evals.core.backend import InferenceBackend
+from orion.evals.core.types import RunSummary
+from orion.learning.optimize.llm_optimizer import LLMOptimizer
+from orion.learning.optimize.types import (
     SampleScore,
     SearchDimension,
     SearchSpace,

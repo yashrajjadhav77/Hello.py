@@ -5,8 +5,8 @@ from __future__ import annotations
 import threading
 import time
 
-from jarvis.security.audit import AuditLogger
-from jarvis.security.types import (
+from orion.security.audit import AuditLogger
+from orion.security.types import (
     ScanFinding,
     SecurityEvent,
     SecurityEventType,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 /**
  * The floating holographic screen: a tilted, glowing panel that shows any text —
- * Jarvis's reply (when the setting is on) or what you say to show. Scan lines, a
+ * ORION's reply (when the setting is on) or what you say to show. Scan lines, a
  * light beam, a soft base glow, a slight float and a flicker. Pure CSS, no WebGL.
  */
 
@@ -34,7 +34,7 @@ export function HoloDisplay({ lines, title, onClose }: Props) {
           <div className="jv-holo-beam" />
           <div className="jv-holo-panel">
             <header className="jv-holo-head">
-              <span>{title ?? 'JARVIS // HOLO DISPLAY'}</span>
+              <span>{title ?? 'ORION // HOLO DISPLAY'}</span>
               <button className="jv-holo-x" onClick={onClose} aria-label="Close">
                 ×
               </button>

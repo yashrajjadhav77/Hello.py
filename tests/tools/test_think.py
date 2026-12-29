@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.tools.think import ThinkTool
+from orion.tools.think import ThinkTool
 
 
 class TestThinkTool:

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.connectors._stubs import Attachment, Document
-from jarvis.connectors.attachment_store import AttachmentStore
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.store import KnowledgeStore
+from orion.connectors._stubs import Attachment, Document
+from orion.connectors.attachment_store import AttachmentStore
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.store import KnowledgeStore
 
 # ---------------------------------------------------------------------------
 # Helpers

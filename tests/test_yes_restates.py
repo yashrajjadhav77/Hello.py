@@ -6,7 +6,7 @@ import unicodedata
 
 import pytest
 
-from jarvis.server import jarvis_brain as brain
+from orion.server import orion_brain as brain
 
 DELETE = 'I\'m about to click "Delete" in Photos. Say yes to go ahead.'
 NAO_SALVAR = 'I\'m about to click "Não salvar" in Notepad. Say yes to go ahead.'

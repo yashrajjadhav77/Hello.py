@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.scheduler.store import SchedulerStore
+from orion.scheduler.store import SchedulerStore
 
 
 @pytest.fixture()

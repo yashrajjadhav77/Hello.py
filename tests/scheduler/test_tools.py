@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.scheduler.scheduler import ScheduledTask
-from jarvis.scheduler.tools import (
+from orion.scheduler.scheduler import ScheduledTask
+from orion.scheduler.tools import (
     CancelScheduledTaskTool,
     ListScheduledTasksTool,
     PauseScheduledTaskTool,

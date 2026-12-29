@@ -39,7 +39,7 @@ import {
 } from '../lib/api';
 import { isAutoUpdateDisabled, setAutoUpdateDisabled } from '../components/Desktop/UpdateChecker';
 
-const CLOUD_KEY_STATUS_CHANGED = 'jarvis-cloud-key-status-changed';
+const CLOUD_KEY_STATUS_CHANGED = 'orion-cloud-key-status-changed';
 
 function OllamaModelList() {
   const [models, setModels] = useState<Array<{ name: string; size: number }>>([]);
@@ -293,14 +293,14 @@ export function SettingsPage() {
   const updateSettings = useAppStore((s) => s.updateSettings);
   const [avatar, setAvatar] = useState('orb');
   useEffect(() => {
-    fetch('/v1/jarvis/presence', { headers: authHeaders() })
+    fetch('/v1/orion/presence', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.look && setAvatar(d.look))
       .catch(() => {});
   }, []);
   const switchAvatar = (look: string) => {
     setAvatar(look);
-    fetch(`/v1/jarvis/sentinel?look=${look}&on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
+    fetch(`/v1/orion/sentinel?look=${look}&on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
     showSaved();
   };
   const conversations = useAppStore((s) => s.conversations);
@@ -334,19 +334,19 @@ export function SettingsPage() {
   const [memoryStatus, setMemoryStatus] = useState<MemoryStatus>({ kind: 'loading' });
   const memoryRequestId = useRef(0);
   const [memoryEnabled, setMemoryEnabled] = useState(() => {
-    try { return localStorage.getItem('jarvis-memory-enabled') !== 'false'; } catch { return true; }
+    try { return localStorage.getItem('orion-memory-enabled') !== 'false'; } catch { return true; }
   });
   const [memoryBackend, setMemoryBackend] = useState(() => {
-    try { return localStorage.getItem('jarvis-memory-backend') || 'sqlite'; } catch { return 'sqlite'; }
+    try { return localStorage.getItem('orion-memory-backend') || 'sqlite'; } catch { return 'sqlite'; }
   });
   const [memoryTopK, setMemoryTopK] = useState(() => {
-    try { return parseInt(localStorage.getItem('jarvis-memory-top-k') || '5'); } catch { return 5; }
+    try { return parseInt(localStorage.getItem('orion-memory-top-k') || '5'); } catch { return 5; }
   });
   const [memoryMinScore, setMemoryMinScore] = useState(() => {
-    try { return parseFloat(localStorage.getItem('jarvis-memory-min-score') || '0.1'); } catch { return 0.1; }
+    try { return parseFloat(localStorage.getItem('orion-memory-min-score') || '0.1'); } catch { return 0.1; }
   });
   const [memoryMaxTokens, setMemoryMaxTokens] = useState(() => {
-    try { return parseInt(localStorage.getItem('jarvis-memory-max-tokens') || '2048'); } catch { return 2048; }
+    try { return parseInt(localStorage.getItem('orion-memory-max-tokens') || '2048'); } catch { return 2048; }
   });
 
   const [srcKind, setSrcKind] = useState<InferenceSource['kind']>('ollama');
@@ -422,12 +422,12 @@ export function SettingsPage() {
   };
 
   const handleExport = () => {
-    const data = localStorage.getItem('jarvis-conversations') || '{}';
+    const data = localStorage.getItem('orion-conversations') || '{}';
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `jarvis-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `orion-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -444,7 +444,7 @@ export function SettingsPage() {
         try {
           const data = JSON.parse(ev.target?.result as string);
           if (data.version === 1) {
-            localStorage.setItem('jarvis-conversations', JSON.stringify(data));
+            localStorage.setItem('orion-conversations', JSON.stringify(data));
             useAppStore.getState().loadConversations();
             showSaved();
           }
@@ -462,7 +462,7 @@ export function SettingsPage() {
       setTimeout(() => setConfirmClear(false), 3000);
       return;
     }
-    localStorage.removeItem('jarvis-conversations');
+    localStorage.removeItem('orion-conversations');
     useAppStore.getState().loadConversations();
     setConfirmClear(false);
     showSaved();
@@ -493,7 +493,7 @@ export function SettingsPage() {
         <div className="flex flex-col gap-4">
           {/* Appearance */}
           <Section title="Appearance">
-            <SettingRow label="Jarvis's look" description="The orb, the humanoid 3D hologram (Sentinel mode), or the holographic look (wireframe globe, grid floor, scan beam). Shown in the Jarvis window. You can also just say “change to humanoid”, “holo mode” or “back to the orb”.">
+            <SettingRow label="ORION's look" description="The orb, the humanoid 3D hologram (Sentinel mode), or the holographic look (wireframe globe, grid floor, scan beam). Shown in the ORION window. You can also just say “change to humanoid”, “holo mode” or “back to the orb”.">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {[['orb', 'Orb'], ['humanoid', 'Humanoid'], ['holo', 'Holo']].map(([value, label]) => (
                   <button
@@ -511,7 +511,7 @@ export function SettingsPage() {
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="Theme" description="Choose how Jarvis looks">
+            <SettingRow label="Theme" description="Choose how ORION looks">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {themeOptions.map((opt) => {
                   const isActive = settings.theme === opt.value;
@@ -604,7 +604,7 @@ export function SettingsPage() {
                 type="password"
                 value={settings.apiKey}
                 onChange={(e) => { updateSettings({ apiKey: e.target.value }); showSaved(); }}
-                placeholder="JARVIS_API_KEY"
+                placeholder="ORION_API_KEY"
                 autoComplete="off"
                 className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                 style={{
@@ -721,7 +721,7 @@ export function SettingsPage() {
                 onClick={() => {
                   const next = !memoryEnabled;
                   setMemoryEnabled(next);
-                  try { localStorage.setItem('jarvis-memory-enabled', String(next)); } catch {}
+                  try { localStorage.setItem('orion-memory-enabled', String(next)); } catch {}
                   showSaved();
                 }}
                 className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
@@ -743,7 +743,7 @@ export function SettingsPage() {
                 value={memoryBackend}
                 onChange={(e) => {
                   setMemoryBackend(e.target.value);
-                  try { localStorage.setItem('jarvis-memory-backend', e.target.value); } catch {}
+                  try { localStorage.setItem('orion-memory-backend', e.target.value); } catch {}
                   showSaved();
                 }}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer"
@@ -770,7 +770,7 @@ export function SettingsPage() {
                 onChange={(e) => {
                   const v = parseInt(e.target.value);
                   setMemoryTopK(v);
-                  try { localStorage.setItem('jarvis-memory-top-k', String(v)); } catch {}
+                  try { localStorage.setItem('orion-memory-top-k', String(v)); } catch {}
                   showSaved();
                 }}
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
@@ -786,7 +786,7 @@ export function SettingsPage() {
                 onChange={(e) => {
                   const v = parseFloat(e.target.value);
                   setMemoryMinScore(v);
-                  try { localStorage.setItem('jarvis-memory-min-score', String(v)); } catch {}
+                  try { localStorage.setItem('orion-memory-min-score', String(v)); } catch {}
                   showSaved();
                 }}
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
@@ -802,7 +802,7 @@ export function SettingsPage() {
                 onChange={(e) => {
                   const v = parseInt(e.target.value);
                   setMemoryMaxTokens(v);
-                  try { localStorage.setItem('jarvis-memory-max-tokens', String(v)); } catch {}
+                  try { localStorage.setItem('orion-memory-max-tokens', String(v)); } catch {}
                   showSaved();
                 }}
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
@@ -1010,7 +1010,7 @@ export function SettingsPage() {
           <Section title="About">
             <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <p className="mb-2">
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Jarvis</span> — Programming abstractions for on-device AI.
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>ORION</span> — Programming abstractions for on-device AI.
               </p>
               <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
                 Part of Intelligence Per Watt, a research initiative at Stanford SAIL.

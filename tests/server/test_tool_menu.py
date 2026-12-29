@@ -6,10 +6,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis import owner_lock
-from jarvis.server import jarvis_brain as brain
+from orion import owner_lock
+from orion.server import orion_brain as brain
 
-URL = "/v1/jarvis/tools"
+URL = "/v1/orion/tools"
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +21,7 @@ def own_files(tmp_path, monkeypatch):
 @pytest.fixture
 def client():
     app = FastAPI()
-    app.include_router(brain.jarvis_router)
+    app.include_router(brain.orion_router)
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -101,7 +101,7 @@ def test_the_routes_keep_the_usual_request_checks(client):
 def test_with_the_owner_lock_on_only_the_owner_switches_tools(client):
     key = owner_lock.enable()
     assert switch(client, "web_search", False).status_code == 403
-    owner = {"x-jarvis-owner": key}
+    owner = {"x-orion-owner": key}
     assert switch(client, "web_search", False, headers=owner).status_code == 200
 
 

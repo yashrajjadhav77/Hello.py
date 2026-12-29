@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Route queries to the cheapest capable model "
-            "using Jarvis learning/routing."
+            "using ORION learning/routing."
         ),
     )
     parser.add_argument(
@@ -61,25 +61,25 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        from jarvis import Jarvis
-        from jarvis.learning.routing.router import (
+        from orion import ORION
+        from orion.learning.routing.router import (
             HeuristicRouter,
             build_routing_context,
         )
     except ImportError:
         print(
-            "Error: jarvis is not installed. "
+            "Error: orion is not installed. "
             "Install it with:  uv sync --extra dev",
             file=sys.stderr,
         )
         sys.exit(1)
 
-    # Initialize Jarvis to discover available models
+    # Initialize ORION to discover available models
     try:
-        j = Jarvis(engine_key=args.engine)
+        j = ORION(engine_key=args.engine)
     except Exception as exc:
         print(
-            f"Error: could not initialize Jarvis -- {exc}\n\n"
+            f"Error: could not initialize ORION -- {exc}\n\n"
             "Make sure your engine is running. For Ollama:\n"
             "  ollama serve\n"
             "  ollama pull qwen3:8b\n\n"
@@ -111,7 +111,7 @@ def main() -> None:
 
     # Select the model using the chosen strategy
     if args.strategy == "bandit":
-        from jarvis.learning.routing.learned_router import LearnedRouterPolicy
+        from orion.learning.routing.learned_router import LearnedRouterPolicy
 
         router = LearnedRouterPolicy()
         selected_model = router.select_model(context)

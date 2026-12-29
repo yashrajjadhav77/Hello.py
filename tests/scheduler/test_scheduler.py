@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.scheduler.scheduler import ScheduledTask, TaskScheduler
-from jarvis.scheduler.store import SchedulerStore
+from orion.scheduler.scheduler import ScheduledTask, TaskScheduler
+from orion.scheduler.store import SchedulerStore
 
 
 @pytest.fixture()
@@ -209,7 +209,7 @@ class TestComputeNextRun:
             schedule_value="0 5 * * *",
             metadata={"timezone": "America/Los_Angeles"},
         )
-        monkeypatch.setattr("jarvis.scheduler.scheduler.datetime", FixedDatetime)
+        monkeypatch.setattr("orion.scheduler.scheduler.datetime", FixedDatetime)
 
         next_run = scheduler._compute_next_run(task)
 

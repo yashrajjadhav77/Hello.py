@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.tools.storage.knowledge_graph import (
+from orion.tools.storage.knowledge_graph import (
     Entity,
     KnowledgeGraphMemory,
     Relation,

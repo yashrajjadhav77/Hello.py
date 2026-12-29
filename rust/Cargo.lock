@@ -1063,24 +1063,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "jarvis-a2a"
+name = "orion-a2a"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "serde",
  "serde_json",
  "uuid",
 ]
 
 [[package]]
-name = "jarvis-agents"
+name = "orion-agents"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "once_cell",
- "jarvis-core",
- "jarvis-engine",
- "jarvis-tools",
+ "orion-core",
+ "orion-engine",
+ "orion-tools",
  "parking_lot",
  "regex",
  "rig-core",
@@ -1093,7 +1093,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-core"
+name = "orion-core"
 version = "0.1.0"
 dependencies = [
  "once_cell",
@@ -1109,13 +1109,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-engine"
+name = "orion-engine"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "futures",
  "once_cell",
- "jarvis-core",
+ "orion-core",
  "reqwest 0.12.28",
  "rig-core",
  "schemars",
@@ -1128,12 +1128,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-learning"
+name = "orion-learning"
 version = "0.1.0"
 dependencies = [
  "once_cell",
- "jarvis-core",
- "jarvis-traces",
+ "orion-core",
+ "orion-traces",
  "parking_lot",
  "rand 0.10.3",
  "regex",
@@ -1146,11 +1146,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-mcp"
+name = "orion-mcp"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
- "jarvis-tools",
+ "orion-core",
+ "orion-tools",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -1159,26 +1159,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-python"
+name = "orion-python"
 version = "0.1.0"
 dependencies = [
  "once_cell",
- "jarvis-a2a",
- "jarvis-agents",
- "jarvis-core",
- "jarvis-engine",
- "jarvis-learning",
- "jarvis-mcp",
- "jarvis-recipes",
- "jarvis-scheduler",
- "jarvis-security",
- "jarvis-sessions",
- "jarvis-skills",
- "jarvis-telemetry",
- "jarvis-templates",
- "jarvis-tools",
- "jarvis-traces",
- "jarvis-workflow",
+ "orion-a2a",
+ "orion-agents",
+ "orion-core",
+ "orion-engine",
+ "orion-learning",
+ "orion-mcp",
+ "orion-recipes",
+ "orion-scheduler",
+ "orion-security",
+ "orion-sessions",
+ "orion-skills",
+ "orion-telemetry",
+ "orion-templates",
+ "orion-tools",
+ "orion-traces",
+ "orion-workflow",
  "parking_lot",
  "pyo3",
  "serde",
@@ -1187,20 +1187,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-recipes"
+name = "orion-recipes"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "serde",
  "serde_json",
  "toml",
 ]
 
 [[package]]
-name = "jarvis-scheduler"
+name = "orion-scheduler"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1209,14 +1209,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-security"
+name = "orion-security"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "futures",
  "once_cell",
- "jarvis-core",
- "jarvis-engine",
+ "orion-core",
+ "orion-engine",
  "parking_lot",
  "regex",
  "rusqlite",
@@ -1231,10 +1231,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-sessions"
+name = "orion-sessions"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1242,24 +1242,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-skills"
+name = "orion-skills"
 version = "0.1.0"
 dependencies = [
  "ed25519-dalek",
- "jarvis-core",
+ "orion-core",
  "serde",
  "serde_json",
  "toml",
 ]
 
 [[package]]
-name = "jarvis-telemetry"
+name = "orion-telemetry"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "futures",
- "jarvis-core",
- "jarvis-engine",
+ "orion-core",
+ "orion-engine",
  "parking_lot",
  "rusqlite",
  "serde",
@@ -1271,24 +1271,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-templates"
+name = "orion-templates"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "serde",
  "serde_json",
  "toml",
 ]
 
 [[package]]
-name = "jarvis-tools"
+name = "orion-tools"
 version = "0.1.0"
 dependencies = [
  "meval",
  "once_cell",
- "jarvis-core",
- "jarvis-engine",
- "jarvis-security",
+ "orion-core",
+ "orion-engine",
+ "orion-security",
  "parking_lot",
  "regex",
  "reqwest 0.12.28",
@@ -1306,10 +1306,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-traces"
+name = "orion-traces"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "parking_lot",
  "rusqlite",
  "serde",
@@ -1320,10 +1320,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-workflow"
+name = "orion-workflow"
 version = "0.1.0"
 dependencies = [
- "jarvis-core",
+ "orion-core",
  "serde",
  "serde_json",
  "toml",

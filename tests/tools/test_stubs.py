@@ -6,13 +6,13 @@ import json
 
 import pytest
 
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.types import ToolCall, ToolResult
-from jarvis.security.audit import AuditLogger
-from jarvis.security.capabilities import DEFAULT_TOOL_CAPABILITIES
-from jarvis.security.types import ThreatLevel
-from jarvis.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-from jarvis.tools.code_interpreter import CodeInterpreterTool
+from orion.core.events import EventBus, EventType
+from orion.core.types import ToolCall, ToolResult
+from orion.security.audit import AuditLogger
+from orion.security.capabilities import DEFAULT_TOOL_CAPABILITIES
+from orion.security.types import ThreatLevel
+from orion.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from orion.tools.code_interpreter import CodeInterpreterTool
 
 # ---------------------------------------------------------------------------
 # Helpers

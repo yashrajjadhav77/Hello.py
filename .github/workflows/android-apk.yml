@@ -56,7 +56,7 @@ jobs:
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
-          name: Jarvis-debug-apk
+          name: ORION-debug-apk
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
@@ -68,14 +68,14 @@ jobs:
           V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
           TAG="android-v$V"
           APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
-          cp "$APK" "Jarvis-$V-arm64.apk"
-          cp "$APK" "Jarvis-$V-x86_64.apk"
+          cp "$APK" "ORION-$V-arm64.apk"
+          cp "$APK" "ORION-$V-x86_64.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Jarvis-$V-arm64.apk" "Jarvis-$V-x86_64.apk" --clobber
+            gh release upload "$TAG" "ORION-$V-arm64.apk" "ORION-$V-x86_64.apk" --clobber
           else
-            gh release create "$TAG" "Jarvis-$V-arm64.apk" "Jarvis-$V-x86_64.apk" --title "Jarvis $V" --notes "## New
+            gh release create "$TAG" "ORION-$V-arm64.apk" "ORION-$V-x86_64.apk" --title "ORION $V" --notes "## New
           - New animated particle-globe holo look
-          - Hey Jarvis in the background, with the app closed
-          - Share to Jarvis, default assistant, meeting notes, offline wake word
-          - British Jarvis voice"
+          - Hey ORION in the background, with the app closed
+          - Share to ORION, default assistant, meeting notes, offline wake word
+          - British ORION voice"
           fi

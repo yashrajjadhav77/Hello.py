@@ -48,10 +48,10 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        from jarvis import Jarvis
+        from orion import ORION
     except ImportError:
         print(
-            "Error: jarvis is not installed. "
+            "Error: orion is not installed. "
             "Install it with:  uv sync --extra dev",
             file=sys.stderr,
         )
@@ -85,10 +85,10 @@ def main() -> None:
     print("-" * 60)
 
     try:
-        j = Jarvis(model=args.model, engine_key=args.engine)
+        j = ORION(model=args.model, engine_key=args.engine)
     except Exception as exc:
         print(
-            f"Error: could not initialize Jarvis -- {exc}\n\n"
+            f"Error: could not initialize ORION -- {exc}\n\n"
             "Make sure your engine is running. For Ollama:\n"
             "  ollama serve\n"
             "  ollama pull qwen3:8b\n\n"

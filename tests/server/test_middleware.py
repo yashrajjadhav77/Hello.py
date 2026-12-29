@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from jarvis.server.middleware import SECURITY_HEADERS, create_security_middleware
+from orion.server.middleware import SECURITY_HEADERS, create_security_middleware
 
 
 class TestSecurityHeaders:
@@ -27,7 +27,7 @@ class TestSecurityHeaders:
         """When starlette is not available, returns None."""
         import importlib
 
-        import jarvis.server.middleware as mod
+        import orion.server.middleware as mod
 
         blocked = {
             "starlette": None,

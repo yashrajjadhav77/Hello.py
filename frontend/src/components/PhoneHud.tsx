@@ -9,10 +9,10 @@ import { lessons, unlearn, type Lesson } from '../lib/teach';
 /**
  * The phone's face: one living core, one line of large text, one glass dock in thumb
  * reach. Everything else (chat, activity, the PC's vitals) waits in a bottom sheet.
- * Only the layout lives here: JarvisPage keeps the brain, voice and state for PC and phone.
+ * Only the layout lives here: OrionPage keeps the brain, voice and state for PC and phone.
  */
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
-type Line = { role: 'user' | 'jarvis' | 'system'; text: string };
+type Line = { role: 'user' | 'orion' | 'system'; text: string };
 export type Sheet = 'chat' | 'activity' | 'pc';
 
 const IDEAS = ['Plan my day', 'What’s in the news today?', 'Explain something new to me'];
@@ -35,7 +35,7 @@ function greeting(name: string) {
 
 const TEACH = 'Let me teach you to ';
 
-/** What you taught Jarvis, with every step it will do. Nothing to show: nothing on the screen. */
+/** What you taught ORION, with every step it will do. Nothing to show: nothing on the screen. */
 function Lessons({ onRun }: { onRun: (name: string) => void }) {
   const [list, setList] = useState<Lesson[]>([]);
   const load = () => void lessons().then(setList);
@@ -97,9 +97,9 @@ export function PhoneHud(p: {
   }, [p.sheet, log]);
 
   const last = log[log.length - 1];
-  const reply = [...log].reverse().find((l) => l.role === 'jarvis' && l.text)?.text ?? '';
+  const reply = [...log].reverse().find((l) => l.role === 'orion' && l.text)?.text ?? '';
   const asked = [...log].reverse().find((l) => l.role === 'user')?.text ?? '';
-  const waiting = phase === 'thinking' && !(last?.role === 'jarvis' && last.text);
+  const waiting = phase === 'thinking' && !(last?.role === 'orion' && last.text);
   const head = p.heard || (waiting ? asked : talked && reply ? reply : p.vision ? '' : greeting(p.callMe));
   const size = head.length < 70 ? 'l' : head.length < 190 ? 'm' : 's';
   const state = { idle: 'Tap the core to talk', listening: 'Listening', thinking: p.local ? 'Thinking on this phone. The first answer takes the longest.' : 'Thinking', speaking: 'Speaking' }[phase];
@@ -122,7 +122,7 @@ export function PhoneHud(p: {
 
       <header className="ph-top">
         <div className="ph-id">
-          <b>JARVIS</b>
+          <b>ORION</b>
           <span className={p.linked ? 'on' : ''}>{p.linked ? 'Linked to your PC' : 'Standalone'}</span>
         </div>
         <button className="ph-ico" onClick={p.onLook} aria-label={p.look === 'orb' ? 'Show the humanoid' : 'Show the orb'}>
@@ -168,8 +168,8 @@ export function PhoneHud(p: {
         <button type="button" className={`ph-ico ${p.pilot ? 'on' : ''}`} onClick={p.onPilot} aria-pressed={p.pilot} aria-label={p.pilot ? 'Switch Pilot off' : 'Switch Pilot on'}>
           <Crosshair size={22} />
         </button>
-        <label className="sr-only" htmlFor="ph-input">Message Jarvis</label>
-        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Jarvis'} autoComplete="off" enterKeyHint="send" />
+        <label className="sr-only" htmlFor="ph-input">Message ORION</label>
+        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask ORION'} autoComplete="off" enterKeyHint="send" />
         {typed ? (
           <button type="submit" className="ph-go" aria-label="Send"><ArrowUp size={24} /></button>
         ) : (
@@ -197,7 +197,7 @@ export function PhoneHud(p: {
                 (log.length ? (
                   log.map((l, i) => <p key={i} className={`ph-msg ph-${l.role}`}>{l.text || '···'}</p>)
                 ) : (
-                  <p className="ph-empty">Your chats with Jarvis show up here.</p>
+                  <p className="ph-empty">Your chats with ORION show up here.</p>
                 ))}
               {p.sheet === 'activity' && p.activity}
               {p.sheet === 'pc' && p.pc}
@@ -222,8 +222,8 @@ export function PhoneHud(p: {
               <p>Pilot needs Android 11 or newer.</p>
             ) : p.pilotCard === 'off' ? (
               <>
-                <p>First, allow it once: in Android’s Accessibility settings, open <b>Jarvis Pilot</b> and switch it on. Then tap Pilot here again.</p>
-                <p className="ph-fine">Is it greyed out? Jarvis’s App info in Android settings, tap the three dots, then “Allow restricted settings”.</p>
+                <p>First, allow it once: in Android’s Accessibility settings, open <b>ORION Pilot</b> and switch it on. Then tap Pilot here again.</p>
+                <p className="ph-fine">Is it greyed out? ORION’s App info in Android settings, tap the three dots, then “Allow restricted settings”.</p>
                 <button className="ph-start" onClick={() => (p.onPilotCard('close'), void allowPilot())}>Open Android settings</button>
               </>
             ) : (
@@ -314,7 +314,7 @@ const CSS = `
 .ph-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:8px 18px max(env(safe-area-inset-bottom),24px)}
 .ph-msg{flex:none;margin:0;max-width:86%;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
 .ph-msg.ph-user{align-self:flex-end;padding:11px 16px;border-radius:22px 22px 6px 22px;background:color-mix(in srgb,var(--acc) 34%,#1c0808)}
-.ph-msg.ph-jarvis{align-self:flex-start;padding:4px 0}
+.ph-msg.ph-orion{align-self:flex-start;padding:4px 0}
 .ph-msg.ph-system{align-self:center;text-align:center;font-size:14px;color:var(--muted)}
 .ph-pilot{height:auto;max-height:86dvh;overflow-y:auto;gap:14px;padding-bottom:max(env(safe-area-inset-bottom),24px)}
 .ph-pilot h2{margin:0;font:500 21px/1.3 "Geist Variable",sans-serif}

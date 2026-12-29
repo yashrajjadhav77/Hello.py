@@ -1,4 +1,4 @@
-# Jarvis on native Windows
+# ORION on native Windows
 
 Phase-1 of the native-Windows-support RFC (#298). Mirrors the Linux
 (`deploy/systemd/`) and macOS (`deploy/launchd/`) deployments — but for
@@ -18,8 +18,8 @@ What it does:
 2. Checks Python 3.11 – 3.13 (3.14 has no numpy wheels yet — see #432).
 3. Checks `git` on PATH.
 4. Installs `uv` (https://astral.sh/uv) if absent.
-5. Clones the Jarvis repository to `%LOCALAPPDATA%\Jarvis`
-   (override with `$env:JARVIS_HOME`).
+5. Clones the ORION repository to `%LOCALAPPDATA%\ORION`
+   (override with `$env:ORION_HOME`).
 6. Runs `uv sync --extra desktop --group desktop-native` so the FastAPI server,
    speech backend, and native extension are importable.
 7. Optionally prompts to register a scheduled task that auto-starts the
@@ -38,21 +38,21 @@ the same knobs are honored via env vars when the corresponding flag is
 absent:
 
 ```powershell
-$env:JARVIS_SKIP_SERVICE = '1'
+$env:ORION_SKIP_SERVICE = '1'
 irm https://codeWithNitish01.github.io/Jarvis/install.ps1 | iex
 ```
 
-The available env vars: `JARVIS_SKIP_SERVICE`, `JARVIS_SERVICE`,
-`JARVIS_FORCE`. If you need richer control, save the script first
+The available env vars: `ORION_SKIP_SERVICE`, `ORION_SERVICE`,
+`ORION_FORCE`. If you need richer control, save the script first
 (`irm ... -OutFile install.ps1; .\install.ps1 -Force`).
 
 ## Manual scheduled-task setup
 
 If you skipped the prompt during install, you can register / inspect /
-remove the task with `jarvis-service.ps1`:
+remove the task with `orion-service.ps1`:
 
 ```powershell
-$srv = "$env:LOCALAPPDATA\Jarvis\src\deploy\windows\jarvis-service.ps1"
+$srv = "$env:LOCALAPPDATA\ORION\src\deploy\windows\orion-service.ps1"
 
 # install (idempotent — replaces existing)
 powershell -ExecutionPolicy Bypass -File $srv install
@@ -73,27 +73,27 @@ up if missed).
 
 By default the scheduled task binds `127.0.0.1` — reachable only from
 this machine, no API key required. This matches launchd parity (see
-`deploy/launchd/com.jarvis.plist`).
+`deploy/launchd/com.orion.plist`).
 
 To expose on your LAN:
 
 ```powershell
 # 1. Generate an API key. The server REFUSES to bind 0.0.0.0 without one.
-$env:JARVIS_API_KEY = (uv run jarvis auth generate-key)
+$env:ORION_API_KEY = (uv run orion auth generate-key)
 
 # 2. Re-register the task with -ListenHost 0.0.0.0.
 powershell -ExecutionPolicy Bypass -File $srv install -ListenHost 0.0.0.0
 ```
 
-`jarvis-service.ps1 install` refuses `-ListenHost 0.0.0.0` if
-`$env:JARVIS_API_KEY` is unset — same guard as the systemd unit's
-`EnvironmentFile=/etc/jarvis/env`.
+`orion-service.ps1 install` refuses `-ListenHost 0.0.0.0` if
+`$env:ORION_API_KEY` is unset — same guard as the systemd unit's
+`EnvironmentFile=/etc/orion/env`.
 
 ## Parity table
 
 | Concern | systemd | launchd | Windows |
 |---------|---------|---------|---------|
-| Service definition | `deploy/systemd/jarvis.service` | `deploy/launchd/com.jarvis.plist` | `deploy/windows/jarvis-service.ps1` (cmdlet-driven) |
+| Service definition | `deploy/systemd/orion.service` | `deploy/launchd/com.orion.plist` | `deploy/windows/orion-service.ps1` (cmdlet-driven) |
 | Default bind | `0.0.0.0` (with API key) | `127.0.0.1` (no API key) | `127.0.0.1` (no API key) |
 | Restart on failure | `Restart=on-failure RestartSec=5` | `KeepAlive=true` | `RestartCount=3 RestartInterval=PT1M` |
 | Auto-start | `multi-user.target` | `RunAtLoad=true` | `AtLogOn` trigger |
@@ -103,7 +103,7 @@ powershell -ExecutionPolicy Bypass -File $srv install -ListenHost 0.0.0.0
 To pull the latest:
 
 ```powershell
-cd "$env:LOCALAPPDATA\Jarvis\src"
+cd "$env:LOCALAPPDATA\ORION\src"
 git pull --ff-only
 uv sync --extra desktop --group desktop-native
 ```
@@ -118,8 +118,8 @@ irm https://codeWithNitish01.github.io/Jarvis/install.ps1 | iex
 ## Uninstall
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Jarvis\src\deploy\windows\jarvis-service.ps1" uninstall
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Jarvis"
+powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ORION\src\deploy\windows\orion-service.ps1" uninstall
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\ORION"
 ```
 
 Uninstalling does NOT remove `uv` (it's a separate tool — you may have

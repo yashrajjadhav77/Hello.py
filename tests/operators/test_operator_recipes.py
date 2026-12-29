@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.operators.loader import load_operator
+from orion.operators.loader import load_operator
 
 _OPERATORS_DIR = (
     Path(__file__).parent.parent.parent
     / "src"
-    / "jarvis"
+    / "orion"
     / "recipes"
     / "data"
     / "operators"

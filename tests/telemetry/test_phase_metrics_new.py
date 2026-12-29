@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.telemetry.phase_metrics import compute_phase_metrics, split_at_ttft
-from jarvis.telemetry.session import TelemetrySample, TelemetrySession
+from orion.telemetry.phase_metrics import compute_phase_metrics, split_at_ttft
+from orion.telemetry.session import TelemetrySample, TelemetrySession
 
 
 class TestComputePhaseMetrics:

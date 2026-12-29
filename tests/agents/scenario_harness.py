@@ -6,15 +6,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from tests.agents.fake_engine import FakeEngine
-from jarvis.agents.executor import AgentExecutor
-from jarvis.agents.manager import AgentManager
-from jarvis.agents.scheduler import AgentScheduler
-from jarvis.core.events import EventBus
+from orion.agents.executor import AgentExecutor
+from orion.agents.manager import AgentManager
+from orion.agents.scheduler import AgentScheduler
+from orion.core.events import EventBus
 
 
 @dataclass(slots=True)
 class FakeSystem:
-    """Lightweight stand-in for JarvisSystem — just engine + model."""
+    """Lightweight stand-in for OrionSystem — just engine + model."""
 
     engine: FakeEngine
     model: str = "fake-model"

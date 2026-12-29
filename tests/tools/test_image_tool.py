@@ -6,7 +6,7 @@ import builtins
 import sys
 from unittest.mock import MagicMock
 
-from jarvis.tools.image_tool import ImageGenerateTool
+from orion.tools.image_tool import ImageGenerateTool
 
 
 class TestImageGenerateTool:

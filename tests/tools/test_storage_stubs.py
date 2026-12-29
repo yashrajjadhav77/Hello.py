@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.tools.storage._stubs import MemoryBackend, RetrievalResult
+from orion.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 
 class _DummyStorage(MemoryBackend):
@@ -67,20 +67,20 @@ class TestStorageStubs:
 
     def test_backward_compat_import(self) -> None:
         """Memory imports should still work via shim."""
-        from jarvis.tools.storage._stubs import MemoryBackend as MB
-        from jarvis.tools.storage._stubs import RetrievalResult as RR
+        from orion.tools.storage._stubs import MemoryBackend as MB
+        from orion.tools.storage._stubs import RetrievalResult as RR
 
         assert MB is MemoryBackend
         assert RR is RetrievalResult
 
     def test_canonical_import(self) -> None:
         """Canonical import from tools.storage should work."""
-        from jarvis.tools.storage._stubs import MemoryBackend as MB
+        from orion.tools.storage._stubs import MemoryBackend as MB
 
         assert MB is MemoryBackend
 
     def test_sqlite_backward_compat(self) -> None:
         """SQLiteMemory should be importable from the canonical location."""
-        from jarvis.tools.storage.sqlite import SQLiteMemory as S1
+        from orion.tools.storage.sqlite import SQLiteMemory as S1
 
         assert S1 is not None

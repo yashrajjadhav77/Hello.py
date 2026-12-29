@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'scripts/install/**'
-      - 'src/jarvis/cli/**'
+      - 'src/orion/cli/**'
       - 'tests/install/**'
       - '.github/workflows/installer-integration.yml'
   schedule:
@@ -41,42 +41,42 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          path: jarvis-src
+          path: orion-src
 
       - name: Install Ollama mock
-        run: install -m 755 "$GITHUB_WORKSPACE/jarvis-src/tests/install/bash/stubs/ollama-mock" /usr/local/bin/ollama
+        run: install -m 755 "$GITHUB_WORKSPACE/orion-src/tests/install/bash/stubs/ollama-mock" /usr/local/bin/ollama
 
       - name: Run installer
         run: |
-          chown -R testuser:testuser /home/testuser "$GITHUB_WORKSPACE/jarvis-src"
+          chown -R testuser:testuser /home/testuser "$GITHUB_WORKSPACE/orion-src"
           su testuser -c '
-            export JARVIS_REPO_URL=file://'"$GITHUB_WORKSPACE"'/jarvis-src
-            cd '"$GITHUB_WORKSPACE"'/jarvis-src
+            export ORION_REPO_URL=file://'"$GITHUB_WORKSPACE"'/orion-src
+            cd '"$GITHUB_WORKSPACE"'/orion-src
             bash scripts/install/install.sh --no-bg-orchestrator
           '
 
       - name: Verify install state
         run: |
           su testuser -c '
-            test -d ~/.jarvis/src
-            test -d ~/.jarvis/.venv
-            test -f ~/.jarvis/config.toml
-            test -f ~/.jarvis/.state/install-state.json
-            test -L ~/.local/bin/jarvis
+            test -d ~/.orion/src
+            test -d ~/.orion/.venv
+            test -f ~/.orion/config.toml
+            test -f ~/.orion/.state/install-state.json
+            test -L ~/.local/bin/orion
           '
 
-      - name: Verify jarvis --version
-        run: su testuser -c '~/.local/bin/jarvis --version'
+      - name: Verify orion --version
+        run: su testuser -c '~/.local/bin/orion --version'
 
-      - name: Verify jarvis doctor exits 0
-        run: su testuser -c '~/.local/bin/jarvis doctor'
+      - name: Verify orion doctor exits 0
+        run: su testuser -c '~/.local/bin/orion doctor'
 
       - name: Verify uninstall is clean
         run: |
           su testuser -c '
-            ~/.local/bin/jarvis-uninstall --yes
-            test ! -d ~/.jarvis
-            test ! -L ~/.local/bin/jarvis
+            ~/.local/bin/orion-uninstall --yes
+            test ! -d ~/.orion
+            test ! -L ~/.local/bin/orion
           '
 
   macos:
@@ -97,24 +97,24 @@ jobs:
 
       - name: Run installer
         run: |
-          export JARVIS_REPO_URL=file://$(pwd)
+          export ORION_REPO_URL=file://$(pwd)
           bash scripts/install/install.sh --no-bg-orchestrator
 
       - name: Verify install state
         run: |
-          test -d ~/.jarvis/src
-          test -d ~/.jarvis/.venv
-          test -f ~/.jarvis/config.toml
-          test -L ~/.local/bin/jarvis
+          test -d ~/.orion/src
+          test -d ~/.orion/.venv
+          test -f ~/.orion/config.toml
+          test -L ~/.local/bin/orion
 
-      - name: Verify jarvis --version
-        run: ~/.local/bin/jarvis --version
+      - name: Verify orion --version
+        run: ~/.local/bin/orion --version
 
-      - name: Verify jarvis doctor exits 0
-        run: ~/.local/bin/jarvis doctor
+      - name: Verify orion doctor exits 0
+        run: ~/.local/bin/orion doctor
 
       - name: Verify uninstall is clean
         run: |
-          ~/.local/bin/jarvis-uninstall --yes
-          test ! -d ~/.jarvis
-          test ! -L ~/.local/bin/jarvis
+          ~/.local/bin/orion-uninstall --yes
+          test ! -d ~/.orion
+          test ! -L ~/.local/bin/orion

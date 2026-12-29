@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.tools.apply_patch import ApplyPatchTool
+from orion.tools.apply_patch import ApplyPatchTool
 
 
 class TestApplyPatchTool:

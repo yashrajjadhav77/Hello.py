@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.telemetry.itl import compute_itl_stats
+from orion.telemetry.itl import compute_itl_stats
 
 
 class TestComputeItlStats:

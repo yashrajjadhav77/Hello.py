@@ -5,7 +5,7 @@ from __future__ import annotations
 import textwrap
 from pathlib import Path
 
-from jarvis.skills.index import SkillIndex
+from orion.skills.index import SkillIndex
 
 
 class TestSkillIndex:
@@ -17,8 +17,8 @@ class TestSkillIndex:
             name = "research"
             version = "0.1.0"
             description = "Research a topic"
-            author = "jarvis"
-            source = "github.com/jarvis/skills/research"
+            author = "orion"
+            source = "github.com/orion/skills/research"
             sha256 = "abc123"
             tags = ["research"]
             required_capabilities = ["network:fetch"]
@@ -46,8 +46,8 @@ class TestSkillIndex:
             name = "web_research"
             version = "0.1.0"
             description = "Search the web"
-            author = "jarvis"
-            source = "github.com/jarvis/skills/web_research"
+            author = "orion"
+            source = "github.com/orion/skills/web_research"
             sha256 = "abc"
             tags = ["research"]
             required_capabilities = []
@@ -56,8 +56,8 @@ class TestSkillIndex:
             name = "code_review"
             version = "0.1.0"
             description = "Review code"
-            author = "jarvis"
-            source = "github.com/jarvis/skills/code_review"
+            author = "orion"
+            source = "github.com/orion/skills/code_review"
             sha256 = "def"
             tags = ["coding"]
             required_capabilities = []

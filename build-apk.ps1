@@ -1,4 +1,4 @@
-# Builds the Jarvis Android APK (debug-signed, universal) on Windows.
+# Builds the ORION Android APK (debug-signed, universal) on Windows.
 # Needs: JDK 17+, the Android SDK (platform 37, NDK 27), Node 22.22+, Rust 1.89+.
 # Set ANDROID_HOME and NDK_HOME first, e.g.:
 #   $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"

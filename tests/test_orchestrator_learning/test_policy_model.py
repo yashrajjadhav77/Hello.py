@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.learning.intelligence.orchestrator.policy_model import (
+from orion.learning.intelligence.orchestrator.policy_model import (
     OrchestratorPolicyModel,
 )
-from jarvis.learning.intelligence.orchestrator.types import (
+from orion.learning.intelligence.orchestrator.types import (
     EpisodeState,
     OrchestratorAction,
     OrchestratorObservation,

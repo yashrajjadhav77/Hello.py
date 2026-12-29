@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from jarvis.core.types import (
+from orion.core.types import (
     Conversation,
     Message,
     ModelSpec,

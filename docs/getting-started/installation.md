@@ -1,13 +1,13 @@
 ---
 title: Installation
-description: Get Jarvis running — browser app, desktop app, CLI, or Python SDK
+description: Get ORION running — browser app, desktop app, CLI, or Python SDK
 search:
   boost: 3
 ---
 
 # Installation
 
-Jarvis runs entirely on your hardware. Choose the interface that fits your workflow.
+ORION runs entirely on your hardware. Choose the interface that fits your workflow.
 
 !!! tip "PC Voice Assistant & Agent-Driven Setup"
     For an official non-interactive setup path for the PC voice assistant, HUD, and local/OmniRoute inference, see [PC Voice Assistant & Agent Setup](voice-assistant.md).
@@ -23,7 +23,7 @@ your machine and the frontend connects via `localhost`.
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 ./scripts/quickstart.sh
 ```
 
@@ -43,9 +43,9 @@ If you prefer to run each step yourself:
 
     ```bash
     git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd Jarvis
+    cd ORION
     uv sync --extra desktop
-    uv run maturin develop -m rust/crates/jarvis-python/Cargo.toml
+    uv run maturin develop -m rust/crates/orion-python/Cargo.toml
     cd frontend && npx -y npm@11.19.0 install && cd ..
     ```
 
@@ -64,7 +64,7 @@ If you prefer to run each step yourself:
 === "Step 3: Start backend"
 
     ```bash
-    uv run jarvis serve --port 8000
+    uv run orion serve --port 8000
     ```
 
 === "Step 4: Start frontend"
@@ -80,7 +80,7 @@ Then open [http://localhost:5173](http://localhost:5173).
 
 ## Desktop App
 
-The desktop app is a native window for the Jarvis chat UI. All inference and backend
+The desktop app is a native window for the ORION chat UI. All inference and backend
 processing happens on your local machine — the app connects to the backend you start locally.
 
 ### Setup
@@ -89,7 +89,7 @@ processing happens on your local machine — the app connects to the backend you
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 ./scripts/quickstart.sh
 ```
 
@@ -97,19 +97,19 @@ cd Jarvis
 
 | Platform | Download |
 |----------|----------|
-| macOS (Universal) | [:material-download: **Jarvis.dmg**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_universal.dmg) |
-| Windows (x64) | [:material-download: **Jarvis-setup.exe**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_x64-setup.exe) |
-| Windows (ARM64) | [:material-download: **Jarvis-arm64-setup.exe**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_arm64-setup.exe) |
-| Linux (DEB) | [:material-download: **Jarvis.deb**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_amd64.deb) |
-| Linux (RPM) | [:material-download: **Jarvis.rpm**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_x86_64.rpm) |
-| Linux (AppImage) | [:material-download: **Jarvis.AppImage**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_amd64.AppImage) |
+| macOS (Universal) | [:material-download: **ORION.dmg**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_universal.dmg) |
+| Windows (x64) | [:material-download: **ORION-setup.exe**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_x64-setup.exe) |
+| Windows (ARM64) | [:material-download: **ORION-arm64-setup.exe**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_arm64-setup.exe) |
+| Linux (DEB) | [:material-download: **ORION.deb**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_amd64.deb) |
+| Linux (RPM) | [:material-download: **ORION.rpm**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_x86_64.rpm) |
+| Linux (AppImage) | [:material-download: **ORION.AppImage**](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Jarvis_amd64.AppImage) |
 
 The app connects to `http://localhost:8000` automatically.
 
 !!! warning "macOS: \"app is damaged\""
     If macOS says the app is damaged, clear the Gatekeeper quarantine flag:
     ```bash
-    xattr -cr /Applications/Jarvis.app
+    xattr -cr /Applications/ORION.app
     ```
     This is normal for open-source apps distributed outside the App Store.
 
@@ -120,7 +120,7 @@ The app connects to `http://localhost:8000` automatically.
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis/frontend
+cd ORION/frontend
 npx -y npm@11.19.0 install
 npm run tauri build
 ```
@@ -131,16 +131,16 @@ The built installer will be in `frontend/src-tauri/target/release/bundle/`.
 
 ## CLI
 
-The command-line interface is the fastest way to interact with Jarvis
+The command-line interface is the fastest way to interact with ORION
 programmatically. Every feature is accessible from the terminal.
 
 ### Install
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 uv sync
-uv run maturin develop -m rust/crates/jarvis-python/Cargo.toml
+uv run maturin develop -m rust/crates/orion-python/Cargo.toml
 ```
 
 Requires [Rust](https://rustup.rs/). Use a supported Python 3.11–3.13 interpreter for the native extension.
@@ -148,24 +148,24 @@ Requires [Rust](https://rustup.rs/). Use a supported Python 3.11–3.13 interpre
 ### Verify
 
 ```bash
-jarvis --version
-# jarvis, version 0.1.0
+orion --version
+# orion, version 0.1.0
 ```
 
 ### First commands
 
 ```bash
-jarvis ask "What is the capital of France?"
+orion ask "What is the capital of France?"
 
-jarvis ask --agent orchestrator --tools calculator "What is 137 * 42?"
+orion ask --agent orchestrator --tools calculator "What is 137 * 42?"
 
-jarvis serve --port 8000
+orion serve --port 8000
 
-jarvis doctor
+orion doctor
 
-jarvis model list
+orion model list
 
-jarvis chat
+orion chat
 ```
 
 !!! info "Inference backend required"
@@ -176,15 +176,15 @@ jarvis chat
 
 ## Python SDK
 
-For programmatic access, the `Jarvis` class provides a high-level sync API.
+For programmatic access, the `ORION` class provides a high-level sync API.
 
 ### Install
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd Jarvis
+cd ORION
 uv sync
-uv run maturin develop -m rust/crates/jarvis-python/Cargo.toml
+uv run maturin develop -m rust/crates/orion-python/Cargo.toml
 ```
 
 Requires [Rust](https://rustup.rs/). Use a supported Python 3.11–3.13 interpreter for the native extension.
@@ -192,9 +192,9 @@ Requires [Rust](https://rustup.rs/). Use a supported Python 3.11–3.13 interpre
 ### Quick example
 
 ```python
-from jarvis import Jarvis
+from orion import ORION
 
-j = Jarvis()
+j = ORION()
 print(j.ask("Explain quicksort in two sentences."))
 j.close()
 ```
@@ -217,7 +217,7 @@ print(result["turns"])         # number of agent turns
 For full control, use the `SystemBuilder`:
 
 ```python
-from jarvis import SystemBuilder
+from orion import SystemBuilder
 
 system = (
     SystemBuilder()
@@ -240,20 +240,20 @@ See the [Python SDK guide](../user-guide/python-sdk.md) for the full API referen
 
 ## Hardware
 
-Jarvis has no special hardware requirements of its own — the CLI, server, and
+ORION has no special hardware requirements of its own — the CLI, server, and
 SDK run anywhere the software [Requirements](#requirements) below are met.
-`jarvis init` detects your CPU, RAM, and GPU, then recommends an inference engine
+`orion init` detects your CPU, RAM, and GPU, then recommends an inference engine
 and local model for the generated config. You can choose a different engine during
 setup.
 
 ```bash
-jarvis init          # detect hardware, write a matching config
+orion init          # detect hardware, write a matching config
 ```
 
 ### Recommended configurations
 
 These are the Qwen3.5 recommendations for `llamacpp`, `mlx`, `ollama`, `vllm`, and
-`sglang`. `jarvis init` can offer an already-running engine first, and your engine
+`sglang`. `orion init` can offer an already-running engine first, and your engine
 choice can change the model. The bands use whole-number GB values and assume one
 GPU; the formulas below determine the exact result.
 
@@ -270,7 +270,7 @@ detection reports unified system memory as GPU memory.
 
 ### How the model is chosen
 
-`jarvis init` first computes usable memory:
+`orion init` first computes usable memory:
 
 | Detected | Usable memory |
 |----------|---------------|
@@ -304,12 +304,12 @@ The detected GPU vendor and reported name select the engine:
 | AMD name containing MI300, MI325, MI350, or MI355 | `vllm` |
 | Other AMD (including Radeon) | `lemonade` |
 
-When `lemonade` is selected and usable memory is positive, `jarvis init` instead
+When `lemonade` is selected and usable memory is positive, `orion init` instead
 recommends `Qwen3.6-35B-A3B-GGUF`. The Qwen3.5 tier and download tables above do
 not apply to that default.
 
 See [Setting Up an Inference Backend](#setting-up-an-inference-backend) for
-installing the engine `jarvis init` picks.
+installing the engine `orion init` picks.
 
 ### Minimum
 
@@ -320,7 +320,7 @@ Memory is the real floor. With 4 GB of RAM or less and no GPU, usable memory
 is zero or less and no local model is recommended.
 
 !!! tip "Low-memory and headless machines"
-    You do not need a local model at all. Point Jarvis at a hosted API with the
+    You do not need a local model at all. Point ORION at a hosted API with the
     [cloud quick-path](install.md#cloud-quick-path) and the hardware tiers above
     stop applying.
 
@@ -333,8 +333,8 @@ environment and whichever inference engine you install.
 !!! note "Overriding the detected defaults"
     These are defaults, not limits. The generated config records what was detected
     in a comment at the top of the file, and `default_model` under `[intelligence]`
-    in `~/.jarvis/config.toml` can be set to anything larger or smaller — see
-    the [Configuration guide](configuration.md). Re-run `jarvis init --force` to
+    in `~/.orion/config.toml` can be set to anything larger or smaller — see
+    the [Configuration guide](configuration.md). Re-run `orion init --force` to
     re-detect and overwrite an existing config.
 
 ---
@@ -356,7 +356,7 @@ environment and whichever inference engine you install.
 
 ## Optional Extras
 
-Jarvis uses optional extras to keep the base installation lightweight.
+ORION uses optional extras to keep the base installation lightweight.
 
 ### Inference Backends
 
@@ -366,7 +366,7 @@ Jarvis uses optional extras to keep the base installation lightweight.
 | `inference-google` | `uv sync --extra inference-google` | Google Gemini API |
 
 !!! note "Ollama, vLLM, and llama.cpp are HTTP-based"
-    These engines have no additional Python dependencies — Jarvis communicates over HTTP. You still need the engine software running on your machine.
+    These engines have no additional Python dependencies — ORION communicates over HTTP. You still need the engine software running on your machine.
 
 ### Memory Backends
 
@@ -384,7 +384,7 @@ Jarvis uses optional extras to keep the base installation lightweight.
 | Extra | Install Command | Description |
 |-------|----------------|-------------|
 | `desktop` | `uv sync --extra desktop` | Desktop/API server plus local speech input |
-| `server` | `uv sync --extra server` | OpenAI-compatible API server (`jarvis serve`) |
+| `server` | `uv sync --extra server` | OpenAI-compatible API server (`orion serve`) |
 | `dev` | `uv sync --extra dev` | Development and testing tools |
 | `docs` | `uv sync --extra docs` | Documentation build tools |
 
@@ -396,7 +396,7 @@ uv sync --extra desktop --extra memory-faiss --extra inference-cloud
 
 ## Setting Up an Inference Backend
 
-Jarvis requires at least one inference backend. Choose the one that matches your hardware.
+ORION requires at least one inference backend. Choose the one that matches your hardware.
 
 ### Ollama (Recommended)
 
@@ -410,7 +410,7 @@ The easiest way to get started. Handles model downloading and serving automatica
     ollama pull qwen3:0.6b
     ```
 
-3. Verify: `jarvis model list`
+3. Verify: `orion model list`
 
 !!! tip "Best for: Apple Silicon Macs, consumer NVIDIA GPUs, CPU-only systems"
 

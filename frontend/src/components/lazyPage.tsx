@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { useLocation } from 'react-router';
 
-const RELOADED = 'jarvis-reloaded';
+const RELOADED = 'orion-reloaded';
 
 /** After an update, an open window asks for a page file that is gone: load the new version.
  *  Only if the server answers, or the whole window would be lost. And once per 10 s, so a file
@@ -43,7 +43,7 @@ export function lazyPage(load: () => Promise<ComponentType>): ComponentType {
     if (state !== 'failed') return null;
     return (
       <p role="alert" className="m-auto p-8 text-sm text-center" style={{ color: 'var(--color-text-secondary)' }}>
-        This page couldn’t be loaded. Check that Jarvis is running, then open it again.
+        This page couldn’t be loaded. Check that ORION is running, then open it again.
       </p>
     );
   };

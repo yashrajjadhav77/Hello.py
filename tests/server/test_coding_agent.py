@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.server import coding_agent as ca
-from jarvis.server import jarvis_brain as brain
+from orion.server import coding_agent as ca
+from orion.server import orion_brain as brain
 
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    """Every test gets its own ~/.jarvis, so projects land in tmp_path."""
-    monkeypatch.setenv("JARVIS_HOME", str(tmp_path))
+    """Every test gets its own ~/.orion, so projects land in tmp_path."""
+    monkeypatch.setenv("ORION_HOME", str(tmp_path))
     return tmp_path
 
 
@@ -76,7 +76,7 @@ def test_only_the_users_own_words_start_a_job(monkeypatch) -> None:
     monkeypatch.setattr(ca, "_run_job", lambda *a: called.append(a) or "ran")
     assert ca.run("code_task", {"request": "write a snake game"}, "what's the weather?").startswith("Only write code")
     assert not called
-    assert ca.run("code_task", {"request": "write a snake game"}, "Jarvis, write me a snake game in python") == "ran"
+    assert ca.run("code_task", {"request": "write a snake game"}, "ORION, write me a snake game in python") == "ran"
 
 
 def _call(name: str, **args) -> dict:

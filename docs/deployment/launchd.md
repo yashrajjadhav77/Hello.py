@@ -1,14 +1,14 @@
 # launchd Service (macOS)
 
-Jarvis includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
+ORION includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
 
 ## Prerequisites
 
-Before installing the service, ensure that Jarvis is installed and the `jarvis` command is available at `/usr/local/bin/jarvis`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
+Before installing the service, ensure that ORION is installed and the `orion` command is available at `/usr/local/bin/orion`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
 
 ```bash
-git clone https://github.com/codeWithNitish01/OpenUltron.git && cd Jarvis && uv sync --extra server
-which jarvis  # Verify the installation path
+git clone https://github.com/codeWithNitish01/OpenUltron.git && cd ORION && uv sync --extra server
+which orion  # Verify the installation path
 ```
 
 Also ensure that an inference engine (such as Ollama) is running and accessible on the machine.
@@ -18,8 +18,8 @@ Also ensure that an inference engine (such as Ollama) is running and accessible 
 Copy the plist file to `~/Library/LaunchAgents` and load it:
 
 ```bash
-cp deploy/launchd/com.jarvis.plist ~/Library/LaunchAgents/
-launchctl load ~/Library/LaunchAgents/com.jarvis.plist
+cp deploy/launchd/com.orion.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.orion.plist
 ```
 
 The service starts immediately (due to `RunAtLoad`) and will automatically restart at each login.
@@ -28,17 +28,17 @@ The service starts immediately (due to `RunAtLoad`) and will automatically resta
     The plist binds `127.0.0.1` — reachable from this Mac but not the network,
     the right default for a personal device, and no API key is needed. To
     expose it on your LAN, change the host to `0.0.0.0` **and** uncomment the
-    `EnvironmentVariables` block to set `JARVIS_API_KEY`
-    (`jarvis auth generate-key`); an unauthenticated `0.0.0.0` server refuses
+    `EnvironmentVariables` block to set `ORION_API_KEY`
+    (`orion auth generate-key`); an unauthenticated `0.0.0.0` server refuses
     to start.
 
 Verify it is running:
 
 ```bash
-launchctl list | grep jarvis
+launchctl list | grep orion
 ```
 
-You should see a line with the PID and the label `com.jarvis`. A `0` in the status column indicates the service is running normally.
+You should see a line with the PID and the label `com.orion`. A `0` in the status column indicates the service is running normally.
 
 Confirm the server is responding:
 
@@ -48,7 +48,7 @@ curl http://localhost:8000/health
 
 ## Plist Reference
 
-The provided plist file at `deploy/launchd/com.jarvis.plist`:
+The provided plist file at `deploy/launchd/com.orion.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -57,10 +57,10 @@ The provided plist file at `deploy/launchd/com.jarvis.plist`:
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.jarvis</string>
+    <string>com.orion</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/local/bin/jarvis</string>
+        <string>/usr/local/bin/orion</string>
         <string>serve</string>
         <string>--host</string>
         <string>127.0.0.1</string>
@@ -70,7 +70,7 @@ The provided plist file at `deploy/launchd/com.jarvis.plist`:
     <!-- To expose on the LAN: set host to 0.0.0.0 and uncomment this block.
     <key>EnvironmentVariables</key>
     <dict>
-        <key>JARVIS_API_KEY</key>
+        <key>ORION_API_KEY</key>
         <string>REPLACE_WITH_A_REAL_KEY</string>
     </dict>
     -->
@@ -79,9 +79,9 @@ The provided plist file at `deploy/launchd/com.jarvis.plist`:
     <key>KeepAlive</key>
     <true/>
     <key>StandardOutPath</key>
-    <string>/tmp/jarvis.stdout.log</string>
+    <string>/tmp/orion.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/jarvis.stderr.log</string>
+    <string>/tmp/orion.stderr.log</string>
 </dict>
 </plist>
 ```
@@ -90,12 +90,12 @@ The provided plist file at `deploy/launchd/com.jarvis.plist`:
 
 | Key                  | Value                          | Description                                                                                          |
 |----------------------|--------------------------------|------------------------------------------------------------------------------------------------------|
-| `Label`              | `com.jarvis`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
-| `ProgramArguments`   | `["/usr/local/bin/jarvis", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
+| `Label`              | `com.orion`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
+| `ProgramArguments`   | `["/usr/local/bin/orion", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
 | `RunAtLoad`          | `true`                         | Start the service immediately when the plist is loaded (and on each login).                          |
 | `KeepAlive`          | `true`                         | Automatically restart the service if it exits for any reason. launchd monitors the process and relaunches it. |
-| `StandardOutPath`    | `/tmp/jarvis.stdout.log`   | File where standard output is written. Contains server startup messages and access logs.             |
-| `StandardErrorPath`  | `/tmp/jarvis.stderr.log`   | File where standard error is written. Contains error messages and stack traces.                      |
+| `StandardOutPath`    | `/tmp/orion.stdout.log`   | File where standard output is written. Contains server startup messages and access logs.             |
+| `StandardErrorPath`  | `/tmp/orion.stderr.log`   | File where standard error is written. Contains error messages and stack traces.                      |
 
 ## Viewing Logs
 
@@ -103,13 +103,13 @@ Server output is written to the two log files specified in the plist:
 
 ```bash
 # View standard output (startup messages, access logs)
-cat /tmp/jarvis.stdout.log
+cat /tmp/orion.stdout.log
 
 # View standard error (errors, warnings)
-cat /tmp/jarvis.stderr.log
+cat /tmp/orion.stderr.log
 
 # Follow logs in real time
-tail -f /tmp/jarvis.stdout.log /tmp/jarvis.stderr.log
+tail -f /tmp/orion.stdout.log /tmp/orion.stderr.log
 ```
 
 !!! tip "Persistent log location"
@@ -117,9 +117,9 @@ tail -f /tmp/jarvis.stdout.log /tmp/jarvis.stderr.log
 
     ```xml
     <key>StandardOutPath</key>
-    <string>/Users/yourname/.jarvis/jarvis.stdout.log</string>
+    <string>/Users/yourname/.orion/orion.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/yourname/.jarvis/jarvis.stderr.log</string>
+    <string>/Users/yourname/.orion/orion.stderr.log</string>
     ```
 
     After changing the plist, unload and reload the service for the changes to take effect.
@@ -130,10 +130,10 @@ tail -f /tmp/jarvis.stdout.log /tmp/jarvis.stderr.log
 
 ```bash
 # Load the service (starts it due to RunAtLoad)
-launchctl load ~/Library/LaunchAgents/com.jarvis.plist
+launchctl load ~/Library/LaunchAgents/com.orion.plist
 
 # Unload the service (stops it and prevents it from starting at login)
-launchctl unload ~/Library/LaunchAgents/com.jarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.orion.plist
 ```
 
 ### Starting and Stopping
@@ -142,10 +142,10 @@ If the service is loaded but you want to manually stop or start it without unloa
 
 ```bash
 # Stop the service
-launchctl stop com.jarvis
+launchctl stop com.orion
 
 # Start the service
-launchctl start com.jarvis
+launchctl start com.orion
 ```
 
 !!! warning
@@ -154,8 +154,8 @@ launchctl start com.jarvis
 ### Checking Status
 
 ```bash
-# List all loaded services matching "jarvis"
-launchctl list | grep jarvis
+# List all loaded services matching "orion"
+launchctl list | grep orion
 ```
 
 The output columns are:
@@ -164,7 +164,7 @@ The output columns are:
 |--------|----------------------------------------------------------------|
 | PID    | Process ID (or `-` if not running)                             |
 | Status | Last exit status (`0` = normal)                                |
-| Label  | The service label (`com.jarvis`)                           |
+| Label  | The service label (`com.orion`)                           |
 
 ## Configuration Changes
 
@@ -175,7 +175,7 @@ Edit the `ProgramArguments` array in the plist. Each argument must be a separate
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/jarvis</string>
+    <string>/usr/local/bin/orion</string>
     <string>serve</string>
     <string>--host</string>
     <string>127.0.0.1</string>
@@ -191,7 +191,7 @@ Add additional arguments to the array:
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/jarvis</string>
+    <string>/usr/local/bin/orion</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -211,21 +211,21 @@ Add an `EnvironmentVariables` dictionary to the plist:
 ```xml
 <key>EnvironmentVariables</key>
 <dict>
-    <key>JARVIS_ENGINE_DEFAULT</key>
+    <key>ORION_ENGINE_DEFAULT</key>
     <string>ollama</string>
-    <key>JARVIS_OLLAMA_HOST</key>
+    <key>ORION_OLLAMA_HOST</key>
     <string>http://localhost:11434</string>
 </dict>
 ```
 
-### Using a Different `jarvis` Binary Path
+### Using a Different `orion` Binary Path
 
-If `jarvis` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
+If `orion` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
 
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/Users/yourname/.local/bin/jarvis</string>
+    <string>/Users/yourname/.local/bin/orion</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -239,22 +239,22 @@ If `jarvis` is installed in a virtual environment or a non-standard location, up
 After editing the plist file, unload and reload the service:
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.jarvis.plist
-launchctl load ~/Library/LaunchAgents/com.jarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.orion.plist
+launchctl load ~/Library/LaunchAgents/com.orion.plist
 ```
 
 ## System-Wide Installation
 
-The instructions above install the service as a **user agent** (runs only when you are logged in). To run Jarvis as a system-wide daemon that starts at boot regardless of user login:
+The instructions above install the service as a **user agent** (runs only when you are logged in). To run ORION as a system-wide daemon that starts at boot regardless of user login:
 
 1. Copy the plist to `/Library/LaunchDaemons/` (requires `sudo`).
 2. Set the file ownership to `root:wheel`.
 3. Optionally add a `UserName` key to run as a specific user.
 
 ```bash
-sudo cp deploy/launchd/com.jarvis.plist /Library/LaunchDaemons/
-sudo chown root:wheel /Library/LaunchDaemons/com.jarvis.plist
-sudo launchctl load /Library/LaunchDaemons/com.jarvis.plist
+sudo cp deploy/launchd/com.orion.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/com.orion.plist
+sudo launchctl load /Library/LaunchDaemons/com.orion.plist
 ```
 
 !!! note
@@ -262,5 +262,5 @@ sudo launchctl load /Library/LaunchDaemons/com.jarvis.plist
 
     ```xml
     <key>UserName</key>
-    <string>jarvis</string>
+    <string>orion</string>
     ```

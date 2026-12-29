@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from jarvis.cli import cli
+from orion.cli import cli
 
 
 def _build_fake_hermes_cache(cache_root: Path) -> None:
@@ -31,8 +31,8 @@ def _build_fake_hermes_cache(cache_root: Path) -> None:
 
 class TestCliInstallE2E:
     def test_install_hermes_skill_e2e(self, tmp_path: Path) -> None:
-        """jarvis skill install hermes:research-skill installs to target dir."""
-        from jarvis.skills.sources.hermes import HermesResolver
+        """orion skill install hermes:research-skill installs to target dir."""
+        from orion.skills.sources.hermes import HermesResolver
 
         cache = tmp_path / "hermes-cache"
         target = tmp_path / "target"
@@ -46,15 +46,15 @@ class TestCliInstallE2E:
 
         # Patch the helper that builds resolvers in the CLI
         with patch(
-            "jarvis.cli.skill_cmd._get_resolver",
+            "orion.cli.skill_cmd._get_resolver",
             lambda src, url="": _make_resolver(),
         ):
             # Patch HermesResolver.sync to no-op (cache is already built)
             with patch.object(HermesResolver, "sync", lambda self: None):
                 # Patch the SkillImporter constructor used inside the install
                 # command so it writes to our test target instead of
-                # ~/.jarvis/skills/.
-                from jarvis.skills.importer import SkillImporter as _SI
+                # ~/.orion/skills/.
+                from orion.skills.importer import SkillImporter as _SI
 
                 original_init = _SI.__init__
 

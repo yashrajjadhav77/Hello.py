@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.agents._stubs import AgentContext
-from jarvis.agents.rlm import RLMAgent
-from jarvis.core.events import EventBus, EventType
-from jarvis.core.registry import AgentRegistry
-from jarvis.core.types import ToolResult
-from jarvis.tools._stubs import BaseTool, ToolSpec
+from orion.agents._stubs import AgentContext
+from orion.agents.rlm import RLMAgent
+from orion.core.events import EventBus, EventType
+from orion.core.registry import AgentRegistry
+from orion.core.types import ToolResult
+from orion.tools._stubs import BaseTool, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -180,7 +180,7 @@ class TestRLMDirectAnswer:
         assert result.tool_results == []
 
     def test_default_deny_blocks_agent_before_generated_code(self):
-        from jarvis.security.capabilities import CapabilityPolicy
+        from orion.security.capabilities import CapabilityPolicy
 
         class _RecordingLimiter:
             def __init__(self):

@@ -10,20 +10,20 @@ import pytest
 
 # All connectors that should be testable without credentials
 _LOCAL_CONNECTORS = [
-    ("apple_notes", "jarvis.connectors.apple_notes", "AppleNotesConnector"),
-    ("imessage", "jarvis.connectors.imessage", "IMessageConnector"),
+    ("apple_notes", "orion.connectors.apple_notes", "AppleNotesConnector"),
+    ("imessage", "orion.connectors.imessage", "IMessageConnector"),
 ]
 
 _TOKEN_CONNECTORS = [
-    ("gmail_imap", "jarvis.connectors.gmail_imap", "GmailIMAPConnector"),
-    ("outlook", "jarvis.connectors.outlook", "OutlookConnector"),
-    ("slack", "jarvis.connectors.slack_connector", "SlackConnector"),
-    ("notion", "jarvis.connectors.notion", "NotionConnector"),
-    ("granola", "jarvis.connectors.granola", "GranolaConnector"),
-    ("gdrive", "jarvis.connectors.gdrive", "GDriveConnector"),
-    ("gcalendar", "jarvis.connectors.gcalendar", "GCalendarConnector"),
-    ("gcontacts", "jarvis.connectors.gcontacts", "GContactsConnector"),
-    ("dropbox", "jarvis.connectors.dropbox", "DropboxConnector"),
+    ("gmail_imap", "orion.connectors.gmail_imap", "GmailIMAPConnector"),
+    ("outlook", "orion.connectors.outlook", "OutlookConnector"),
+    ("slack", "orion.connectors.slack_connector", "SlackConnector"),
+    ("notion", "orion.connectors.notion", "NotionConnector"),
+    ("granola", "orion.connectors.granola", "GranolaConnector"),
+    ("gdrive", "orion.connectors.gdrive", "GDriveConnector"),
+    ("gcalendar", "orion.connectors.gcalendar", "GCalendarConnector"),
+    ("gcontacts", "orion.connectors.gcontacts", "GContactsConnector"),
+    ("dropbox", "orion.connectors.dropbox", "DropboxConnector"),
 ]
 
 _ALL_CONNECTORS = _LOCAL_CONNECTORS + _TOKEN_CONNECTORS
@@ -124,8 +124,8 @@ def test_knowledge_store_has_data() -> None:
 
     Skips if the DB is missing or has no indexed rows (fresh install / empty store).
     """
-    from jarvis.connectors.store import KnowledgeStore
-    from jarvis.core.config import DEFAULT_CONFIG_DIR
+    from orion.connectors.store import KnowledgeStore
+    from orion.core.config import DEFAULT_CONFIG_DIR
 
     db_path = DEFAULT_CONFIG_DIR / "knowledge.db"
     if not db_path.exists():
@@ -152,8 +152,8 @@ def test_knowledge_store_sources_have_chunks() -> None:
 
     Skips if the DB is missing or empty (same as test_knowledge_store_has_data).
     """
-    from jarvis.connectors.store import KnowledgeStore
-    from jarvis.core.config import DEFAULT_CONFIG_DIR
+    from orion.connectors.store import KnowledgeStore
+    from orion.core.config import DEFAULT_CONFIG_DIR
 
     db_path = DEFAULT_CONFIG_DIR / "knowledge.db"
     if not db_path.exists():

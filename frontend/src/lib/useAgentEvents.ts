@@ -7,8 +7,8 @@ export interface AgentEvent {
   data: Record<string, unknown>;
 }
 
-const WS_AUTH_PROTOCOL = 'jarvis.auth.v1';
-const WS_KEY_PROTOCOL_PREFIX = 'jarvis.key.b64url.';
+const WS_AUTH_PROTOCOL = 'orion.auth.v1';
+const WS_KEY_PROTOCOL_PREFIX = 'orion.key.b64url.';
 
 function utf8ToBase64Url(value: string): string {
   const bytes = new TextEncoder().encode(value);

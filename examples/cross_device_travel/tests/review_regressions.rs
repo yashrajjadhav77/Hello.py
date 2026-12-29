@@ -1,4 +1,4 @@
-use jarvis_cross_device_travel::{
+use orion_cross_device_travel::{
     protocol::*,
     runtime::{DeviceTransport, Orchestrator},
     travel::{decompose, DemoTransport, Scenario},

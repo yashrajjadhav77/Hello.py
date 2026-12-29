@@ -2,9 +2,9 @@
 
 from unittest.mock import MagicMock
 
-from jarvis.evals.core.types import EvalRecord
-from jarvis.evals.datasets.deepplanning import DeepPlanningDataset
-from jarvis.evals.scorers.deepplanning_scorer import DeepPlanningScorer
+from orion.evals.core.types import EvalRecord
+from orion.evals.datasets.deepplanning import DeepPlanningDataset
+from orion.evals.scorers.deepplanning_scorer import DeepPlanningScorer
 
 
 def _mock_backend() -> MagicMock:
@@ -75,18 +75,18 @@ class TestDeepPlanningScorer:
 
 class TestDeepPlanningCLI:
     def test_in_benchmarks(self) -> None:
-        from jarvis.evals.cli import BENCHMARKS
+        from orion.evals.cli import BENCHMARKS
 
         assert "deepplanning" in BENCHMARKS
 
     def test_build_dataset(self) -> None:
-        from jarvis.evals.cli import _build_dataset
+        from orion.evals.cli import _build_dataset
 
         ds = _build_dataset("deepplanning")
         assert ds.dataset_id == "deepplanning"
 
     def test_build_scorer(self) -> None:
-        from jarvis.evals.cli import _build_scorer
+        from orion.evals.cli import _build_scorer
 
         s = _build_scorer("deepplanning", _mock_backend(), "test-model")
         assert s.scorer_id == "deepplanning"

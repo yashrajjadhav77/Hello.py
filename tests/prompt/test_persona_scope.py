@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.core.config import MemoryFilesConfig
-from jarvis.core.paths import get_config_dir
-from jarvis.prompt.builder import SystemPromptBuilder
+from orion.core.config import MemoryFilesConfig
+from orion.core.paths import get_config_dir
+from orion.prompt.builder import SystemPromptBuilder
 
 
 def test_empty_persona_passes_through_global_defaults():
@@ -41,9 +41,9 @@ def test_none_persona_build_does_not_raise(tmp_path, monkeypatch):
     """
     import dataclasses
 
-    from jarvis.core.config import load_config
+    from orion.core.config import load_config
 
-    monkeypatch.setenv("JARVIS_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ORION_HOME", str(tmp_path / "home"))
     cfg = load_config(tmp_path / "missing-config.toml")
     mf = dataclasses.replace(cfg.memory_files, persona_name="none")
     builder = SystemPromptBuilder(

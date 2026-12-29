@@ -7,14 +7,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.learning.spec_search.models import (
+from orion.learning.spec_search.models import (
     AutonomyMode,
     BenchmarkSnapshot,
     LearningSession,
     SessionStatus,
     TriggerKind,
 )
-from jarvis.learning.spec_search.multi_session import (
+from orion.learning.spec_search.multi_session import (
     SpecSearchLoop,
 )
 

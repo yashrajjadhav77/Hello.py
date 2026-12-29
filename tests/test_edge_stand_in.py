@@ -1,10 +1,10 @@
-"""On a PC without Edge, "Edge" means the browser Jarvis would use instead."""
+"""On a PC without Edge, "Edge" means the browser ORION would use instead."""
 
 import pytest
 
 pytest.importorskip("uiautomation")
 
-from jarvis.server import browser_control, desktop_control  # noqa: E402
+from orion.server import browser_control, desktop_control  # noqa: E402
 
 
 @pytest.mark.parametrize(

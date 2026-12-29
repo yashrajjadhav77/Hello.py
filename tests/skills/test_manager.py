@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.core.events import EventBus
-from jarvis.core.types import ToolResult
-from jarvis.skills.manager import SkillManager
-from jarvis.tools._stubs import BaseTool, ToolExecutor, ToolSpec  # noqa: F401
+from orion.core.events import EventBus
+from orion.core.types import ToolResult
+from orion.skills.manager import SkillManager
+from orion.tools._stubs import BaseTool, ToolExecutor, ToolSpec  # noqa: F401
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -318,7 +318,7 @@ class TestSkillManagerTools:
             "name: hidden\n"
             "disable_model_invocation: true\n"
             "metadata:\n"
-            "  jarvis:\n"
+            "  orion:\n"
             "    few_shot:\n"
             "      - input: secret\n"
             "        output: secret\n"
@@ -377,8 +377,8 @@ class TestSkillManagerResolve:
 class TestSkillManagerSourcedLayout:
     def test_discovers_skills_under_source_subdirs(self, tmp_path: Path):
         """SkillManager.discover() finds skills in <source>/<name>/ layout."""
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
 
         # Build hermes/<name>/ and openclaw/<name>/ subdirs
         for source, name in [("hermes", "apple-notes"), ("openclaw", "etherscan")]:
@@ -396,8 +396,8 @@ class TestSkillManagerSourcedLayout:
 
     def test_flat_and_sourced_layout_coexist(self, tmp_path: Path):
         """Both flat ./<name>/ and ./<source>/<name>/ are discovered."""
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
 
         # Flat layout
         flat = tmp_path / "my-flat-skill"
@@ -424,9 +424,9 @@ class TestSkillManagerOverlayLoading:
     def test_overlay_description_overrides_manifest(self, tmp_path: Path):
         """When an overlay exists, the optimized description replaces
         the manifest's description after discover()."""
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
-        from jarvis.skills.overlay import SkillOverlay, write_overlay
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
+        from orion.skills.overlay import SkillOverlay, write_overlay
 
         skill_dir = tmp_path / "skills" / "research-skill"
         skill_dir.mkdir(parents=True)
@@ -453,9 +453,9 @@ class TestSkillManagerOverlayLoading:
         assert manifest.description == "A much better optimized description"
 
     def test_overlay_few_shot_stored_in_metadata(self, tmp_path: Path):
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
-        from jarvis.skills.overlay import SkillOverlay, write_overlay
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
+        from orion.skills.overlay import SkillOverlay, write_overlay
 
         skill_dir = tmp_path / "skills" / "test-skill"
         skill_dir.mkdir(parents=True)
@@ -483,14 +483,14 @@ class TestSkillManagerOverlayLoading:
         mgr.discover(paths=[tmp_path / "skills"])
 
         manifest = mgr.resolve("test-skill")
-        oj = manifest.metadata.get("jarvis", {})
+        oj = manifest.metadata.get("orion", {})
         few_shot = oj.get("few_shot", [])
         assert len(few_shot) == 2
         assert few_shot[0]["input"] == "q1"
 
     def test_no_overlay_dir_does_not_crash(self, tmp_path: Path):
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
 
         skill_dir = tmp_path / "skills" / "test-skill"
         skill_dir.mkdir(parents=True)
@@ -505,9 +505,9 @@ class TestSkillManagerOverlayLoading:
         assert manifest.description == "original"
 
     def test_get_few_shot_examples_returns_formatted_strings(self, tmp_path: Path):
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
-        from jarvis.skills.overlay import SkillOverlay, write_overlay
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
+        from orion.skills.overlay import SkillOverlay, write_overlay
 
         skill_dir = tmp_path / "skills" / "fs-skill"
         skill_dir.mkdir(parents=True)
@@ -544,21 +544,21 @@ class TestSkillManagerOverlayLoading:
         cfg.learning.skills.overlay_dir when no explicit value is passed."""
         from unittest.mock import patch
 
-        from jarvis.core.config import (
+        from orion.core.config import (
             LearningConfig,
             SkillsLearningConfig,
-            JarvisConfig,
+            OrionConfig,
         )
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
 
-        cfg = JarvisConfig()
+        cfg = OrionConfig()
         cfg.learning = LearningConfig()
         cfg.learning.skills = SkillsLearningConfig(
             overlay_dir=str(tmp_path / "configured-overlays")
         )
 
-        with patch("jarvis.core.config.load_config", return_value=cfg):
+        with patch("orion.core.config.load_config", return_value=cfg):
             mgr = SkillManager(bus=EventBus())
             assert mgr._overlay_dir == (tmp_path / "configured-overlays").expanduser()
 
@@ -567,10 +567,10 @@ class TestSkillManagerOverlayLoading:
     ) -> None:
         """Plan 2A I2 fix: discover() with no paths still applies overlays
         to skills that were seeded by other means."""
-        from jarvis.core.events import EventBus
-        from jarvis.skills.manager import SkillManager
-        from jarvis.skills.overlay import SkillOverlay, write_overlay
-        from jarvis.skills.types import SkillManifest
+        from orion.core.events import EventBus
+        from orion.skills.manager import SkillManager
+        from orion.skills.overlay import SkillOverlay, write_overlay
+        from orion.skills.types import SkillManifest
 
         overlay_dir = tmp_path / "overlays"
         write_overlay(

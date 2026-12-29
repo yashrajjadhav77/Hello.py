@@ -1,6 +1,6 @@
 # Memory and Retrieval
 
-Jarvis stores facts the agent has learned so it can retrieve them later.
+ORION stores facts the agent has learned so it can retrieve them later.
 
 ## Backends
 

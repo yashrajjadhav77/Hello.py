@@ -1,8 +1,8 @@
-"""``jarvis init --preset`` must find presets in installed wheels and checkouts.
+"""``orion init --preset`` must find presets in installed wheels and checkouts.
 
-The presets are not part of the ``jarvis`` package in the source tree, so
-the wheel bundles a copy at ``jarvis/presets/``. Before that, an installed
-``jarvis init --preset <name>`` always failed with "Preset not found" because
+The presets are not part of the ``orion`` package in the source tree, so
+the wheel bundles a copy at ``orion/presets/``. Before that, an installed
+``orion init --preset <name>`` always failed with "Preset not found" because
 the lookup only knew the source-tree location.
 """
 
@@ -15,7 +15,7 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from jarvis.cli import _presets, cli
+from orion.cli import _presets, cli
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,7 +38,7 @@ def _preset_choices() -> list[str]:
         if param.name == "preset":
             assert isinstance(param.type, click.Choice)
             return list(param.type.choices)
-    raise AssertionError("jarvis init has no --preset option")
+    raise AssertionError("orion init has no --preset option")
 
 
 def test_packaged_copy_wins_over_source_tree(
@@ -94,11 +94,11 @@ def test_init_lists_every_search_path_when_preset_is_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _redirect(monkeypatch, tmp_path / "pkg", tmp_path / "src")
-    config_dir = tmp_path / ".jarvis"
+    config_dir = tmp_path / ".orion"
     with (
-        mock.patch("jarvis.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
+        mock.patch("orion.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
         mock.patch(
-            "jarvis.cli.init_cmd.DEFAULT_CONFIG_PATH", config_dir / "config.toml"
+            "orion.cli.init_cmd.DEFAULT_CONFIG_PATH", config_dir / "config.toml"
         ),
     ):
         result = CliRunner().invoke(cli, ["init", "--preset", "chat-simple"])
@@ -125,4 +125,4 @@ def test_wheel_bundles_presets_inside_the_package() -> None:
     data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
     force_include = data["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
 
-    assert force_include.get("configs/jarvis/examples") == "jarvis/presets"
+    assert force_include.get("configs/orion/examples") == "orion/presets"

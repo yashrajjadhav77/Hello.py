@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.recipes.loader import (
+from orion.recipes.loader import (
     Recipe,
     discover_recipes,
     load_recipe,

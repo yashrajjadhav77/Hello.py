@@ -1,6 +1,6 @@
 """Tests for the daily_digest dataset."""
 
-from jarvis.evals.datasets.daily_digest import DailyDigestDataset
+from orion.evals.datasets.daily_digest import DailyDigestDataset
 
 
 def test_dataset_loads():

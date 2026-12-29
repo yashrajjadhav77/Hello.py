@@ -1,6 +1,6 @@
 """Tests for the coding_assistant dataset."""
 
-from jarvis.evals.datasets.coding_assistant import CodingAssistantDataset
+from orion.evals.datasets.coding_assistant import CodingAssistantDataset
 
 
 def test_dataset_loads():

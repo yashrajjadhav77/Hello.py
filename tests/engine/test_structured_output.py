@@ -10,11 +10,11 @@ import httpx
 import pytest
 import respx
 
-from jarvis.core.registry import EngineRegistry
-from jarvis.core.types import Message, Role
-from jarvis.engine._stubs import ResponseFormat
-from jarvis.engine.cloud import CloudEngine
-from jarvis.engine.ollama import OllamaEngine
+from orion.core.registry import EngineRegistry
+from orion.core.types import Message, Role
+from orion.engine._stubs import ResponseFormat
+from orion.engine.cloud import CloudEngine
+from orion.engine.ollama import OllamaEngine
 
 # ---------------------------------------------------------------------------
 # ResponseFormat dataclass
@@ -252,7 +252,7 @@ class TestGoogleStructuredOutput:
             {"google": mock.MagicMock(), "google.genai": mock.MagicMock()},
         ):
             with mock.patch(
-                "jarvis.engine.cloud.genai_types", fake_genai_types, create=True
+                "orion.engine.cloud.genai_types", fake_genai_types, create=True
             ):
                 # We need to actually test the config mutation. The simplest
                 # approach is to observe the config object passed to

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from jarvis.core.registry import ToolRegistry
-from jarvis.tools.code_interpreter import CodeInterpreterTool
+from orion.core.registry import ToolRegistry
+from orion.tools.code_interpreter import CodeInterpreterTool
 
 
 class TestCodeInterpreterTool:

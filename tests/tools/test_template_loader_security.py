@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from jarvis.tools.templates.loader import (
+from orion.tools.templates.loader import (
     ToolTemplate,
     discover_templates,
     safe_eval_expr,

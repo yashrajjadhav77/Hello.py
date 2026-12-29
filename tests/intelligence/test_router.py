@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from jarvis.core.registry import ModelRegistry
-from jarvis.core.types import ModelSpec
-from jarvis.learning._stubs import RoutingContext
-from jarvis.learning.routing.router import (
+from orion.core.registry import ModelRegistry
+from orion.core.types import ModelSpec
+from orion.learning._stubs import RoutingContext
+from orion.learning.routing.router import (
     HeuristicRouter,
     build_routing_context,
 )

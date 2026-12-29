@@ -8,16 +8,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.core.types import Trace
-from jarvis.evals.core.types import EvalRecord
-from jarvis.learning.optimize.personal.dataset import PersonalBenchmarkDataset
-from jarvis.learning.optimize.personal.scorer import PersonalBenchmarkScorer
-from jarvis.learning.optimize.personal.synthesizer import (
+from orion.core.types import Trace
+from orion.evals.core.types import EvalRecord
+from orion.learning.optimize.personal.dataset import PersonalBenchmarkDataset
+from orion.learning.optimize.personal.scorer import PersonalBenchmarkScorer
+from orion.learning.optimize.personal.synthesizer import (
     PersonalBenchmark,
     PersonalBenchmarkSample,
     PersonalBenchmarkSynthesizer,
 )
-from jarvis.traces.store import TraceStore
+from orion.traces.store import TraceStore
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -1,12 +1,12 @@
-"""Tests for jarvis.optimize.feedback.collector module."""
+"""Tests for orion.optimize.feedback.collector module."""
 
 from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from jarvis.core.types import Trace
-from jarvis.learning.optimize.feedback.collector import FeedbackCollector
-from jarvis.learning.optimize.feedback.judge import TraceJudge
+from orion.core.types import Trace
+from orion.learning.optimize.feedback.collector import FeedbackCollector
+from orion.learning.optimize.feedback.judge import TraceJudge
 
 
 def _make_trace(trace_id: str = "trace-001") -> Trace:

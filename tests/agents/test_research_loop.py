@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from jarvis.agents.research_loop import (
+from orion.agents.research_loop import (
     SEARCH_TOOL_SPEC,
     SYSTEM_PROMPT,
     ResearchAgent,
@@ -21,7 +21,7 @@ from jarvis.agents.research_loop import (
     renumber_citations,
     shape_results_for_model,
 )
-from jarvis.connectors.hybrid_search import SearchHit
+from orion.connectors.hybrid_search import SearchHit
 
 
 class _MockEngine:

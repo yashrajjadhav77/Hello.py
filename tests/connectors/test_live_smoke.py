@@ -1,6 +1,6 @@
 """Live smoke test — full pipeline with real markdown files.
 
-NOT mocked. Uses the actual Jarvis docs/ directory as an Obsidian-like vault.
+NOT mocked. Uses the actual ORION docs/ directory as an Obsidian-like vault.
 Exercises: ObsidianConnector → SyncEngine → KnowledgeStore → knowledge_search tool.
 """
 
@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.connectors.obsidian import ObsidianConnector
-from jarvis.connectors.pipeline import IngestionPipeline
-from jarvis.connectors.store import KnowledgeStore
-from jarvis.connectors.sync_engine import SyncEngine
-from jarvis.tools.knowledge_search import KnowledgeSearchTool
+from orion.connectors.obsidian import ObsidianConnector
+from orion.connectors.pipeline import IngestionPipeline
+from orion.connectors.store import KnowledgeStore
+from orion.connectors.sync_engine import SyncEngine
+from orion.tools.knowledge_search import KnowledgeSearchTool
 
-# Use the real Jarvis docs directory
+# Use the real ORION docs directory
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 
 

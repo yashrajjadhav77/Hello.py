@@ -1,11 +1,11 @@
 [package]
-name = "jarvis-cross-device-travel"
+name = "orion-cross-device-travel"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"
 publish = false
 
-# An isolated handoff example: no changes to the Jarvis runtime or workspace.
+# An isolated handoff example: no changes to the ORION runtime or workspace.
 [workspace]
 
 [dependencies]

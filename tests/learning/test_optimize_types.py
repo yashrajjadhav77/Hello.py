@@ -1,8 +1,8 @@
-"""Tests for jarvis.optimize.types module."""
+"""Tests for orion.optimize.types module."""
 
 from __future__ import annotations
 
-from jarvis.learning.optimize.types import (
+from orion.learning.optimize.types import (
     OptimizationRun,
     SampleScore,
     SearchDimension,
@@ -11,7 +11,7 @@ from jarvis.learning.optimize.types import (
     TrialFeedback,
     TrialResult,
 )
-from jarvis.recipes.loader import Recipe
+from orion.recipes.loader import Recipe
 
 # ---------------------------------------------------------------------------
 # SearchDimension

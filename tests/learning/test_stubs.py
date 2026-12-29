@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jarvis.learning._stubs import RoutingContext
+from orion.learning._stubs import RoutingContext
 
 
 class TestRoutingContext:

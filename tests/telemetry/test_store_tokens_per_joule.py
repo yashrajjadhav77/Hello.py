@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from jarvis.core.types import TelemetryRecord
-from jarvis.telemetry.aggregator import TelemetryAggregator
-from jarvis.telemetry.store import TelemetryStore
+from orion.core.types import TelemetryRecord
+from orion.telemetry.aggregator import TelemetryAggregator
+from orion.telemetry.store import TelemetryStore
 
 
 class TestTokensPerJouleStorage:

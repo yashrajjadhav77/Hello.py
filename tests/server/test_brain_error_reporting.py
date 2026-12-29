@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from jarvis.server import jarvis_brain as b
+from orion.server import orion_brain as b
 
 
 @pytest.fixture(autouse=True)
@@ -17,8 +17,8 @@ def _reset_brain_state(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(b._BRAIN, "model", "")
     monkeypatch.setitem(b._BRAIN, "ms", 0)
     monkeypatch.delitem(b._BRAIN, "t", raising=False)
-    monkeypatch.delenv("JARVIS_PROVIDER", raising=False)
-    monkeypatch.delenv("JARVIS_API_BASE", raising=False)
+    monkeypatch.delenv("ORION_PROVIDER", raising=False)
+    monkeypatch.delenv("ORION_API_BASE", raising=False)
 
 
 def _status_error(code: int, text: str) -> httpx.HTTPStatusError:
@@ -31,12 +31,12 @@ def _status_error(code: int, text: str) -> httpx.HTTPStatusError:
 def test_explain_auth_error_from_the_status(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("JARVIS_PROVIDER", "custom")
+    monkeypatch.setenv("ORION_PROVIDER", "custom")
     detail = b._explain_brain_error(_status_error(401, "Unauthorized"))
     assert detail["cause"] == "auth"
     assert "didn't accept the key" in detail["message"]
     assert "cloud-keys.env" in detail["message"]
-    assert "jarvis doctor" in detail["steps"]
+    assert "orion doctor" in detail["steps"]
     assert detail["provider"] == "custom"
 
 
@@ -56,7 +56,7 @@ def test_explain_not_found_error_names_the_configured_model(
     detail = b._explain_brain_error(_status_error(404, "Not Found"))
     assert detail["cause"] == "not-found"
     assert "some-model" in detail["message"]
-    assert "JARVIS_BRAIN_MODEL" in detail["message"]
+    assert "ORION_BRAIN_MODEL" in detail["message"]
 
 
 def test_explain_overloaded_provider() -> None:
@@ -67,8 +67,8 @@ def test_explain_overloaded_provider() -> None:
 
 def test_explain_connection_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """The provider's name, never its address: the sentence is spoken."""
-    monkeypatch.setenv("JARVIS_PROVIDER", "custom")
-    monkeypatch.setenv("JARVIS_API_BASE", "https://user:hunter2@api.moonshot.ai/v1")
+    monkeypatch.setenv("ORION_PROVIDER", "custom")
+    monkeypatch.setenv("ORION_API_BASE", "https://user:hunter2@api.moonshot.ai/v1")
     detail = b._explain_brain_error(httpx.ConnectError("connect timeout"))
     assert detail["cause"] == "connection"
     assert "can't reach" in detail["message"]
@@ -86,10 +86,10 @@ def test_explain_bad_url_error() -> None:
 
 
 def test_explain_nobrain_keeps_its_message() -> None:
-    exc = b._NoBrain("No cloud brain: JARVIS_API_KEY is not set.")
+    exc = b._NoBrain("No cloud brain: ORION_API_KEY is not set.")
     detail = b._explain_brain_error(exc)
     assert detail["cause"] == "no-brain"
-    assert detail["message"] == "No cloud brain: JARVIS_API_KEY is not set."
+    assert detail["message"] == "No cloud brain: ORION_API_KEY is not set."
 
 
 def test_a_wrapped_status_error_is_read_through_its_cause() -> None:
@@ -112,17 +112,17 @@ def test_an_unexpected_error_is_not_shown_or_spoken() -> None:
 def test_diagnostics_endpoint_reports_local_and_cloud_config(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("JARVIS_PROVIDER", "custom")
-    monkeypatch.setenv("JARVIS_API_BASE", "https://example.invalid/v1")
-    monkeypatch.setenv("JARVIS_API_KEY", "sk-test-1234567890")
+    monkeypatch.setenv("ORION_PROVIDER", "custom")
+    monkeypatch.setenv("ORION_API_BASE", "https://example.invalid/v1")
+    monkeypatch.setenv("ORION_API_KEY", "sk-test-1234567890")
     monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:11434")
     monkeypatch.setattr(b, "LOCAL_MODEL", "qwen3:4b")
     monkeypatch.setattr(b, "LOCAL_URL", "http://127.0.0.1:11434")
 
     app = FastAPI()
-    app.include_router(b.jarvis_router)
+    app.include_router(b.orion_router)
     client = TestClient(app)
-    r = client.get("/v1/jarvis/diagnostics")
+    r = client.get("/v1/orion/diagnostics")
     assert r.status_code == 200
     data = r.json()
     assert data["provider"] == "custom"
@@ -138,17 +138,17 @@ def test_diagnostics_endpoint_reports_local_and_cloud_config(
 def test_reply_stream_error_frame_carries_detail(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("JARVIS_PROVIDER", "custom")
+    monkeypatch.setenv("ORION_PROVIDER", "custom")
 
     def boom(*_args, **_kwargs):
         raise _status_error(401, "Unauthorized: invalid api key")
 
     monkeypatch.setattr(b, "reply_events", boom)
     app = FastAPI()
-    app.include_router(b.jarvis_router)
+    app.include_router(b.orion_router)
     client = TestClient(app)
     r = client.post(
-        "/v1/jarvis/reply/stream",
+        "/v1/orion/reply/stream",
         json={
             "conversation_id": "t-err",
             "messages": [{"role": "user", "content": "hello"}],
@@ -171,10 +171,10 @@ def test_reply_stream_error_frame_carries_detail(
 
 def test_the_old_window_route_is_gone() -> None:
     """Item 1: any site could open the window through a plain GET; the reader is
-    already in Jarvis, so the route and its link are not needed."""
+    already in ORION, so the route and its link are not needed."""
     app = FastAPI()
-    app.include_router(b.jarvis_router)
+    app.include_router(b.orion_router)
     client = TestClient(app)
-    assert client.get("/v1/jarvis/ui").status_code == 404
+    assert client.get("/v1/orion/ui").status_code == 404
     assert not hasattr(b, "_ui_url")
-    assert "v1/jarvis/ui" not in client.get("/openapi.json").text
+    assert "v1/orion/ui" not in client.get("/openapi.json").text

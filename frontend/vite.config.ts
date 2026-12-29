@@ -9,32 +9,32 @@ import { VitePWA } from 'vite-plugin-pwa';
 // VITE_SUPABASE_ANON_KEY is intentionally NOT required here: a missing key
 // disables the savings leaderboard at runtime (see src/lib/supabase.ts) rather
 // than failing the build, so the package/app stays publishable without it.
-// jarvis gui sets the proxy target without exposing an absolute API URL to the
+// orion gui sets the proxy target without exposing an absolute API URL to the
 // browser, so requests stay on Vite's origin even on a custom frontend port.
 //
 // Without that env (a bare `npm run dev`, or a launcher that only spawns Vite)
-// Jarvis publishes the port it actually bound in ports.json next to its state,
+// ORION publishes the port it actually bound in ports.json next to its state,
 // because 8000 and 5173 are only the first choice: a machine with something else
-// on either port moves Jarvis, and a proxy pinned to 8000 then answers every
+// on either port moves ORION, and a proxy pinned to 8000 then answers every
 // request with a connection refused that looks exactly like a broken server.
-const jarvisHome = (): string =>
-  process.env.JARVIS_HOME
-  || (process.env.XDG_DATA_HOME ? path.join(process.env.XDG_DATA_HOME, 'jarvis') : path.join(os.homedir(), '.jarvis'));
+const orionHome = (): string =>
+  process.env.ORION_HOME
+  || (process.env.XDG_DATA_HOME ? path.join(process.env.XDG_DATA_HOME, 'orion') : path.join(os.homedir(), '.orion'));
 
 const publishedPort = (name: 'api' | 'hud'): number | null => {
   try {
-    const ports = JSON.parse(fs.readFileSync(path.join(jarvisHome(), 'ports.json'), 'utf8'));
+    const ports = JSON.parse(fs.readFileSync(path.join(orionHome(), 'ports.json'), 'utf8'));
     const port = ports?.[name];
     return typeof port === 'number' && port > 0 && port < 65536 ? port : null;
   } catch {
-    // No Jarvis state yet (first run, or a plain frontend-only checkout): default.
+    // No ORION state yet (first run, or a plain frontend-only checkout): default.
     return null;
   }
 };
 
 const apiPort = publishedPort('api');
 const hudPort = publishedPort('hud');
-const apiTarget = process.env.JARVIS_VITE_PROXY_TARGET
+const apiTarget = process.env.ORION_VITE_PROXY_TARGET
   || process.env.VITE_API_URL
   || `http://127.0.0.1:${apiPort ?? 8000}`;
 const omniTarget = (process.env.OMNIROUTE_URL || 'http://127.0.0.1:20128')
@@ -44,8 +44,8 @@ const omniKey = (process.env.OMNIROUTE_API_KEY || '').trim();
 
 export default defineConfig({
   define: {
-    'import.meta.env.VITE_JARVIS_CLOUD_MODEL': JSON.stringify(
-      process.env.JARVIS_CLOUD_MODEL || process.env.OMNIROUTE_MODEL || 'ultron-free',
+    'import.meta.env.VITE_ORION_CLOUD_MODEL': JSON.stringify(
+      process.env.ORION_CLOUD_MODEL || process.env.OMNIROUTE_MODEL || 'ultron-free',
     ),
   },
   resolve: {
@@ -59,8 +59,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Jarvis',
-        short_name: 'Jarvis',
+        name: 'ORION',
+        short_name: 'ORION',
         description: 'On-device AI assistant',
         theme_color: '#161618',
         background_color: '#161618',
@@ -77,7 +77,7 @@ export default defineConfig({
     }),
   ],
   build: {
-    outDir: '../src/jarvis/server/static',
+    outDir: '../src/orion/server/static',
     emptyOutDir: true,
     // Preserve the Vite 6 browser baseline for existing desktop webviews.
     target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
@@ -97,7 +97,7 @@ export default defineConfig({
     },
   },
   server: {
-    // The same port `jarvis gui` published, so the URL the app opens is the one Vite
+    // The same port `orion gui` published, so the URL the app opens is the one Vite
     // serves. A hard 5173 here would silently serve a second, stale HUD when the
     // published one is elsewhere.
     port: hudPort ?? 5173,

@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 
-from jarvis.server import assistant_tools, jarvis_brain  # noqa: E402
+from orion.server import assistant_tools, orion_brain  # noqa: E402
 
 
 @pytest.fixture
@@ -20,18 +20,18 @@ def approved(monkeypatch):
         yield "Yes what?"
         return {"content": "Yes what?"}
 
-    monkeypatch.setattr(jarvis_brain, "_instant", lambda *a: None)
-    monkeypatch.setattr(jarvis_brain, "_prefetch", lambda *a: None)
-    monkeypatch.setattr(jarvis_brain, "_chat_stream", chat_stream)
+    monkeypatch.setattr(orion_brain, "_instant", lambda *a: None)
+    monkeypatch.setattr(orion_brain, "_prefetch", lambda *a: None)
+    monkeypatch.setattr(orion_brain, "_chat_stream", chat_stream)
     monkeypatch.setattr(
-        jarvis_brain, "_approved", lambda *a: calls.append(a) or "Done."
+        orion_brain, "_approved", lambda *a: calls.append(a) or "Done."
     )
     monkeypatch.setattr(assistant_tools, "memory_facts", lambda: [])
-    jarvis_brain._DRAFTS.clear()
+    orion_brain._DRAFTS.clear()
 
     def say_yes(age: float):
-        jarvis_brain._DRAFTS["c"] = {"kind": "pc", "ts": time.time() - age}
-        list(jarvis_brain.reply_events("c", [{"role": "user", "content": "yes"}]))
+        orion_brain._DRAFTS["c"] = {"kind": "pc", "ts": time.time() - age}
+        list(orion_brain.reply_events("c", [{"role": "user", "content": "yes"}]))
         return calls
 
     return say_yes
@@ -42,5 +42,5 @@ def test_recent_question_can_be_approved(approved):
 
 
 def test_old_question_is_dropped(approved):
-    assert not approved(jarvis_brain.PENDING_SECONDS + 1)
-    assert "c" not in jarvis_brain._DRAFTS
+    assert not approved(orion_brain.PENDING_SECONDS + 1)
+    assert "c" not in orion_brain._DRAFTS

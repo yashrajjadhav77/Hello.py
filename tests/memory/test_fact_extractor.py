@@ -1,8 +1,8 @@
-"""Tests for the LLM-backed fact extractor (jarvis.memory.extractor)."""
+"""Tests for the LLM-backed fact extractor (orion.memory.extractor)."""
 
 from __future__ import annotations
 
-from jarvis.memory.extractor import FactExtractor
+from orion.memory.extractor import FactExtractor
 
 
 class FakeEngine:

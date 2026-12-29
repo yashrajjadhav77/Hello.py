@@ -10,7 +10,7 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows drawing
 
 @pytest.mark.parametrize("handle", [0x7FFF_FFFF, 0xFFFF_FFFF, 0x7FFF_1234_5678])
 def test_big_handles_do_not_stop_the_cursor(handle):
-    from jarvis.pilot_cursor import _windows
+    from orion.pilot_cursor import _windows
 
     u32, g32 = _windows()
     # Not real handles, so Windows refuses them; before the fix ctypes raised instead.
@@ -24,7 +24,7 @@ def test_big_handles_do_not_stop_the_cursor(handle):
 
 def test_the_window_is_really_drawn(monkeypatch):
     """The whole loop on real Windows calls: one frame, no exception."""
-    from jarvis import pilot_cursor as pc
+    from orion import pilot_cursor as pc
 
     frames = iter([True, False])
 
