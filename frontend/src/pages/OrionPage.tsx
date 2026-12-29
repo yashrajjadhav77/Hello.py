@@ -1682,7 +1682,17 @@ export function OrionPage() {
     update({ autoListen: next });
     if (!next) {
       autoListenAttemptedRef.current = false;
+      if (phoneEarsRef.current) phoneEarsRef.current = false;
       if (streamRef.current || phoneEarsRef.current) stopMic();
+      return;
+    }
+    if (onPhone()) {
+      // Phone: the ears are the phone's own recognizer (VoicePlugin), not getUserMedia.
+      if (!phoneEarsRef.current) {
+        autoListenAttemptedRef.current = true;
+        phoneEarsRef.current = true;
+        resume();
+      }
       return;
     }
     if (
@@ -1703,6 +1713,15 @@ export function OrionPage() {
       autoListenAttemptedRef.current = false;
       return;
     }
+    if (onPhone()) {
+      // Phone: start the phone's own ears by itself, so "Hey ORION" works without tapping the orb.
+      if (!autoListenAttemptedRef.current && !phoneEarsRef.current && tour === null) {
+        autoListenAttemptedRef.current = true;
+        phoneEarsRef.current = true;
+        resume();
+      }
+      return;
+    }
     if (
       shouldAutoStartMic({
         autoListen: !!settings.autoListen,
@@ -1715,7 +1734,7 @@ export function OrionPage() {
       autoListenAttemptedRef.current = true;
       void startMic();
     }
-  }, [settings.autoListen, tour, startMic]);
+  }, [settings.autoListen, tour, startMic, resume]);
 
   // Phone: keep ORION alive in the background (a small notification) while Hands-free is on,
   // so "Hey ORION" keeps hearing with the screen off.

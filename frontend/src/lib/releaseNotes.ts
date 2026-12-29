@@ -6,6 +6,12 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.2.3',
+    items: [
+      ['“Hey ORION” without tapping', 'On the phone, hands-free now starts the phone’s own ears by itself — the wake word works without tapping the orb.'],
+    ],
+  },
+  {
     version: '1.2.2',
     items: [
       ['“Hey ORION” in the background works now', 'The background listener and Share to ORION were blocked by a missing permission — the app could not start them. Fixed.'],
