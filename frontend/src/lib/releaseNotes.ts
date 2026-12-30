@@ -6,6 +6,14 @@ export type Notes = { version: string; items: [title: string, text: string][] };
 
 export const NOTES: Notes[] = [
   {
+    version: '1.3.0',
+    items: [
+      ['No wake word — tap and talk', '“Hey ORION” and the background listener are gone. Tap the orb (or type) to talk; ORION never listens in the background.'],
+      ['Security', 'A new Security page in Settings: set a PIN lock, hide ORION in the app switcher (screenshots blocked too), and lock again when you leave the app.'],
+      ['About and help, tidier', 'The external links are gone; only the update check, what’s new and what you can say remain.'],
+    ],
+  },
+  {
     version: '1.2.5',
     items: [
       ['Background “Hey ORION” fixed', 'The page kept the microphone while the app was off screen, so the background listener could not hear. The page now stops its ears when you leave the app, and the background listener takes the mic.'],

@@ -25,6 +25,7 @@ fn main() {
                     "gemmadelete",
                     "open",
                     "paste",
+                    "secure",
                     "saveqr",
                     "vaultget",
                     "vaultset",

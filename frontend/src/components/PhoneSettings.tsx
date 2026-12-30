@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, Monitor, Palette, ShieldCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { cloudNames, errorText, openKeyPage } from '../lib/brain';
+import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, KeyRound, LockKeyhole, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { cloudNames } from '../lib/brain';
+import { loadLock, lockOn, saveLock, setLockOption, setPin, setScreenHide } from '../lib/lock';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
 import type { Settings } from '../pages/OrionPage';
@@ -13,7 +14,7 @@ import { UpdateRow, type UpdateState } from './PhoneUpdate';
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'look' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'look' | 'security' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -26,6 +27,7 @@ const TITLES: Record<SettingsPage, string> = {
   pc: 'Your PC',
   voice: 'Voice and language',
   look: 'Look and theme',
+  security: 'Security',
   about: 'About and help',
   help: 'What you can say',
   notes: 'What’s new',
@@ -109,6 +111,7 @@ export function PhoneSettings(p: Props) {
             <Card>
               <Row icon={AudioLines} name="Voice and language" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
               <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
+              <Row icon={LockKeyhole} name="Security" now={lockOn() ? 'App lock on' : 'App lock off'} onClick={() => go('security')} />
             </Card>
             <Card>
               <Row icon={CircleHelp} name="About and help" now={found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
@@ -183,12 +186,10 @@ export function PhoneSettings(p: Props) {
               <span>Speaking speed <output>{s.rate.toFixed(2)}×</output></span>
               <input type="range" min="0.7" max="1.5" step="0.05" value={s.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
-            <Card>
-              <Switch name="Offline wake word" now="On-device speech, no internet. Less accurate" on={s.offlineWake} onFlip={(on) => update({ offlineWake: on })} />
-            </Card>
-            <WakeAllow />
           </>
         )}
+
+        {page === 'security' && <Security />}
 
         {page === 'look' && (
           <>
@@ -226,7 +227,6 @@ export function PhoneSettings(p: Props) {
               <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />
               <Row name="What you can say" now="Examples for everything ORION does" onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
             <Reset onReset={p.onReset} />
           </>
         )}
@@ -249,7 +249,6 @@ export function PhoneSettings(p: Props) {
                 <Card><Changes notes={n} /></Card>
               </section>
             ))}
-            <Links from={[['releases', 'All versions', 'On GitHub']]} />
           </>
         )}
       </div>
@@ -285,38 +284,74 @@ function Row({ icon: Icon, name, now, dot, out, onClick }: { icon?: LucideIcon; 
 }
 
 /**
- * "Hey ORION" with the app closed: Android only lets ORION open itself from the
- * background when it may display over other apps. This row says whether that is on
- * and opens the Android page that switches it.
+ * The app lock: a PIN (4-6 digits, kept only as a salted hash on the phone), plus
+ * "hide ORION in the app switcher" (blocks screenshots too) and "lock when I leave".
  */
-function WakeAllow() {
-  const [ok, setOk] = useState<boolean | null>(null);
-  useEffect(() => {
-    void invoke<{ ok?: boolean }>('plugin:orionkeep|canOverlay')
-      .then((d) => setOk(!!d?.ok))
-      .catch(() => undefined);
-  }, []);
-  const [st, setSt] = useState<{ state?: string; heard?: string; error?: string; listening?: boolean } | null>(null);
-  useEffect(() => {
-    void invoke<{ state?: string; heard?: string; error?: string; listening?: boolean }>('plugin:orionkeep|status')
-      .then(setSt)
-      .catch(() => undefined);
-  }, []);
-  if (ok === null) return null;
-  const line = st
-    ? `Background ears: ${st.listening ? 'listening' : st.state || 'idle'}${st.heard ? ` · last heard “${st.heard}”` : ''}${st.error ? ` · ${st.error}` : ''}`
-    : '';
+function Security() {
+  const [state, setState] = useState(() => loadLock());
+  const [pin, setPin] = useState('');
+  const [note, setNote] = useState('');
+  const on = !!state;
+  const save = async () => {
+    if (pin.length < 4) return;
+    await setPin(pin);
+    setPin('');
+    setState(loadLock());
+    setNote(on ? 'PIN changed.' : 'App lock on. ORION asks for this PIN when it opens.');
+  };
+  const off = () => {
+    saveLock(null);
+    setScreenHide(false);
+    setState(null);
+    setPin('');
+    setNote('App lock off.');
+  };
   return (
     <>
-      <Card>
-        <Row
-          icon={ok ? ShieldCheck : TriangleAlert}
-          name="Wake word in the background"
-          now={ok ? 'Allowed — “Hey ORION” works with the app closed' : 'Tap to allow “Display over other apps”'}
-          onClick={() => void invoke('plugin:orionkeep|overlay').catch(() => undefined)}
+      <p className="jv-hint">
+        A PIN keeps ORION locked on this phone. Only a salted hash is stored, on this device.
+      </p>
+      {on && (
+        <Card>
+          <Switch
+            name="Hide ORION in the app switcher"
+            now="Also blocks screenshots of ORION"
+            on={!!state?.hide}
+            onFlip={(v) => {
+              setLockOption('hide', v);
+              setState(loadLock());
+            }}
+          />
+          <Switch
+            name="Lock when I leave ORION"
+            now="Ask for the PIN again when you come back"
+            on={!!state?.leave}
+            onFlip={(v) => {
+              setLockOption('leave', v);
+              setState(loadLock());
+            }}
+          />
+        </Card>
+      )}
+      <label>
+        {on ? 'New PIN (4-6 digits)' : 'PIN (4-6 digits)'}
+        <input
+          type="password"
+          inputMode="numeric"
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          placeholder="••••"
         />
-      </Card>
-      {line && <p className="jv-hint">{line}</p>}
+      </label>
+      <button className="jv-reset jv-go" disabled={pin.length < 4} onClick={() => void save()}>
+        {on ? 'Change PIN' : 'Turn on the app lock'}
+      </button>
+      {on && (
+        <button className="jv-reset" onClick={off}>
+          Turn off the app lock
+        </button>
+      )}
+      {note && <p className="jv-hint" role="status">{note}</p>}
     </>
   );
 }
@@ -339,18 +374,6 @@ function Pick<T extends string>({ name, now, from, onPick }: { name: string; now
         {from.map(([v, label]) => <button key={v} aria-pressed={now === v} onClick={() => onPick(v)}>{label}</button>)}
       </div>
     </div>
-  );
-}
-
-function Links({ from }: { from: [page: Parameters<typeof openKeyPage>[0], name: string, now: string][] }) {
-  const [note, setNote] = useState('');
-  return (
-    <>
-      <Card>
-        {from.map(([page, name, now]) => <Row key={page} out name={name} now={now} onClick={() => (setNote(''), void openKeyPage(page).catch((e) => setNote(errorText(e))))} />)}
-      </Card>
-      {note && <p className="jv-hint" role="alert">{note}</p>}
-    </>
   );
 }
 

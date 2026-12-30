@@ -37,21 +37,15 @@ describe('shouldAutoStartMic', () => {
 });
 
 describe('transcriptStandbyHint', () => {
-  it('explains Space and Hands-free when hands-free is off', () => {
-    const hint = transcriptStandbyHint(false, false);
-    expect(hint).toContain('Space');
-    expect(hint).toContain('Hands-free');
+  it('explains tapping the orb or typing when hands-free is off', () => {
+    const hint = transcriptStandbyHint(false);
+    expect(hint).toContain('orb');
+    expect(hint).toContain('type');
   });
 
-  it('tells the user they can speak anytime when hands-free is on without wake word', () => {
-    const hint = transcriptStandbyHint(true, false);
+  it('tells the user they can speak anytime when hands-free is on', () => {
+    const hint = transcriptStandbyHint(true);
     expect(hint).toContain('Hands-free is on');
     expect(hint).toContain('without pressing Space');
-  });
-
-  it('reminds the user to say ORION when wake word is also enabled', () => {
-    const hint = transcriptStandbyHint(true, true);
-    expect(hint).toContain('Hands-free is on');
-    expect(hint).toContain('ORION');
   });
 });

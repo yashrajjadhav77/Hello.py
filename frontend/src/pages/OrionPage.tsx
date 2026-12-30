@@ -21,6 +21,8 @@ import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { HoloDisplay, holoLines } from '../components/HoloDisplay';
+import { LockScreen } from '../components/LockScreen';
+import { applyLockOnStart, loadLock, lockOn } from '../lib/lock';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
 import { PhoneSetup, type SetupStep } from '../components/PhoneSetup';
@@ -94,13 +96,11 @@ export type Settings = {
   callMe: string;
   creator: string; // used only on this PC, never sent to the cloud model
   autoListen: boolean; // start listening automatically without pressing Space
-  wakeWord: boolean;
   sensitivity: number; // 1 (noisy room) .. 5 (quiet room)
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while ORION speaks interrupts it
   look: Look; // phone: what ORION opens with; by voice or the button it changes until you close it
   holoDisplay: boolean; // show each reply on the floating holographic screen
-  offlineWake: boolean; // phone: on-device speech recognition, no internet
   orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
 };
 
@@ -117,13 +117,11 @@ const DEFAULTS: Settings = {
   callMe: 'sir',
   creator: 'Yashraj Vijaykumar Jadhav',
   autoListen: false,
-  wakeWord: false,
   sensitivity: 3,
   pauseMs: 1600,
   bargeIn: true,
   look: 'orb',
   holoDisplay: false,
-  offlineWake: false,
   orb: 'neural',
 };
 
@@ -163,9 +161,8 @@ function loadSettings(): Settings {
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
     if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
-    // Phone, once: hands-free with the "Hey ORION" wake word on, so it wakes without a tap.
-    if (onPhone() && saved.orionWake !== 1) Object.assign(saved, { orionWake: 1, autoListen: true, wakeWord: true });
-    if (onPhone()) saved.wakeWord = true; // the wake word is always on: in the app and in the background
+    // No wake word: tap the orb (or type) to talk.
+    if (onPhone()) saved.autoListen = false;
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -611,8 +608,8 @@ export function OrionPage() {
   const recogRef = useRef<any>(null);
   const heardRef = useRef<(said: string) => void>(() => {});
   const meetingRef = useRef<{ on: boolean; lines: string[] }>({ on: false, lines: [] });
-  const wakeSeenRef = useRef(0); // last KeepService "Hey ORION" timestamp we opened for
   const [holo, setHolo] = useState<{ lines: string[] } | null>(null); // the floating holographic screen
+  const [pinLocked, setPinLocked] = useState(() => lockOn()); // the PIN screen, when the app lock is on
   const askRef = useRef<(t: string) => void>(() => {});
   const awakeRef = useRef(0); // follow-ups skip the wake word until this time
   const spokenRef = useRef(''); // reply currently being spoken (echo filter)
@@ -916,7 +913,7 @@ export function OrionPage() {
       // recognizers never fight over the microphone.
       if (document.visibilityState === 'hidden') return go('idle');
       go('listening');
-      void listenOnce(settingsRef.current.lang, settingsRef.current.offlineWake).then(
+      void listenOnce(settingsRef.current.lang, false).then(
         (said) => {
           if (!phoneEarsRef.current || phaseRef.current !== 'listening') return;
           if (!said) return resumeRef.current();
@@ -1398,21 +1395,6 @@ export function OrionPage() {
           }
         })
         .catch(() => undefined);
-      // "Hey ORION" heard in the background by KeepService: it opened the app, so skip the wake
-      // word for this next sentence.
-      if (onPhone()) {
-        invoke<{ at?: number }>('plugin:orionkeep|woken')
-          .then((d) => {
-            const at = Number(d?.at || 0);
-            if (at > wakeSeenRef.current) {
-              wakeSeenRef.current = at;
-              awakeRef.current = Date.now() + FOLLOW_UP_MS;
-              setAwakeUntil(awakeRef.current);
-              if (!streamRef.current && !phoneEarsRef.current) void startMic();
-            }
-          })
-          .catch(() => undefined);
-      }
       // Anything shared into ORION from another app (SharePlugin.kt): ask it here.
       if (onPhone()) {
         invoke<{ text?: string }>('plugin:orionshare|take')
@@ -1468,16 +1450,6 @@ export function OrionPage() {
       };
       // Whisper hallucinates short filler on near-silence; ignore it.
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
-      if (settingsRef.current.wakeWord && !meetingRef.current.on) {
-        // ponytail: fuzzy list of how speech-to-text tends to mishear "ORION".
-        const WAKE = /\b(orion|or ?ion|orian|orien|oreon|orionn|oryon)\b/i;
-        // Only the first question needs the wake word; follow-ups within
-        // FOLLOW_UP_MS of ORION finishing a reply are heard directly.
-        const awake = Date.now() < awakeRef.current;
-        if (!awake && !WAKE.test(said)) return ignore('no “Hey ORION” wake word — turn it off in Settings to talk freely');
-        if (!awake) orbBeat('wakeAt');
-        said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
-      }
       // Meeting notes: “start meeting notes” collects what is said; “stop meeting notes” summarises it.
       if (onPhone()) {
         if (/^\W*(start|begin|take)\s+(the\s+)?meeting\s+notes?\W*$/i.test(said)) {
@@ -1691,15 +1663,6 @@ export function OrionPage() {
       if (streamRef.current || phoneEarsRef.current) stopMic();
       return;
     }
-    if (onPhone()) {
-      // Phone: the ears are the phone's own recognizer (VoicePlugin), not getUserMedia.
-      if (!phoneEarsRef.current) {
-        autoListenAttemptedRef.current = true;
-        phoneEarsRef.current = true;
-        resume();
-      }
-      return;
-    }
     if (
       shouldAutoStartMic({
         autoListen: true,
@@ -1718,15 +1681,6 @@ export function OrionPage() {
       autoListenAttemptedRef.current = false;
       return;
     }
-    if (onPhone()) {
-      // Phone: start the phone's own ears by itself, so "Hey ORION" works without tapping the orb.
-      if (!autoListenAttemptedRef.current && !phoneEarsRef.current && tour === null) {
-        autoListenAttemptedRef.current = true;
-        phoneEarsRef.current = true;
-        resume();
-      }
-      return;
-    }
     if (
       shouldAutoStartMic({
         autoListen: !!settings.autoListen,
@@ -1741,8 +1695,8 @@ export function OrionPage() {
     }
   }, [settings.autoListen, tour, startMic, resume]);
 
-  // Phone: the page's ears stop when the app goes off screen (KeepService listens there) and come
-  // back when the app is on screen again.
+  // Phone: leaving the app stops the phone's ears (there is no background listening and no wake word),
+  // and the app lock locks again when that switch is on.
   useEffect(() => {
     if (!onPhone()) return;
     const onVis = () => {
@@ -1752,22 +1706,17 @@ export function OrionPage() {
           stopNative();
           if (phaseRef.current === 'listening') go('idle');
         }
-      } else if (settingsRef.current.autoListen && !phoneEarsRef.current) {
-        phoneEarsRef.current = true;
-        autoListenAttemptedRef.current = true;
-        resume();
+        if (loadLock()?.leave) setPinLocked(true);
       }
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [go, resume]);
+  }, [go]);
 
-  // Phone: keep ORION alive in the background (a small notification) while Hands-free is on,
-  // so "Hey ORION" keeps hearing with the screen off.
+  // Security: the "hide ORION in the app switcher" choice, applied on start.
   useEffect(() => {
-    if (!onPhone()) return;
-    void invoke(`plugin:orionkeep|${settings.autoListen ? 'start' : 'stop'}`).catch(() => undefined);
-  }, [settings.autoListen]);
+    applyLockOnStart();
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -1922,12 +1871,7 @@ export function OrionPage() {
   const listening = (!!streamRef.current || phoneEarsRef.current) && phase !== 'idle';
   const statusText = {
     idle: 'Standby',
-    listening:
-      settings.wakeWord && now.getTime() >= awakeUntil
-        ? 'Listening for “Hey ORION”'
-        : settings.wakeWord
-          ? `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
-          : 'Listening',
+    listening: 'Listening',
     thinking: 'Processing',
     speaking: 'Speaking',
   }[phase];
@@ -2121,7 +2065,7 @@ export function OrionPage() {
           </button>
           <div className="jv-body" inert={folded.log}>
           <div ref={logRef} className="jv-log-body" aria-live="polite">
-            {!log.some((l) => l.role !== 'system') && <p className="jv-hint">{transcriptStandbyHint(!!settings.autoListen, !!settings.wakeWord)}</p>}
+            {!log.some((l) => l.role !== 'system') && <p className="jv-hint">{transcriptStandbyHint(!!settings.autoListen)}</p>}
             {log.map((l, i) => (l.role !== 'system' || isIgnoredNote(l.text)) && (
               <p key={i} className={`jv-line jv-${l.role}`}>
                 <b>{l.role === 'user' ? 'You' : l.role === 'orion' ? 'ORION' : 'System'}</b>
@@ -2411,6 +2355,7 @@ export function OrionPage() {
         </div>
       )}
 
+      {pinLocked && <LockScreen onUnlock={() => setPinLocked(false)} />}
       {holo && <HoloDisplay lines={holo.lines} onClose={() => setHolo(null)} />}
       {tour !== null && <OrionTour key={tour} start={tour} onClose={closeTour} />}
       {setup && <PhoneSetup step={setup} onStep={setSetup} link={phoneLink} onSave={savePhoneLink} onScan={() => (setVision(false), setScan(true))} onClose={closeSetup} />}
@@ -2629,12 +2574,6 @@ export function OrionPage() {
                 <input type="checkbox" checked={!!settings.autoListen} onChange={(e) => toggleHandsFree(e.target.checked)} />
               </Tip>
               <span>Hands-free (start listening automatically without pressing Space)</span>
-            </label>
-            <label className="jv-check">
-              <Tip text="Only start listening when you say “Hey ORION”. Follow-up questions within 30 seconds don’t need it again.">
-                <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
-              </Tip>
-              <span>Say “Hey ORION” to start (follow-ups within 30 s don’t need it)</span>
             </label>
 
             <fieldset>

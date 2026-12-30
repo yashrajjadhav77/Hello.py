@@ -27,11 +27,7 @@ export function shouldAutoStartMic({
  * Standby hint shown in the empty transcript area so new users know how to
  * talk either by hotkey/orb or with Hands-free enabled.
  */
-export function transcriptStandbyHint(autoListen: boolean, wakeWord: boolean): string {
-  if (autoListen) {
-    return wakeWord
-      ? 'Hands-free is on — say “Hey ORION”, then speak. You can also press Space or type below.'
-      : 'Hands-free is on — speak anytime without pressing Space. You can also type below.';
-  }
-  return 'Press Space, tap the core, or enable Hands-free to speak. You can also type below.';
+export function transcriptStandbyHint(autoListen: boolean): string {
+  if (autoListen) return 'Hands-free is on — speak anytime without pressing Space. You can also type below.';
+  return 'Tap the orb, press Space, or type below to talk to ORION.';
 }

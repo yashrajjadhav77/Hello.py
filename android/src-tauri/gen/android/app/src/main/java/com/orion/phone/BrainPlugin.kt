@@ -42,6 +42,11 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.runBlocking
 
 @InvokeArg
+class SecureArgs {
+    var on: Boolean = true
+}
+
+@InvokeArg
 class SaveQrArgs {
     var png: String = "" // base64
 }
@@ -323,6 +328,17 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         } catch (_: Exception) {
             invoke.reject("No browser on this phone. Open $url on another device.")
         }
+    }
+
+    /** Security: FLAG_SECURE hides ORION in the app switcher and blocks screenshots of it. */
+    @Command
+    fun secure(invoke: Invoke) {
+        val a = invoke.parseArgs(SecureArgs::class.java)
+        activity.runOnUiThread {
+            if (a.on) activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        invoke.resolve(JSObject())
     }
 
     /** The support QR code, into your gallery: UPI apps can read it there. Needs no permission from Android 10 on. */
