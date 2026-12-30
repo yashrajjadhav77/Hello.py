@@ -44,7 +44,7 @@ class BoardReader {
         if (tiles.size < 2) return null
 
         // 1) the board as a square on the screen: works with two tiles, from the first move
-        val rect = boardRect(bitmap)
+        val rect = boardRect(bitmap, tiles)
         if (rect != null) {
             val (x0, y0, s) = Triple(rect[0], rect[1], rect[2])
             val cells = IntArray(16)
@@ -94,52 +94,41 @@ class BoardReader {
 
     /**
      * The board square: [left, top, cellSize], or null when it cannot be told apart.
-     * The page background is the most common colour in a strip near the top; the board is the
-     * longest run down the middle of the screen that is not that colour (the tiles and the board
-     * all differ from the page). It must be about as wide as it is tall.
+     *
+     * A row through the tiles gives the left and right edges (the first and last pixels on that
+     * row that are not the page background). Just inside the left edge is the board's own colour
+     * (its border strip — no tile there). Walking up and down the middle of the screen until
+     * that colour meets the page background gives the top and bottom.
      */
-    private fun boardRect(bmp: Bitmap): FloatArray? {
+    private fun boardRect(bmp: Bitmap, tiles: List<Num>): FloatArray? {
         val w = bmp.width
         val h = bmp.height
         if (w < 100 || h < 100) return null
         val bg = modeColor(bmp, 0, (h * 0.05).toInt(), w, (h * 0.14).toInt()) ?: return null
 
-        val top = (h * 0.10).toInt()
-        val bottom = (h * 0.97).toInt()
-        val x = w / 2
-        var bestStart = -1
-        var bestLen = 0
-        var runStart = -1
-        for (y in top until bottom) {
-            val notBg = !near(bmp.getPixel(x, y), bg)
-            if (notBg) {
-                if (runStart < 0) runStart = y
-            } else if (runStart >= 0) {
-                val len = y - runStart
-                if (len > bestLen) {
-                    bestLen = len
-                    bestStart = runStart
-                }
-                runStart = -1
-            }
-        }
-        if (runStart >= 0 && bottom - runStart > bestLen) {
-            bestLen = bottom - runStart
-            bestStart = runStart
-        }
-        if (bestLen < h * 0.18) return null
-        val side = bestLen.toFloat()
-        val s = side / 4f
-
-        // The board is square: check its width at the middle row.
-        val ym = (bestStart + bestLen / 2).toInt()
-        var xl = x
-        while (xl > 0 && !near(bmp.getPixel(xl - 1, ym), bg)) xl--
-        var xr = x
-        while (xr < w - 1 && !near(bmp.getPixel(xr + 1, ym), bg)) xr++
+        // A row through the tiles: left and right edges of the board on that row.
+        val ym = tiles.map { it.cy }.sorted()[tiles.size / 2].toInt().coerceIn(1, h - 2)
+        var xl = 0
+        while (xl < w && near(bmp.getPixel(xl, ym), bg)) xl++
+        var xr = w - 1
+        while (xr > 0 && near(bmp.getPixel(xr, ym), bg)) xr--
         val width = (xr - xl + 1).toFloat()
-        if (abs(width - side) > side * 0.2f) return null
-        return floatArrayOf(xl.toFloat(), bestStart.toFloat(), s)
+        if (width < w * 0.4f) return null
+        val s = width / 4f
+
+        // The board's own colour: just inside its left edge (the border strip, no tile there).
+        val boardColour = bmp.getPixel((xl + 3).coerceAtMost(w - 1), ym)
+
+        // Top and bottom: from the tile row, walk up / down the middle of the screen until the
+        // board's colour meets the page background.
+        val cx = w / 2
+        var yt = ym
+        while (yt > 0 && !(near(bmp.getPixel(cx, yt), boardColour) && near(bmp.getPixel(cx, yt - 1), bg))) yt--
+        var yb = ym
+        while (yb < h - 1 && !(near(bmp.getPixel(cx, yb), boardColour) && near(bmp.getPixel(cx, yb + 1), bg))) yb++
+        val side = (yb - yt + 1).toFloat()
+        if (abs(side - width) > width * 0.15f) return null
+        return floatArrayOf(xl.toFloat(), yt.toFloat(), s)
     }
 
     /** The most common colour of a region (colours bucketed so noise does not split them). */

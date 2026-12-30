@@ -122,17 +122,41 @@ object Solver {
 
     private val cache = HashMap<Long, Double>()
 
+    /** A branch this unlikely is cut off (the classic 2048 AI's pruning): lets the search go deeper. */
+    private const val PROB_CUTOFF = 0.0001
+
     /**
      * The best direction for this board, or -1 when no move is possible (game over).
-     * depth = plies looked ahead (4 is strong and fast enough for a phone).
+     * depth = plies looked ahead.
      */
     fun bestMove(board: IntArray, depth: Int = 4): Int {
         cache.clear()
+        return bestAt(board, depth)
+    }
+
+    /**
+     * Search as deep as the time budget allows: depth 2, 3, 4 … until a depth would take
+     * longer than `budgetMs`. Returns the best move from the last depth that finished.
+     * This is what the player uses: more time on a phone's fast chip, a safe answer on a slow one.
+     */
+    fun bestMoveTimed(board: IntArray, budgetMs: Long = 400): Int {
+        cache.clear()
+        val deadline = System.currentTimeMillis() + budgetMs
+        var best = -1
+        for (depth in 2..8) {
+            val dir = bestAt(board, depth)
+            if (dir >= 0) best = dir
+            if (System.currentTimeMillis() >= deadline) break
+        }
+        return best
+    }
+
+    private fun bestAt(board: IntArray, depth: Int): Int {
         var bestDir = -1
         var bestVal = Double.NEGATIVE_INFINITY
         for (d in 0 until 4) {
             val nb = move(board, d) ?: continue
-            val v = expect(nb, depth - 1)
+            val v = chance(nb, depth - 1, 1.0)
             if (v > bestVal) {
                 bestVal = v
                 bestDir = d
@@ -142,48 +166,43 @@ object Solver {
     }
 
     /** After a move: a 2 (90%) or a 4 (10%) appears in one of the empty cells. */
-    private fun expect(b: IntArray, depth: Int): Double {
-        if (depth <= 0) return evaluate(b)
+    private fun chance(b: IntArray, depth: Int, cprob: Double): Double {
+        if (depth <= 0 || cprob < PROB_CUTOFF) return evaluate(b)
         val empties = IntArray(16)
         var n = 0
         for (i in 0 until 16) if (b[i] == 0) empties[n++] = i
         if (n == 0) return evaluate(b)
+        val cacheable = cprob >= 0.01
         val k = key(b, depth)
-        cache[k]?.let { return it }
-
-        // With many empty cells, sample a few: keeps the search fast on a phone.
-        val step = if (n > 5) n / 5 else 1
+        if (cacheable) cache[k]?.let { return it }
+        val p = cprob / n
         var total = 0.0
-        var count = 0
-        var i = 0
-        while (i < n) {
+        for (i in 0 until n) {
             val cell = empties[i]
             b[cell] = 1
-            total += 0.9 * maxNode(b, depth - 1)
+            total += 0.9 * maxNode(b, depth - 1, p * 0.9)
             b[cell] = 2
-            total += 0.1 * maxNode(b, depth - 1)
+            total += 0.1 * maxNode(b, depth - 1, p * 0.1)
             b[cell] = 0
-            count++
-            i += step
         }
-        val v = total / count
-        if (cache.size < 400000) cache[k] = v
-        return v
+        if (cacheable && cache.size < 600000) cache[k] = total
+        return total
     }
 
     /** The player's turn: take the best of the four swipes. */
-    private fun maxNode(b: IntArray, depth: Int): Double {
-        if (depth <= 0) return evaluate(b)
+    private fun maxNode(b: IntArray, depth: Int, cprob: Double): Double {
+        if (depth <= 0 || cprob < PROB_CUTOFF) return evaluate(b)
+        val cacheable = cprob >= 0.01
         val k = key(b, depth)
-        cache[k]?.let { return it }
+        if (cacheable) cache[k]?.let { return it }
         var best = Double.NEGATIVE_INFINITY
         for (d in 0 until 4) {
             val nb = move(b, d) ?: continue
-            val v = expect(nb, depth - 1)
+            val v = chance(nb, depth - 1, cprob)
             if (v > best) best = v
         }
         val v = if (best == Double.NEGATIVE_INFINITY) evaluate(b) else best
-        if (cache.size < 400000) cache[k] = v
+        if (cacheable && cache.size < 600000) cache[k] = v
         return v
     }
 

@@ -89,7 +89,7 @@ class AutoService : AccessibilityService() {
                     delay(500)
                     continue
                 }
-                val dir = Solver.bestMove(board.cells, 4)
+                val dir = Solver.bestMoveTimed(board.cells, 400)
                 if (dir < 0) {
                     status = "game over — no move left"
                     running = false

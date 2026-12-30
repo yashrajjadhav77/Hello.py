@@ -5,8 +5,9 @@ built-in game.
 
 - **Reads the board** from a screenshot with on-device text recognition (ML Kit, no internet):
   every tile number becomes a box, the boxes group into 4 columns × 4 rows.
-- **Picks the move** with an expectimax search (the classic 2048 AI heuristic: empty cells,
-  merges, monotonicity, tile sum). No AI model, no network, instant.
+- **Picks the move** with a probability-pruned expectimax search (the classic 2048 AI heuristic:
+  empty cells, merges, monotonicity, tile sum), iteratively deepened up to a 400 ms budget per
+  move — depth 6-8 on a normal phone. No AI model, no network.
 - **Swipes** with an AccessibilityService gesture — the same way a finger does.
 - A **floating “2048 AI” button** shows the moves and starts/stops the player.
 
@@ -22,7 +23,7 @@ built-in game.
 
 Built on GitHub Actions (`.github/workflows/ai2048-apk.yml`): Gradle 8.11 + AGP 8.7, Kotlin,
 compileSdk 35, minSdk 30 (AccessibilityService.takeScreenshot needs Android 11+).
-Every push to `ai2048/**` builds the APK and publishes the release `ai2048-v1.0.1`.
+Every push to `ai2048/**` builds the APK and publishes the release `ai2048-v1.0.2`.
 
 ## Limits
 
