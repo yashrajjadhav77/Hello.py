@@ -67,13 +67,13 @@ class AutoService : AccessibilityService() {
         status = "starting"
         moves = 0
         lastMove = ""
-        Bubble.update(this)
+        Bubble.update()
         job = scope.launch {
             while (running) {
                 val shot = grab()
                 if (shot == null) {
                     status = "screen capture failed"
-                    Bubble.update(this@AutoService)
+                    Bubble.update()
                     delay(700)
                     continue
                 }
@@ -85,7 +85,7 @@ class AutoService : AccessibilityService() {
                 }
                 if (board == null) {
                     status = "waiting for the board (a tile in every row and column)"
-                    Bubble.update(this@AutoService)
+                    Bubble.update()
                     delay(500)
                     continue
                 }
@@ -93,19 +93,19 @@ class AutoService : AccessibilityService() {
                 if (dir < 0) {
                     status = "game over — no move left"
                     running = false
-                    Bubble.update(this@AutoService)
+                    Bubble.update()
                     break
                 }
                 if (!swipe(dir, board)) {
                     status = "swipe failed"
-                    Bubble.update(this@AutoService)
+                    Bubble.update()
                     delay(300)
                     continue
                 }
                 moves++
                 lastMove = name(dir)
                 status = "playing"
-                Bubble.update(this@AutoService)
+                Bubble.update()
                 delay(300)
             }
         }
@@ -116,7 +116,7 @@ class AutoService : AccessibilityService() {
         job?.cancel()
         job = null
         status = "stopped"
-        Bubble.update(this)
+        Bubble.update()
     }
 
     private fun name(dir: Int): String = when (dir) {

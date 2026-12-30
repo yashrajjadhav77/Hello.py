@@ -44,8 +44,8 @@ class BoardReader {
 
         val colOf = assign(tiles.map { it.cx }, medianW * 0.55f) ?: return null
         val rowOf = assign(tiles.map { it.cy }, medianH * 0.55f) ?: return null
-        val cols = colOf.count { it } + 1
-        val rows = rowOf.count { it } + 1
+        val cols = (colOf.maxOrNull() ?: return null) + 1
+        val rows = (rowOf.maxOrNull() ?: return null) + 1
         if (cols != 4 || rows != 4) return null
 
         val cells = IntArray(16)
