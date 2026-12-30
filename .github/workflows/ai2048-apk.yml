@@ -1,7 +1,7 @@
 name: AI 2048 APK
 
 # A small separate Android app: an AI that plays any 2048 game on the phone.
-# Push to ai2048/** (or run it from the Actions tab) → tests, APK, release ai2048-v1.0.0.
+# Push to ai2048/** (or run it from the Actions tab) → tests, APK, release ai2048-v1.0.1.
 
 on:
   workflow_dispatch:
@@ -58,11 +58,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="ai2048-v1.0.0"
+          TAG="ai2048-v1.0.1"
           APK=$(find ai2048/app/build/outputs/apk/debug -name '*.apk' | head -1)
-          cp "$APK" "ORION-2048-1.0.0.apk"
+          cp "$APK" "ORION-2048-1.0.1.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "ORION-2048-1.0.0.apk" --clobber
+            gh release upload "$TAG" "ORION-2048-1.0.1.apk" --clobber
           else
-            gh release create "$TAG" "ORION-2048-1.0.0.apk" --title "ORION 2048 AI 1.0.0" --notes "AI plays any 2048 game on your phone: reads the board, expectimax picks the move, swipes for you."
+            gh release create "$TAG" "ORION-2048-1.0.1.apk" --title "ORION 2048 AI 1.0.1" --notes "AI plays any 2048 game on your phone: reads the board, expectimax picks the move, swipes for you."
           fi

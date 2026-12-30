@@ -1,20 +1,24 @@
 package com.orion.ai2048
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.tasks.await
-import kotlin.math.ln
+import kotlin.math.abs
+import kotlin.math.floor
 
 /** One read of the game board: the 4×4 exponents and where the board is on the screen. */
 data class Board(val cells: IntArray, val cx: Float, val cy: Float, val step: Float)
 
 /**
  * Reads the board out of a screenshot with on-device text recognition (ML Kit, no internet).
- * Every tile number (2, 4, 8 … 131072) becomes a word with a box; the boxes are grouped into
- * four columns and four rows. A board with a tile in every row and column reads exactly;
- * until then the reader says "not yet" and the player waits a moment.
+ *
+ * The tile numbers become words with boxes. The grid is found from the picture itself: the board
+ * is the big square that is not the page background (scan the middle column and the middle row),
+ * so a board with only the two starting tiles reads as well as a full one. When that fails
+ * (an odd theme), the numbers are grouped into four columns and four rows instead.
  */
 class BoardReader {
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -39,6 +43,30 @@ class BoardReader {
         val tiles = nums.filter { it.h >= medianH * 0.7f && it.h <= medianH * 1.4f }
         if (tiles.size < 2) return null
 
+        // 1) the board as a square on the screen: works with two tiles, from the first move
+        val rect = boardRect(bitmap)
+        if (rect != null) {
+            val (x0, y0, s) = Triple(rect[0], rect[1], rect[2])
+            val cells = IntArray(16)
+            var ok = true
+            for (t in tiles) {
+                val c = floor((t.cx - x0) / s).toInt()
+                val r = floor((t.cy - y0) / s).toInt()
+                if (c !in 0..3 || r !in 0..3) {
+                    ok = false
+                    break
+                }
+                val cell = r * 4 + c
+                if (cells[cell] != 0) {
+                    ok = false
+                    break
+                }
+                cells[cell] = exponent(t.value)
+            }
+            if (ok) return Board(cells, x0 + 2 * s, y0 + 2 * s, s)
+        }
+
+        // 2) fallback: group the numbers into four columns and four rows
         val ws = tiles.map { it.w }.sorted()
         val medianW = ws[ws.size / 2]
 
@@ -55,7 +83,6 @@ class BoardReader {
             cells[cell] = exponent(tiles[i].value)
         }
 
-        // The board's centre and one cell's size, from the cluster centres.
         val colCentres = centres(tiles.map { it.cx }, colOf, 4)
         val rowCentres = centres(tiles.map { it.cy }, rowOf, 4)
         val cx = colCentres.average().toFloat()
@@ -64,6 +91,88 @@ class BoardReader {
         if (step <= 1f) return null
         return Board(cells, cx, cy, step)
     }
+
+    /**
+     * The board square: [left, top, cellSize], or null when it cannot be told apart.
+     * The page background is the most common colour in a strip near the top; the board is the
+     * longest run down the middle of the screen that is not that colour (the tiles and the board
+     * all differ from the page). It must be about as wide as it is tall.
+     */
+    private fun boardRect(bmp: Bitmap): FloatArray? {
+        val w = bmp.width
+        val h = bmp.height
+        if (w < 100 || h < 100) return null
+        val bg = modeColor(bmp, 0, (h * 0.05).toInt(), w, (h * 0.14).toInt()) ?: return null
+
+        val top = (h * 0.10).toInt()
+        val bottom = (h * 0.97).toInt()
+        val x = w / 2
+        var bestStart = -1
+        var bestLen = 0
+        var runStart = -1
+        for (y in top until bottom) {
+            val notBg = !near(bmp.getPixel(x, y), bg)
+            if (notBg) {
+                if (runStart < 0) runStart = y
+            } else if (runStart >= 0) {
+                val len = y - runStart
+                if (len > bestLen) {
+                    bestLen = len
+                    bestStart = runStart
+                }
+                runStart = -1
+            }
+        }
+        if (runStart >= 0 && bottom - runStart > bestLen) {
+            bestLen = bottom - runStart
+            bestStart = runStart
+        }
+        if (bestLen < h * 0.18) return null
+        val side = bestLen.toFloat()
+        val s = side / 4f
+
+        // The board is square: check its width at the middle row.
+        val ym = (bestStart + bestLen / 2).toInt()
+        var xl = x
+        while (xl > 0 && !near(bmp.getPixel(xl - 1, ym), bg)) xl--
+        var xr = x
+        while (xr < w - 1 && !near(bmp.getPixel(xr + 1, ym), bg)) xr++
+        val width = (xr - xl + 1).toFloat()
+        if (abs(width - side) > side * 0.2f) return null
+        return floatArrayOf(xl.toFloat(), bestStart.toFloat(), s)
+    }
+
+    /** The most common colour of a region (colours bucketed so noise does not split them). */
+    private fun modeColor(bmp: Bitmap, x0: Int, y0: Int, x1: Int, y1: Int): Int? {
+        if (x1 <= x0 || y1 <= y0) return null
+        val counts = HashMap<Int, Int>()
+        var best = 0
+        var bestC: Int? = null
+        val stepX = maxOf(1, (x1 - x0) / 60)
+        val stepY = maxOf(1, (y1 - y0) / 30)
+        var y = y0
+        while (y < y1) {
+            var xx = x0
+            while (xx < x1) {
+                val c = bmp.getPixel(xx, y)
+                val key = (Color.red(c) shr 4 shl 8) or (Color.green(c) shr 4 shl 4) or (Color.blue(c) shr 4)
+                val n = (counts[key] ?: 0) + 1
+                counts[key] = n
+                if (n > best) {
+                    best = n
+                    bestC = c
+                }
+                xx += stepX
+            }
+            y += stepY
+        }
+        return bestC
+    }
+
+    private fun near(a: Int, b: Int): Boolean =
+        abs(Color.red(a) - Color.red(b)) <= 40 &&
+            abs(Color.green(a) - Color.green(b)) <= 40 &&
+            abs(Color.blue(a) - Color.blue(b)) <= 40
 
     /** Group positions into clusters (4 expected): a new cluster when the gap is bigger than `gap`. */
     private fun assign(vals: List<Float>, gap: Float): IntArray? {

@@ -22,11 +22,11 @@ built-in game.
 
 Built on GitHub Actions (`.github/workflows/ai2048-apk.yml`): Gradle 8.11 + AGP 8.7, Kotlin,
 compileSdk 35, minSdk 30 (AccessibilityService.takeScreenshot needs Android 11+).
-Every push to `ai2048/**` builds the APK and publishes the release `ai2048-v1.0.0`.
+Every push to `ai2048/**` builds the APK and publishes the release `ai2048-v1.0.1`.
 
 ## Limits
 
 - Android 11 (API 30) or newer.
-- The reader needs at least one tile in every row and every column to place the grid; before
-  that it waits (a few moves into a game it is always true).
+- The board is found from the picture (the big square that is not the page background), so it
+  reads from the first move, with only the two starting tiles.
 - The game must be the app on screen; the service reads the screen, not other apps in the back.

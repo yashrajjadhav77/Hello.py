@@ -84,7 +84,7 @@ class AutoService : AccessibilityService() {
                     null
                 }
                 if (board == null) {
-                    status = "waiting for the board (a tile in every row and column)"
+                    status = "waiting for the board"
                     Bubble.update()
                     delay(500)
                     continue
