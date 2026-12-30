@@ -1677,7 +1677,8 @@ class OrionApp:
         self.set_state("idle")
         ensure_autostart(self.s)  # run in the background from now on, at every login
         threading.Thread(target=self._events, daemon=True, name="orion-events").start()
-        threading.Thread(target=self.ears.run, daemon=True, name="orion-ears").start()
+        # No wake word: the desktop ears no longer listen on their own. Talk through the HUD (click the orb).
+        # threading.Thread(target=self.ears.run, daemon=True, name="orion-ears").start()
         self.mouth.say("ORION online.")
 
     def run(self) -> None:
