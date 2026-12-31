@@ -75,6 +75,21 @@ jobs:
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
+      - name: Slim arm64 APK (about 160 MB, for app stores)
+        run: |
+          V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" "ORION-$V-arm64.apk"
+          # drop the other three ABIs (each ~110 MB of native libs), then align and sign again
+          zip -d "ORION-$V-arm64.apk" 'lib/armeabi-v7a/*' 'lib/x86/*' 'lib/x86_64/*' > /dev/null
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | tail -1)
+          "${BT}zipalign" -f -p 4 "ORION-$V-arm64.apk" "ORION-$V-arm64-aligned.apk"
+          mv "ORION-$V-arm64-aligned.apk" "ORION-$V-arm64.apk"
+          "${BT}apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+            --key-pass pass:android --ks-key-alias androiddebugkey "ORION-$V-arm64.apk"
+          "${BT}apksigner" verify "ORION-$V-arm64.apk"
+          ls -lh "ORION-$V-arm64.apk"
+
       - name: Publish the release (so the app updates itself)
         if: github.ref == 'refs/heads/main'
         env:
@@ -83,7 +98,6 @@ jobs:
           V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
           TAG="android-v$V"
           APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
-          cp "$APK" "ORION-$V-arm64.apk"
           cp "$APK" "ORION-$V-x86_64.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "ORION-$V-arm64.apk" "ORION-$V-x86_64.apk" --clobber
