@@ -39,8 +39,10 @@ android {
             }
         }
         getByName("release") {
+            // the PC link can use plain http on a private network, as in the debug build
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
             optimization {
-               enable = true
+               enable = false
             }
             proguardFiles(
                 *fileTree(".") {

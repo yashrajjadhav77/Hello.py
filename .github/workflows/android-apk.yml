@@ -63,10 +63,15 @@ jobs:
           mkdir -p "$HOME/.android"
           cp signing/debug.keystore "$HOME/.android/debug.keystore"
 
-      - name: Build the APK
+      - name: Build the debug APK (all 4 CPU types, for testing)
         run: |
           export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           cd android && ../frontend/node_modules/.bin/tauri android build --apk --debug
+
+      - name: Build the release APK (arm64, for the app store)
+        run: |
+          export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          cd android && ../frontend/node_modules/.bin/tauri android build --apk --target aarch64
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
@@ -75,19 +80,22 @@ jobs:
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
-      - name: Slim arm64 APK (about 160 MB, for app stores)
+      - name: Sign the release APK with the project key (updates install over the debug build)
         run: |
           V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
-          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
-          cp "$APK" "ORION-$V-arm64.apk"
-          # drop the other three ABIs (each ~110 MB of native libs), then align and sign again
-          zip -d "ORION-$V-arm64.apk" 'lib/armeabi-v7a/*' 'lib/x86/*' 'lib/x86_64/*' > /dev/null
+          REL=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*release*' -name '*.apk' | head -1)
+          echo "release apk: $REL"
+          cp "$REL" "ORION-$V-arm64.apk"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | tail -1)
           "${BT}zipalign" -f -p 4 "ORION-$V-arm64.apk" "ORION-$V-arm64-aligned.apk"
           mv "ORION-$V-arm64-aligned.apk" "ORION-$V-arm64.apk"
           "${BT}apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
             --key-pass pass:android --ks-key-alias androiddebugkey "ORION-$V-arm64.apk"
           "${BT}apksigner" verify "ORION-$V-arm64.apk"
+          if "${BT}aapt2" dump badging "ORION-$V-arm64.apk" | grep -qi debuggable; then
+            echo "::error::the release APK is still debuggable"; exit 1
+          fi
+          echo "release APK is not debuggable - ready for the store"
           ls -lh "ORION-$V-arm64.apk"
 
       - name: Publish the release (so the app updates itself)
@@ -97,7 +105,7 @@ jobs:
         run: |
           V=$(python3 -c "import json; print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
           TAG="android-v$V"
-          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*debug*' -name '*.apk' | head -1)
           cp "$APK" "ORION-$V-x86_64.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "ORION-$V-arm64.apk" "ORION-$V-x86_64.apk" --clobber
